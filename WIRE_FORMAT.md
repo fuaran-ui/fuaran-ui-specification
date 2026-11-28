@@ -7673,14 +7673,20 @@ because a host that declares the member decodes it through its own decoder, poli
 
 **The corpus family.** `kept-member/` (`kept-member-vectors.json`: decode and op round trips, apply, the policy
 refusal under the `decode-policy/` policies, the enumerated refusals that stay, and the validator warning) and
-`diff/keptMember` (`diff/kept-member-goldens.json`) are demanded only of the hosts that declare them covered
-(§27.7), as §31.7's `operability/` is: a host whose codec drops an undeclared member fails every vector until it
-adopts. They move into the default set when all five codec hosts declare them covered.
+`diff/keptMember` (`diff/kept-member-goldens.json`) are in the default set: they are demanded of every codec host
+(§27.7), and a host may not answer either `pending`. They were first demanded only of the hosts that declared them
+covered, as §31.7's `operability/` is, while each host adopted in its own change-set (Phases 2880 to 2884); they
+joined the default set on 2026-11-28, when the fifth codec host declared them covered (Phase 2882). A host's
+`notApplicable` answer stands where it names a capability the host does not have: a host that ships no structural
+tree diff answers `diff/keptMember` as it answers `diff/treeDiff`, and still runs the goldens' `Apply(ops, before)
+== after` half through its apply engine. A host with no §23 admission policy runs the admit-all `policy` vectors;
+the vectors under a narrower policy bind it the day it offers one.
 
-| Host | `kept-member` and `diff/keptMember` |
-|---|---|
-| `fuaran-dotnet` (reference) | covered |
-| `fuaran-ts`, `fuaran-go`, `fuaran-rs`, `fuaran-py` | pending, each adopting in its own change-set |
+| Host | `kept-member` | `diff/keptMember` |
+|---|---|---|
+| `fuaran-dotnet` (reference) | covered | covered |
+| `fuaran-go`, `fuaran-rs`, `fuaran-py` | covered | covered |
+| `fuaran-ts` | covered | notApplicable: no structural tree diff, as for `diff/treeDiff` |
 
 ---
 
