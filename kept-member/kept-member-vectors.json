@@ -1,0 +1,296 @@
+{
+  "description": "Keeping an undeclared member (WIRE_FORMAT.md 15.8, Phase 2880; ruled 2026-11-28 as D45). SELF-ENUMERATED (27.7): kept-member/manifest.json names this file, so the directory is one corpus family, kept-member, demanded only of the hosts that declare it covered; it joins the default set when all five codec hosts do. Every `input`, `tree`, `op` and `canonical` is the exact byte string (a non-canonical input keeps its bytes). decode: decode `input` with the host's node codec and re-encode it; the bytes must equal `canonical`. ops: the same with the host's TreeOp codec. apply: decode `tree` and `op`, apply the op, and compare the canonical encoding of the result with `expected.tree`, or the apply error's code with `expected.code`. policy: decode `input` under the named decode-policy/ policy; `admit` must re-encode to `canonical`, `refuse` must carry `expectedErrorCode` at a path starting with `expectedPath`. reject: decode `document` (a node unless `decoder` says op); the error's code and path must match: the enumerated refusals stay. validate: run the host's authoring-facing validator over `input`; the kept-member findings, by severity, node and member path, must equal `expected` (the finding code is the one 15.8 names). `rule` names the D45 answer each vector pins.",
+  "version": 1,
+  "decode": [
+    {
+      "id": "kept-2536-text-field-shaped-as-node",
+      "rule": "D45 q1+q2 (the withdrawn Phase 2536 vector, lenient-2536-text-field-shaped-as-node): a Text form field written like the Text node keeps its undeclared `text` at its ordinal place",
+      "input": "{\"id\":\"len-2536\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"query\",\"kind\":{\"$type\":\"Text\",\"text\":\"Search by name or ID.\"},\"label\":\"Search\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Search\"}}",
+      "canonical": "{\"id\":\"len-2536\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"query\",\"kind\":{\"$type\":\"Text\",\"text\":\"Search by name or ID.\"},\"label\":\"Search\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Search\"}}"
+    },
+    {
+      "id": "kept-node-kind",
+      "rule": "D45 q1+q2: a member a node kind does not declare is kept, between the declared `level` and `text` by UTF-16 order, not at the end",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"mmm\":\"x\",\"text\":\"Hi\"}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"mmm\":\"x\",\"text\":\"Hi\"}}"
+    },
+    {
+      "id": "kept-node-envelope",
+      "rule": "D45 q1+q2: a member the node envelope does not declare is kept; `aaa` sorts before `id`",
+      "input": "{\"aaa\":true,\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}",
+      "canonical": "{\"aaa\":true,\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}"
+    },
+    {
+      "id": "kept-form-field-record",
+      "rule": "D45 q1: a member the FormField record does not declare is kept on that record, not on its kind",
+      "input": "{\"id\":\"f\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"x\",\"kind\":{\"$type\":\"Text\"},\"label\":\"X\",\"zzz\":true}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"f\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"x\",\"kind\":{\"$type\":\"Text\"},\"label\":\"X\",\"zzz\":true}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "kept-binding-case",
+      "rule": "D45 q1: a member a Binding case does not declare is kept on the case object",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"visible\":{\"$type\":\"State\",\"key\":\"k\",\"zzz\":1}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"visible\":{\"$type\":\"State\",\"key\":\"k\",\"zzz\":1}}"
+    },
+    {
+      "id": "kept-action-case",
+      "rule": "D45 q1: a member an Action case does not declare is kept on the case object",
+      "input": "{\"id\":\"f\",\"kind\":{\"$type\":\"Form\",\"fields\":[],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[],\"zzz\":1},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"f\",\"kind\":{\"$type\":\"Form\",\"fields\":[],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[],\"zzz\":1},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "kept-accessibility",
+      "rule": "D45 q1: a member the accessibility record does not declare, and is not in its near-miss set, is kept",
+      "input": "{\"accessibility\":{\"role\":\"status\",\"zzz\":1},\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}",
+      "canonical": "{\"accessibility\":{\"role\":\"status\",\"zzz\":1},\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}"
+    },
+    {
+      "id": "kept-stays-with-its-own-node",
+      "rule": "D45 q1, the object-local rule: a parent's kept member and a child's kept member each stay on their own object; neither moves",
+      "input": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":\"child\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":\"parent\"}}",
+      "canonical": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":\"child\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":\"parent\"}}"
+    },
+    {
+      "id": "kept-dollar-key",
+      "rule": "D45 q2: a kept `$`-key sorts first, before `$type`, by UTF-16 order",
+      "input": "{\"id\":\"a\",\"kind\":{\"$future\":1,\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$future\":1,\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}"
+    },
+    {
+      "id": "kept-value-canonical",
+      "rule": "D45 q2: a kept value re-encodes under rule 12: keys sorted at every depth, and the double read from `1.0` laid out as `1` (the design's worked bytes)",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"b\":1.0,\"a\":[1,2]}}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"a\":[1,2],\"b\":1}}}"
+    },
+    {
+      "id": "kept-value-exponent",
+      "rule": "D45 q2: a kept double `1e21` is laid out by rule 5 as `1E+21`",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1e21}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1E+21}}"
+    },
+    {
+      "id": "kept-value-discriminated-admit-all",
+      "rule": "D45 q4: with no policy (admit-all) a kept value holding a `$type` object is kept, and never decoded",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"$type\":\"Custom\",\"componentId\":\"c\",\"moduleId\":\"m\"}}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"$type\":\"Custom\",\"componentId\":\"c\",\"moduleId\":\"m\"}}}"
+    },
+    {
+      "id": "dropped-null",
+      "rule": "D45 q2: a member whose value is `null` is dropped: not kept, not refused, never written",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":null}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}"
+    },
+    {
+      "id": "dropped-nested-null",
+      "rule": "D45 q2: a member whose value holds a `null` at any depth is dropped whole; a sibling kept member stays",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"yyy\":2,\"zzz\":{\"q\":[1,null]}}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"yyy\":2}}"
+    }
+  ],
+  "ops": [
+    {
+      "id": "kept-op-member",
+      "rule": "D45 q1+q3: a member a TreeOp object does not declare is kept in the decoded op and re-encoded, so a replicated op reproduces its bytes",
+      "input": "{\"$type\":\"RemoveNode\",\"target\":\"x\",\"zzz\":1}",
+      "canonical": "{\"$type\":\"RemoveNode\",\"target\":\"x\",\"zzz\":1}"
+    },
+    {
+      "id": "kept-op-editnode-new-kind",
+      "rule": "D45 q1: EditNode's new kind has no node around it, so its kept members ride with the op",
+      "input": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1},\"target\":\"a\"}",
+      "canonical": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1},\"target\":\"a\"}"
+    },
+    {
+      "id": "kept-op-insertchild-child",
+      "rule": "D45 q1: InsertChild's child is a node, and keeps its own members, envelope and kind",
+      "input": "{\"$type\":\"InsertChild\",\"child\":{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1},\"yyy\":2},\"parentId\":\"b\"}",
+      "canonical": "{\"$type\":\"InsertChild\",\"child\":{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1},\"yyy\":2},\"parentId\":\"b\"}"
+    },
+    {
+      "id": "dropped-op-null",
+      "rule": "D45 q2: a null-valued undeclared member on an op is dropped",
+      "input": "{\"$type\":\"RemoveNode\",\"target\":\"x\",\"zzz\":null}",
+      "canonical": "{\"$type\":\"RemoveNode\",\"target\":\"x\"}"
+    }
+  ],
+  "apply": [
+    {
+      "id": "updateprop-naming-a-kept-member",
+      "rule": "D45 q4: no op names a kept member; an UpdateProp naming an undeclared member is FieldNotFound, and the tree is unchanged",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}}",
+      "op": "{\"$type\":\"UpdateProp\",\"path\":\"zzz\",\"target\":\"a\",\"value\":2}",
+      "expected": {
+        "verdict": "reject",
+        "code": "FieldNotFound"
+      }
+    },
+    {
+      "id": "updateprop-keeps-a-sibling",
+      "rule": "D45 q4: an op that writes a declared member leaves every kept member not under it",
+      "tree": "{\"aaa\":true,\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}}",
+      "op": "{\"$type\":\"UpdateProp\",\"path\":\"Text\",\"target\":\"a\",\"value\":\"Bye\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"aaa\":true,\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Bye\",\"zzz\":1}}"
+      }
+    },
+    {
+      "id": "updateaccessibility-replaces-under",
+      "rule": "D45 q4: an op that writes a declared member replaces its whole value: the kept members under it go, and the op's own value brings its kept members",
+      "tree": "{\"accessibility\":{\"role\":\"status\",\"zzz\":1},\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"yyy\":2}",
+      "op": "{\"$type\":\"UpdateAccessibility\",\"accessibility\":{\"role\":\"note\",\"www\":3},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"accessibility\":{\"role\":\"note\",\"www\":3},\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"yyy\":2}"
+      }
+    },
+    {
+      "id": "editnode-carries-the-new-kind",
+      "rule": "D45 q4: EditNode replaces the kind's kept members with the new kind's; the envelope's stay",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1},\"yyy\":2}",
+      "op": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Heading\",\"level\":3,\"text\":\"Hi\",\"vvv\":4},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":3,\"text\":\"Hi\",\"vvv\":4},\"yyy\":2}"
+      }
+    },
+    {
+      "id": "removenode-removes-the-node-and-its-kept-members",
+      "rule": "D45 q4: RemoveNode removes the node's kept members with it; the parent's stay",
+      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}},{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}",
+      "op": "{\"$type\":\"RemoveNode\",\"target\":\"h\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+      }
+    },
+    {
+      "id": "insertchild-keeps-the-parent-and-brings-the-child",
+      "rule": "D45 q4: a child-structure op touches no kept member of the parent, and the inserted child keeps its own",
+      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}",
+      "op": "{\"$type\":\"InsertChild\",\"child\":{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}},\"parentId\":\"card\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\"}},{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+      }
+    },
+    {
+      "id": "reorderchildren-keeps-every-kept-member",
+      "rule": "D45 q1+q4: reordering moves each child with its own kept members; the parent's stay",
+      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}},{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}",
+      "op": "{\"$type\":\"ReorderChildren\",\"newOrder\":[\"m\",\"h\"],\"parentId\":\"card\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3},{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "id": "closed-refuses-kept-discriminated",
+      "rule": "D45 q4 (ii): under a policy narrower than admit-all, a kept member whose value holds a `$type` object is refused at the member's path",
+      "policy": "closed-no-escape-hatches",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"X\"}}}",
+      "outcome": "refuse",
+      "expectedErrorCode": "KIND_NOT_ADMITTED",
+      "expectedPath": "$.kind.zzz"
+    },
+    {
+      "id": "closed-refuses-kept-discriminated-deep",
+      "rule": "D45 q4 (ii): a `$type` object at any depth inside the kept value refuses it, at the member's path rather than the inner object's",
+      "policy": "closed-no-escape-hatches",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"zzz\":{\"a\":[1,{\"$type\":\"Static\",\"value\":2}]}}",
+      "outcome": "refuse",
+      "expectedErrorCode": "KIND_NOT_ADMITTED",
+      "expectedPath": "$.zzz"
+    },
+    {
+      "id": "closed-refuses-kept-discriminated-in-a-child",
+      "rule": "D45 q4 (ii): the refusal walks the whole tree; the path names the child node's member",
+      "policy": "closed-no-escape-hatches",
+      "input": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":{\"$type\":\"Mount\"}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\"}}",
+      "outcome": "refuse",
+      "expectedErrorCode": "KIND_NOT_ADMITTED",
+      "expectedPath": "$.kind.children[0].kind.zzz"
+    },
+    {
+      "id": "closed-keeps-kept-plain",
+      "rule": "D45 q4 (ii): scalars, tokens, flags and plain objects without a discriminator are kept under a narrower policy",
+      "policy": "closed-no-escape-hatches",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"a\":\"Custom\",\"b\":[true,1]}},\"yyy\":\"$type\"}",
+      "outcome": "admit",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"a\":\"Custom\",\"b\":[true,1]}},\"yyy\":\"$type\"}"
+    },
+    {
+      "id": "admit-all-keeps-kept-discriminated",
+      "rule": "D45 q4: admit-all promises no closure, so the same bytes as closed-refuses-kept-discriminated are kept",
+      "policy": "admit-all",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"X\"}}}",
+      "outcome": "admit",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"X\"}}}"
+    }
+  ],
+  "reject": [
+    {
+      "id": "nearmiss-accessibility-stays-refused",
+      "rule": "D45 q4: a near-miss name is an enumerated refusal, not an undeclared member",
+      "document": "../reject/reject-nearmiss-a11y-arialabel.json",
+      "expectedErrorCode": "WRONG_TYPE",
+      "expectedPath": "$.accessibility.ariaLabel"
+    },
+    {
+      "id": "nearmiss-form-field-stays-refused",
+      "rule": "D45 q4: the form-field near-miss set stays a refusal",
+      "document": "../reject/reject-formfield-near-miss-validation.json",
+      "expectedErrorCode": "WRONG_TYPE",
+      "expectedPath": "$.kind.fields[0].validation"
+    },
+    {
+      "id": "nearmiss-grid-stays-refused",
+      "rule": "D45 q4: the DataGrid near-miss set stays a refusal",
+      "document": "../reject/reject-nearmiss-grid-sortable.json",
+      "expectedErrorCode": "WRONG_TYPE",
+      "expectedPath": "$.kind.sortable"
+    },
+    {
+      "id": "print-member-stays-refused",
+      "rule": "D45 q4: the Print arm refuses any member beside `$type`",
+      "document": "../reject/reject-action-print-with-payload.json",
+      "expectedErrorCode": "WRONG_TYPE",
+      "expectedPath": "$.kind.onClick.pageRange"
+    },
+    {
+      "id": "retired-op-member-stays-refused",
+      "rule": "D45 scope: a retired op member is declared, as a refusal",
+      "document": "../reject/reject-op-insertchild-retired-position.json",
+      "decoder": "op",
+      "expectedErrorCode": "WRONG_TYPE",
+      "expectedPath": "$.position"
+    }
+  ],
+  "validate": [
+    {
+      "id": "warns-each-kept-member",
+      "rule": "D45 q4: an authoring-facing validator reports each kept member as a warning naming the member and its object, never an error",
+      "input": "{\"aaa\":true,\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}}",
+      "expected": [
+        {
+          "severity": "Warning",
+          "nodeId": "a",
+          "path": "$.aaa"
+        },
+        {
+          "severity": "Warning",
+          "nodeId": "a",
+          "path": "$.kind.zzz"
+        }
+      ]
+    },
+    {
+      "id": "no-warning-without-a-kept-member",
+      "rule": "D45 q4: the control: a tree with no undeclared member raises no kept-member finding",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}",
+      "expected": []
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "description": "Tree-diff floors for a change confined to kept members (WIRE_FORMAT.md 15.8, Phase 2880; D45 q3). No op names an undeclared member, so such a change has no field-level op: inside the kind it lowers to EditNode, whose op carries the new kind's kept members; on the node envelope it lowers to RemoveNode then InsertChild at the node's seat, or to ReplaceRoot at the root. The pairs and their scripts are authored from the ruling; every host that covers the family asserts Diff(before, after) == ops and Apply(ops, before) == after. Demanded only of the hosts that declare `diff/keptMember` covered.",
+  "goldens": [
+    {
+      "id": "kept-identical",
+      "description": "two trees equal in their kept members too: the empty script",
+      "before": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "mmm": 1,
+          "text": "Hi"
+        },
+        "zzz": 1
+      },
+      "after": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "mmm": 1,
+          "text": "Hi"
+        },
+        "zzz": 1
+      },
+      "ops": []
+    },
+    {
+      "id": "kept-kind-member-changed",
+      "description": "a kept member of the kind changes: the EditNode floor, the op's new kind carrying it",
+      "before": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "mmm": 1,
+          "text": "Hi"
+        }
+      },
+      "after": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "mmm": 2,
+          "text": "Hi"
+        }
+      },
+      "ops": [
+        {
+          "$type": "EditNode",
+          "newKind": {
+            "$type": "Heading",
+            "level": 2,
+            "mmm": 2,
+            "text": "Hi"
+          },
+          "target": "a"
+        }
+      ]
+    },
+    {
+      "id": "kept-kind-member-added",
+      "description": "a kept member appears in the kind: the EditNode floor",
+      "before": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "text": "Hi"
+        }
+      },
+      "after": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "mmm": 2,
+          "text": "Hi"
+        }
+      },
+      "ops": [
+        {
+          "$type": "EditNode",
+          "newKind": {
+            "$type": "Heading",
+            "level": 2,
+            "mmm": 2,
+            "text": "Hi"
+          },
+          "target": "a"
+        }
+      ]
+    },
+    {
+      "id": "kept-envelope-member-changed-at-root",
+      "description": "a kept member of the root's envelope changes: no op rewrites the envelope, so ReplaceRoot",
+      "before": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "text": "Hi"
+        },
+        "zzz": 1
+      },
+      "after": {
+        "id": "a",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "text": "Hi"
+        },
+        "zzz": 2
+      },
+      "ops": [
+        {
+          "$type": "ReplaceRoot",
+          "node": {
+            "id": "a",
+            "kind": {
+              "$type": "Heading",
+              "level": 2,
+              "text": "Hi"
+            },
+            "zzz": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-envelope-member-changed-on-a-child",
+      "description": "a kept member of a child's envelope changes: RemoveNode then InsertChild at the child's seat (the last, so the append is the seat)",
+      "before": {
+        "id": "card",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "h",
+              "kind": {
+                "$type": "Heading",
+                "level": 1,
+                "text": "Sales"
+              }
+            },
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Metric",
+                "label": "Revenue",
+                "value": {
+                  "$type": "Static",
+                  "value": 1
+                }
+              },
+              "zzz": 1
+            }
+          ],
+          "layout": {
+            "$type": "Flex",
+            "direction": "Vertical"
+          },
+          "role": "Card"
+        }
+      },
+      "after": {
+        "id": "card",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "h",
+              "kind": {
+                "$type": "Heading",
+                "level": 1,
+                "text": "Sales"
+              }
+            },
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Metric",
+                "label": "Revenue",
+                "value": {
+                  "$type": "Static",
+                  "value": 1
+                }
+              },
+              "zzz": 2
+            }
+          ],
+          "layout": {
+            "$type": "Flex",
+            "direction": "Vertical"
+          },
+          "role": "Card"
+        }
+      },
+      "ops": [
+        {
+          "$type": "RemoveNode",
+          "target": "m"
+        },
+        {
+          "$type": "InsertChild",
+          "child": {
+            "id": "m",
+            "kind": {
+              "$type": "Metric",
+              "label": "Revenue",
+              "value": {
+                "$type": "Static",
+                "value": 1
+              }
+            },
+            "zzz": 2
+          },
+          "parentId": "card"
+        }
+      ]
+    }
+  ],
+  "divergent": []
+}

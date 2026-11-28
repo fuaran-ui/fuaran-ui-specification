@@ -7577,6 +7577,94 @@ with Phase 2340 out of the cut there is no rename, so no major step is in questi
 ruling carried a rename without a major. The release act rules on whether the cut steps the profile. It records the
 ruling in this section, and each host lands it in the same change-set.
 
+### 15.8 Keeping an undeclared member (Phase 2880)
+
+**Ruled 2026-11-28 (D45 of the reference host's decision record, designed in Phase 2879).** A member that an
+object's shape does not declare is **kept** on re-encode, on every host and at every position. Decode still
+ignores it: no host reads it, renders it, resolves it, binds it, executes it or follows it. Re-encode keeps it.
+This makes §15.3's must-ignore-but-preserve hold for members as it holds for kinds, and makes §15.4's
+optional-field row true: a behind consumer that meets a new optional member writes it back, so a document
+crossing that consumer is not changed by it.
+
+**Scope: what is undeclared.** A member is undeclared on an object when the object's shape, as `idl.json` and
+this document define it, names neither the member nor a lenient alias of it. The positions are every object a
+host decodes against a closed table: the node envelope, every kind, every record, every union case
+(`Binding`, `Action`, `TextSource`, the form-field kinds and the rest), and every `TreeOp` object. Four kinds of
+member look similar and are **not** undeclared; each keeps its present rule:
+
+- **A declared alias or shorthand** (§16, §3.6) is read and normalised to its canonical spelling.
+- **A declared normalisation** is applied as declared. Phase 1962's drop of a multi-select `Select`'s `value` is
+  one: `value` is declared on `Select`, and so is the rule that drops it. It is not an exception to keeping.
+- **A retired member** is declared, as a refusal: `source` on `Metric` and `LabelValueRow`, and the retired
+  position members of ops (`reject-op-insertchild-retired-position`).
+- **An enumerated refusal** stays a refusal: the accessibility, DataGrid and form-field near-miss sets (§3.1),
+  the `Print` arm (§3.6.14), and every member of a closed artefact (§18.3, §26.1, the page document and the
+  demanded document of §32).
+
+A rule-12 payload (a `Custom` prop, the payload of `Notify`, `SetState` or `AiTool`, an `I18n` argument, an
+`UpdateProp` value) is already carried faithfully; keeping adds nothing to it. A `hostOnly` row of `idl.json`
+carries nothing observable on the wire, so a wire member that happens to share its name is undeclared and kept.
+
+**Carriage: the object-local rule.** A kept member belongs to the JSON object it was read from. It travels
+wherever that object travels, it is replaced when that object or any object enclosing it is replaced, and it is
+never moved onto another object. How a host stores it is its own choice; the corpus pins the behaviour. The
+Python and Go hosts keep it in their structural map; the typed hosts keep one host-only slot per node, keyed by
+the member's path inside the node and stopping at child nodes, and one per decoded op.
+
+**Canonical form.**
+
+1. A kept member takes its ordinal place among its object's declared keys, by rule 2's UTF-16 order; a kept
+   `$`-key sorts first, as every `$`-key does (§2.1). There is no region for kept members at the end.
+2. Its value is re-encoded **canonically**, under rule 12, as a structured payload: keys sorted at every depth,
+   numbers under rule 5 (a `1.0` token is a double and lays out as `1`; `1e21` lays out as `1E+21`), strings
+   under rule 6. It is not copied verbatim. On canonical input this is a fixed point, so every host reproduces
+   the producer's bytes.
+3. **A member whose value is `null`, or holds `null` at any depth, is not kept.** It is dropped: neither refused
+   (every host accepts such a document today) nor written back (rule 4: a canonical emission never contains
+   null). No conforming encoder writes one, so nothing a producer authored is lost.
+4. A kept value is held to the §21 bounds of a rule-12 payload.
+
+**Identity.** A kept member is in the encoding, so it is in every identity defined over it: the content hash,
+the op-stream hash chain (§4), the teleport digests, the attested-document digest (§26.2) and the tree diff's
+canonical-JSON equality. On a typed host, structural equality includes the slot.
+
+**What an op does to one.** No op writes or names a kept member: an `UpdateProp` whose path names an undeclared
+member answers `FieldNotFound`. An op that writes a declared member replaces that member's whole value, so the
+kept members under it go, and the op's own value brings the kept members its bytes carry (an
+`UpdateAccessibility` or an `UpdateState`, for example). `EditNode` replaces the kept members of the kind with
+those of the new kind it carries. `RemoveNode` removes the node's kept members with the node. `InsertChild`,
+`MoveNode` and `ReorderChildren` touch no kept member of the parent. Every other object keeps its kept members
+through every op. **The diff floors:** a change confined to kept members has no field-level op. Inside the kind
+it lowers to `EditNode`; on the node envelope to `RemoveNode` then `InsertChild` at the node's seat, or to
+`ReplaceRoot` at the root.
+
+**Gates.** A kept member carries no content past a gate on the host where the content would take effect,
+because a host that declares the member decodes it through its own decoder, policy and validators.
+
+- **The default decoder never refuses an undeclared member.** Refusing would narrow the wire, which §23.1
+  forbids of a default decoder. The strict posture of §28.1 governs parse repair, not members, and is unchanged.
+- **Under a §23 policy narrower than admit-all**, a kept member whose value contains a `$type`-discriminated
+  object at any depth is refused with **`KIND_NOT_ADMITTED` at the member's path** (`$.kind.zzz`, not the
+  inner object's), and the refusal is logged and attributable as §23.4 requires; its message says the policy
+  cannot inspect what the member holds. Scalars, enum tokens, flags and plain objects without a discriminator
+  are kept. A decoder given no policy (admit-all) keeps everything: it promised no closure.
+- **An authoring-facing validator reports each kept member as a warning, never an error**, naming the member's
+  path and its node, under one code: **`FUARAN175`**. A validator pass says nothing about kept members
+  otherwise; the warning is what keeps an author's mistaken member (the Phase 2536 `Text` field written like the
+  `Text` node) from round-tripping unremarked.
+- The AI introspection surface (`availableFields`) never lists a kept member.
+
+**The corpus family.** `kept-member/` (`kept-member-vectors.json`: decode and op round trips, apply, the policy
+refusal under the `decode-policy/` policies, the enumerated refusals that stay, and the validator warning) and
+`diff/keptMember` (`diff/kept-member-goldens.json`) are demanded only of the hosts that declare them covered
+(§27.7), as §31.7's `operability/` is: a host whose codec drops an undeclared member fails every vector until it
+adopts. They move into the default set when all five codec hosts declare them covered.
+
+| Host | `kept-member` and `diff/keptMember` |
+|---|---|
+| `fuaran-dotnet` (reference) | covered |
+| `fuaran-ts`, `fuaran-go`, `fuaran-rs`, `fuaran-py` | pending, each adopting in its own change-set |
+
 ---
 
 ## 16. Lenient AI-ingest profile (decode-only convenience)
