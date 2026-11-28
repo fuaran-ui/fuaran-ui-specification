@@ -126,7 +126,7 @@ These twelve rules make the encoding **deterministic**: two structurally-equal i
 **Object keys beginning with `$` are reserved for this specification and its certified extensions; a host MUST NOT mint one.** The spec uses `$`-keys for the two structural roles a canonical wire needs: the DU discriminator `$type` (§3) and the versioning-envelope keys `$profile` / `$payload` / `$requiredProfile` (§15). Two properties follow from the reservation:
 
 - **Canonical sort position.** Because rule 2 sorts keys by Ordinal and `$` (`U+0024`) precedes every letter and digit, a `$`-key always sorts **before** any lower-case data key on the same object – so a reserved key is deterministically first, never interleaved with a host's data fields.
-- **Forward tolerance.** An **unknown** `$`-key on an otherwise-known kind is treated exactly as any unknown key under rule 2 – **ignored on decode**, not an error – so a newer spec revision may reserve a further `$`-key without breaking an older decoder. (This is distinct from an unknown *kind*, which §15.3's transport-only `Unknown` preserves; a `$`-key is object-local metadata, not a kind.)
+- **Forward tolerance.** An **unknown** `$`-key on an otherwise-known kind is treated exactly as any unknown key under rule 2 – **ignored on decode**, not an error, and **kept on re-encode** at its ordinal place, first among the keys (§15.8) – so a newer spec revision may reserve a further `$`-key without breaking an older decoder. (This is distinct from an unknown *kind*, which §15.3's transport-only `Unknown` preserves; a `$`-key is object-local metadata, not a kind.)
 
 Host-specific opaque data does **not** ride a `$`-key: it rides the sanctioned wire-omitted / extension slots (`Node.ExtraAttributes`, §9; the theme manifest's `$extensions` pocket) – those are lower-case, host-filled, and outside the reserved namespace by construction.
 
@@ -429,8 +429,9 @@ decodes on a pending host with the member dropped, which is silently the pre-147
 "a short supplementary description of this thing" varies with whether the thing is a button or a
 metric — so it sits on the envelope beside `accessibility`, and a per-kind spelling of it is not this
 trait. In particular `ButtonSpec` carries a legacy host-only `tooltip` slot (§10.1) which is **never
-emitted and never decoded**: a `tooltip` inside a `kind` object is an unknown key, tolerated and
-ignored under rule 2, and is not a second spelling.
+emitted and never decoded**: on a `Button` it is that declared host-only row, read past and dropped;
+inside any other kind a `tooltip` is an undeclared member, ignored on decode and kept on re-encode
+(§15.8). Neither is a second spelling of the trait.
 
 **It is a DESCRIPTION, never a NAME.** `accessibility.label` names the element; the tooltip
 supplements a name that already exists. A host MUST project it as `aria-describedby` and MUST NOT
@@ -3530,7 +3531,8 @@ therefore ask for the dialogue and may say nothing about what happens in it.
 **A member beside `$type` is `WRONG_TYPE` and MUST NOT be ignored**, at the path of the offending
 member. This is the one `Action` arm that is strict about unrecognised members, and the asymmetry is
 deliberate: everywhere else in this format an unknown member is one the reading host has not learned
-yet, and dropping it is the forward-compatible answer. Here there is nothing to learn. A host that
+yet, and keeping it on re-encode while ignoring it on decode is the forward-compatible answer (§15.8).
+Here there is nothing to learn. A host that
 accepted `{"$type":"Print","pageRange":"1-3"}` and printed everything would leave the emitter believing
 it had constrained a printing it had not constrained, and no error anywhere would say otherwise. Vector:
 `reject/reject-action-print-with-payload.json`.
@@ -5385,13 +5387,13 @@ that parses or fails to escape them fails the render byte-diff), `nodes/text-bes
 `…kind.text`; it keeps its sampled id. Every `WRONG_NODE_KIND` hint lists `Text` after `Markdown` in the Display group.
 Adoption is recorded per host in §11.0.
 
-**Open, and recorded as open: the undeclared member's re-encode.** A `Text` field written in the node's shape
+**Closed 2026-11-28: the undeclared member's re-encode.** A `Text` field written in the node's shape
 (`{"$type":"Text","text":…}` inside `fields[]`) is decoded as the form field on every codec host; none reads it as a
-node. What the re-encode does with its `text` is not pinned, because the hosts answer it two ways: the reference,
-TypeScript, Go and Rust hosts drop a member the case does not declare, and the Python host keeps it. That is not
-particular to `Text`; it is every undeclared member on every kind, and §2 rule 2 ("ignored on decode") and §15.3
-(must-ignore-but-preserve) are each read as the authority. The vector that would pin it was run on all five hosts
-and withheld; it lands with the ruling, and the hosts the ruling goes against move in that change-set.
+node. Its `text` is a member the field does not declare, and the ruling of 2026-11-28 (§15.8) answers what the
+re-encode does with it: it is **kept**, at its ordinal place, and an authoring-facing validator warns on it
+(`FUARAN175`). The question was every undeclared member on every kind, not `Text`'s alone; §15.8 states the rule
+once. The withheld vector lands as `kept-member/`'s `kept-2536-text-field-shaped-as-node`, demanded of each host as
+it adopts the `kept-member` family.
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -7071,7 +7073,7 @@ The corpus ships a machine-readable **Draft 2020-12 JSON Schema** at [`wire-form
 
   **`Binding<'T>` carries one `$def` per instantiated element type, and each states whether its `Static` payload is required.** A slot points at `Binding_str` / `Binding_float` / `Binding_int` / `Binding_bool` / `Binding_list_SelectOption` / … rather than at one shared type-erased definition, so a boolean at `Metric.trend` or a §7 sentinel at the integer `Stepper.activeStep` is refused by the schema and not only by the decoder. Two element types stay `true` (any JSON) and that is **abstention, not erasure**: a structured JSON payload position (rule 12) and a HOSTED row feed carry content the encoder deliberately does not decompose (§5) – any JSON except `null`, which the decoder rejects. The second axis is **presence**: the four scalar instantiations put `value` in the `Static` arm's `required` list, because absence routes through the slot's own parser (§2 rule 4 — absence is structural) and a scalar parser has no reading for it. The collection instantiations and the two abstentions leave it optional, because theirs normalise absence to the empty payload. `Binding_str_choice` is the one place the element type does not decide it: `Choice.value`, `SegmentedChoice.value`, `Combobox.value` and `Select.value` are `Binding<string>` whose **absent `Static` payload IS the value** ("no selection"), so they carry their own definition with `value` optional and a `description` saying so, and every other string-valued slot keeps the required form. One definition could not state both contracts – which is why this is a split rather than a tightening.
 
-  Wire-omitted fields (§9, §10.1) are absent from the schema. The schema does **not** set `additionalProperties:false`, matching the decoder's tolerance of unknown keys (§2 rule 2). The top-level schema is `oneOf: [ {$ref Node}, {$ref TreeOp} ]`; `$defs/Node` and `$defs/TreeOp` are exposed directly for hosts that want to validate one shape.
+  Wire-omitted fields (§9, §10.1) are absent from the schema. The schema does **not** set `additionalProperties:false`, matching the decoder's tolerance of unknown keys (§2 rule 2) and the encoder's keeping of them (§15.8). The top-level schema is `oneOf: [ {$ref Node}, {$ref TreeOp} ]`; `$defs/Node` and `$defs/TreeOp` are exposed directly for hosts that want to validate one shape.
 - **Conformance.** `SchemaConformanceTests.fs` validates every accept-fixture (must validate) and every reject-fixture (must fail) against `schema.json` using an off-the-shelf Draft 2020-12 validator, and runs the stale-schema guard (§11). The schema describes the *existing* wire shape only – it introduced no change to the canonical JSON (additive-only; the fixture payloads are byte-unchanged by Phase 96).
 
 ### Canonical IDL vocabulary artefact (`idl.json`)
@@ -7444,6 +7446,11 @@ When a `Behind` consumer's decoder meets a discriminator it does not recognise, 
 
 - **`fallback`** (Phase 1812, §3.1) — when the producer authored one, the behind consumer **lifts** it out of the preserved payload (the `fallback` key of the verbatim object, decoded through its ordinary policy-gated node decoder) and renders it **in place of** the labelled placeholder. The lift reads the payload and never edits it, so the preservation bullet above holds exactly as before — the re-encoded bytes carry the fallback. `envelope/envelope-unknown-fallback.json` is the vector: an unknown kind, a `requiredProfile`, and an authored fallback, preserved verbatim.
 
+**Members as well as kinds (Phase 2880, §15.8).** Must-ignore-but-preserve is not only the unknown kind's rule. A
+member an object's shape does not declare is ignored on decode and kept on re-encode, at every position, so a
+behind consumer cannot destroy a member a newer producer authored either. §15.8 states the rule, its scope and its
+gates.
+
 A behind consumer thus has three honest responses to an unknown kind: **detect** it (negotiate → `Behind`, decode → `Unknown`), **preserve** it (re-encode the verbatim payload), or **degrade** it (render the author-declared `fallback` where one was authored, else a labelled placeholder). Crashing is no longer one of them. A genuinely malformed object – no discriminator at all – still fails the decode (the tolerance is for *unknown* kinds, not *invalid* ones).
 
 ### 15.4 Evolution policy – what moves the profile, and what does not
@@ -7451,13 +7458,13 @@ A behind consumer thus has three honest responses to an unknown kind: **detect**
 | Change class | Version step | Old-consumer effect |
 |---|---|---|
 | **Additive – a new TAG** in a closed discriminated vocabulary: a `NodeKind`, a `TreeOp`, a `Spec` / `Binding` / `Action` union case, or an enum case in a slot an existing decoder already reads | **minor** (`core@1.N` → `core@1.(N+1)`) | `Behind` → must-ignore-but-preserve (§15.3) absorbs it, but only because the profile TOLD the consumer to tolerate; without the step it meets the tag as `Current` and hard-rejects |
-| **Additive – a new OPTIONAL FIELD** on an existing kind / op / case / record | **no step** – exempt | `Behind` never arises. §2 rule 2 ignores an unknown key on decode, and §15.3's must-ignore-but-preserve keeps its bytes, so the consumer never consults the profile at all |
+| **Additive – a new OPTIONAL FIELD** on an existing kind / op / case / record | **no step** – exempt | `Behind` never arises. §2 rule 2 ignores an unknown key on decode, and §15.8 keeps it on re-encode, so the consumer never consults the profile at all and does not change the document it passes on |
 | **Additive – a member LOOSENED or WIDENED**: a required field becoming optional, or an `int` slot widened to `float` (Phase 2509, measured by fuaran-core Phase 587) | **minor** (`core@1.N` → `core@1.(N+1)`) | Every old document still decodes, so the change is additive. A `Behind` consumer still requires the member or reads an integer, so it refuses a NEW document that omits the member or carries `2.5`, and §2 rule 2 does not help it. The profile has to name the gap, as for a new tag |
 | **A new REQUIRED field** on an existing owner, or an optional field becoming required | **major** (`core@1.x` → `core@2.0`, new `/vN/` + `$id`) | Every document written before the change lacks the member, and a decoder refuses a document missing a required member, so a document that was valid is not: the removal row's class. Graded a wire break since fuaran-core Phase 304 (`Fuaran.Core` 0.34.0); until then this row read **no step** and named only the emitters. Old EMITTERS also produce invalid documents and need the coordinated change. For a field of a kind a declared emitter revision writes, §15.6 says it: the field is not made required on the wire |
 | **A narrowing of the CANONICAL form** where the accepted set is unchanged – an omit-at-default arriving on a field that was optional-by-convention | **no step** | Every document that was valid stays valid and decodes to the same value; what changes is which of two spellings a conformant host EMITS. Certified by the `lenient-accept` family, which is where a normalisation belongs |
 | **Removal / rename** – a kind/case/field present before and absent after | **major** (`core@1.x` → `core@2.0`, new `/vN/` + `$id`) | `Foreign` → hard-refuse; a migration shim rewrites old→new. A tag or field a declared emitter revision writes keeps a §16 alias for §15.6's period |
 
-**The optional-field exemption is the PRECEDENT made into the rule (Phase 1670).** Until then this table's first row said an optional field bumped the minor, and nothing had ever bumped it: `pageStateKey` (Phase 862), `editStateKey` (Phase 863) and Phase 934 each added one and each declined the step, deliberately and with the reason recorded, while the profile stood at `core@1.0` throughout. Two readings were available – that the practice was drifting, or that the policy over-specified – and the second is correct on the mechanism: §2 rule 2 already tolerates an unknown key, so a behind consumer absorbs a new optional field with no negotiation, no degradation and nothing to name. A minor step there communicates nothing a consumer can act on, and spending the counter on changes it cannot describe is what makes the counter useless for the changes it can. A rule nobody follows is worse than no rule: it makes a reviewer who enforces it look wrong, and it makes the three declined bumps read as oversights rather than as the correct call they were.
+**The optional-field exemption is the PRECEDENT made into the rule (Phase 1670).** Until then this table's first row said an optional field bumped the minor, and nothing had ever bumped it: `pageStateKey` (Phase 862), `editStateKey` (Phase 863) and Phase 934 each added one and each declined the step, deliberately and with the reason recorded, while the profile stood at `core@1.0` throughout. Two readings were available – that the practice was drifting, or that the policy over-specified – and the second is correct on the mechanism: §2 rule 2 already tolerates an unknown key, so a behind consumer absorbs a new optional field with no negotiation, no degradation and nothing to name. A minor step there communicates nothing a consumer can act on, and spending the counter on changes it cannot describe is what makes the counter useless for the changes it can. A rule nobody follows is worse than no rule: it makes a reviewer who enforces it look wrong, and it makes the three declined bumps read as oversights rather than as the correct call they were. **The exemption rests on a fact since Phase 2880 (§15.8).** Until the ruling of 2026-11-28 the row's "keeps its bytes" was a claim four hosts falsified at most positions, because they dropped an undeclared member on re-encode; each host that covers the `kept-member` family now keeps it, so a behind consumer's re-encode leaves the new member in place.
 
 The classification is **derivable, not hand-disciplined**, and since Phase 1670 it is also DERIVED: an IDL diff (the canonical-source inversion, Phase 316) over two `idl.json` revisions classifies each change – no removed tags ⇒ additive; any removed tag ⇒ breaking (a *rename* surfaces as a removal + an add, correctly breaking) – and the table above is applied to that classification to produce the step. Since Phase 2626 the reference host does not apply the table itself: it reads the step off the substrate's classifier under this format's decode rule, `Fuaran.Core.Idl.Diff.bumpProfileUnder Versioning.DecodeRule.IgnoresUnknownMembers` (fuaran-core Phase 587), which is the table above stated as code: an added optional member and the rows no document carries are absorbed, and every other additive row moves the minor. Where a decided wire break sits beside an undecided row the substrate answers **undecided** rather than major, and the report prints the substrate's own advice (major) beside it. `Fuaran.Core.Wire.Versioning.classify` / `bump` are the host-neutral primitives, `Fuaran.Core.Idl.Diff` is the artifact-level differ, and the IDL generator is what emits the per-host migration shims for a major step.
 
@@ -7602,8 +7609,10 @@ member look similar and are **not** undeclared; each keeps its present rule:
   demanded document of §32).
 
 A rule-12 payload (a `Custom` prop, the payload of `Notify`, `SetState` or `AiTool`, an `I18n` argument, an
-`UpdateProp` value) is already carried faithfully; keeping adds nothing to it. A `hostOnly` row of `idl.json`
-carries nothing observable on the wire, so a wire member that happens to share its name is undeclared and kept.
+`UpdateProp` value) is already carried faithfully; keeping adds nothing to it. A `hostOnly` row of `idl.json` is
+declared: the encoder never writes it, and a decoder that meets it (a `"<closure>"` sentinel, the legacy `Button`
+`tooltip`) reads it and drops it, a declared normalisation. A hosted slot (§3.6.26's columnar source and schema) is
+decoded by its owner's codec and keeps that codec's rule for a member its entry does not define.
 
 **Carriage: the object-local rule.** A kept member belongs to the JSON object it was read from. It travels
 wherever that object travels, it is replaced when that object or any object enclosing it is replaced, and it is
@@ -9199,6 +9208,13 @@ A discriminator that is not in the vocabulary at all stays `WRONG_NODE_KIND` und
 as without one. The two are different facts: one says the spelling is wrong, the other says the
 spelling is right and the deployment declines it, and collapsing them sends an author to invent a name
 that is already correct.
+
+**A kept member a policy cannot inspect is refused too (Phase 2880, §15.8).** Under any policy other than
+admit-all, a member a decoder keeps because its shape does not declare it, and whose value contains a
+`$type`-discriminated object at any depth, is refused with `KIND_NOT_ADMITTED` at the member's own path (`$.kind.zzz`).
+The decoder never decodes that value, so the policy cannot vouch for what it holds, and a consumer that declares the
+member would decode it with no policy of its own. The message says so. A kept scalar, enum token, flag or plain
+object without a discriminator is kept under every policy.
 
 **Ops are gated on the same terms.** A node kind reaches a `TreeOp` two ways — inside a node-bearing
 operation, and as `EditNode`'s replacement kind — and a conformant policy-bearing op decoder refuses
@@ -11100,7 +11116,8 @@ verbatim hits; **S2** paraphrase misses; **S3** aliases and option labels; **S4*
 refusals (withdrawn nodes, an injection in the value position, the length cap).
 
 **The affordance-carrying documents live in this family, not in `nodes/` or `reject/`.** A host whose
-codec predates §31.1 tolerates the unknown member on decode (§2 rule 2) and drops it on re-encode, so an
+codec predates §31.1 tolerates the unknown member on decode (§2 rule 2) and, until it adopts §15.8, drops it on
+re-encode, so an
 `affordance` in a `nodes/` round-trip would fail every such host until it adopts; here it is demanded
 only of the hosts that declare the family covered (§27.7).
 
