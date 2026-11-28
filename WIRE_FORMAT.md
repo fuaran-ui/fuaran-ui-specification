@@ -4677,9 +4677,13 @@ key and value exactly as written, and writes every one back — a key it has nev
 extension member dropped on a round trip is metadata a producer can no longer rely on, so dropping one is
 a conformance failure, not a simplification.
 
-**A member the entry does not define is read past**, as a member of the source object is (§3.6's
-lenient-ingest posture): `{"name":"c","type":"float","nullable":true}` decodes as the field `c` and
-re-encodes `{"name":"c","type":"float"}`.
+**A member the entry does not define is read past and not written back**:
+`{"name":"c","type":"float","nullable":true}` decodes as the field `c` and re-encodes
+`{"name":"c","type":"float"}`. This is the one stated exception to §15.8's keeping, and it is the hosted-slot
+rule there, not an oversight: the columnar source and schema are decoded by the column codec that owns them,
+and that codec's own vectors (`laws/fieldLaws`' `codecDecode`, emitted by Fuaran-Core per §27.8) pin the
+drop. A UI host does not decode the slot against `idl.json` and so has no undeclared member to keep in it;
+keeping there is a change to the owning codec and its vectors, made by their producer.
 
 **The refusal class.** Every refusal above is a defect in the Transform's columnar source. It surfaces as
 `WRONG_TYPE` at the Transform's `.source` path, as every other columnar-codec defect does (§3.6.25); in a
@@ -7612,8 +7616,11 @@ member look similar and are **not** undeclared; each keeps its present rule:
 A rule-12 payload (a `Custom` prop, the payload of `Notify`, `SetState` or `AiTool`, an `I18n` argument, an
 `UpdateProp` value) is already carried faithfully; keeping adds nothing to it. A `hostOnly` row of `idl.json` is
 declared: the encoder never writes it, and a decoder that meets it (a `"<closure>"` sentinel, the legacy `Button`
-`tooltip`) reads it and drops it, a declared normalisation. A hosted slot (§3.6.26's columnar source and schema) is
-decoded by its owner's codec and keeps that codec's rule for a member its entry does not define.
+`tooltip`) reads it and drops it, a declared normalisation. **A hosted slot keeps its owner's rule.** A hosted slot (§3.6.26's columnar source and
+schema) is decoded by its owner's codec, not against `idl.json`, and keeps that codec's rule for a member its
+entry does not define. Today that rule reads the member past and does not write it back, and the codec's own
+vectors (`laws/fieldLaws`' `codecDecode`, emitted by Fuaran-Core per §27.8) pin it; so a host leaves the slot to
+that codec, and keeping there is that codec's change to make, with its vectors.
 
 **Carriage: the object-local rule.** A kept member belongs to the JSON object it was read from. It travels
 wherever that object travels, it is replaced when that object or any object enclosing it is replaced, and it is
