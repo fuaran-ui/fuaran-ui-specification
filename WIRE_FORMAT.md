@@ -6181,6 +6181,7 @@ decoder always sets them to their host-language default:
 | Field | Host surface (F#) | Default on decode | Why omitted |
 |---|---|---|---|
 | `extraAttributes` | `Map<string, string> option` | `None` | The AI-opaque consumer-side hatch for `data-*` / `aria-*` test-hook attributes; the §4d JSON wire shape omits it on emit. |
+| `keptMembers` | `Fuaran.UI.HostPrelude.KeptMembers` | `Fuaran.UI.HostPrelude.KeptMembers.empty` |  |
 | `motion` | `Motion option` | `None` | Motion is consumer-authored, not AI-authored. |
 <!-- /fuaran:spec-wire-omitted -->
 
