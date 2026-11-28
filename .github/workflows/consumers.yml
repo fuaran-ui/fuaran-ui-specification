@@ -237,7 +237,9 @@ jobs:
               "repo": "fuaran-ui/fuaran-dotnet",
               "dir": "fuaran-dotnet",
               "toolchain": "dotnet",
-              "siblings": [],
+              "siblings": [
+                { "repo": "Fuaran-Core/fuaran-program-specification", "dir": "fuaran-program-spec" }
+              ],
               "gate": "dotnet run --project Build.fsproj -- Check"
             },
             {
@@ -277,7 +279,10 @@ jobs:
               "repo": "fuaran-ui/fuaran-rs",
               "dir": "fuaran-rs",
               "toolchain": "rust",
-              "siblings": [],
+              "siblings": [
+                { "repo": "Fuaran-Core/fuaran-core-rs", "dir": "fuaran-core-rs" },
+                { "repo": "Fuaran-Core/fuaran-program-rs", "dir": "fuaran-program-rs" }
+              ],
               "gate": "cargo test --no-fail-fast"
             }
           ]
