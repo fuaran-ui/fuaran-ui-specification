@@ -414,7 +414,7 @@
         "emit": "dotnet run --project src/Fuaran.UI.JsonDecode.Tests -- --emit-validate <corpus dir>"
       },
       "source": {
-        "commit": "60f505a45ca9218b8cdbdab7b78ccaa03ebe8438"
+        "commit": "345a5e55033e9e2ff73c14043c767a09472e6e51"
       }
     }
   }

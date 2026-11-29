@@ -1392,6 +1392,8 @@ See `nodes/frag-decl-param.json` + `nodes/frag-ref-args.json` for the canonical 
 
 A `FragmentDecl` is registered wherever it sits in **fragment scope**: a container's ordered children, a `FragmentDecl` body, both `ErrorBoundary` arms, every `Switch` case child and its default, and the node envelope's `state.onLoading` and `state.onEmpty`, which render in place of their node and so can declare, reference and render fragments too. A `FragmentDecl` under the envelope `fallback`, inside a `FragmentRef` slot argument, or inside a `Mount` guest is **not** registered in the referring document's fragment table: a slot argument belongs to the scope it is passed into, and a `Mount` guest is a separate scope with its own table (§8.1).
 
+What "the scope it is passed into" governs is **fragment** scope alone: the fragment table a declaration inside the argument registers in, and the reach expansion namespacing walks (below). It does not govern ids or pre-emit validation. A slot argument's tree is part of the document that carries it, so its ids are unique across that whole document and every pre-emit rule applies inside it (§8.1, Phase 2858).
+
 Expansion namespacing walks **exactly the same reach**, so a declaration is registered exactly where an expansion namespaces it, and the state alternatives of an expanded body carry `<refId>.<id>` like every other interior id (§8.1). On a repeated name the last declaration in pre-order wins; validators refuse duplicate names, so this decides only already-invalid documents.
 
 ### 3.3 Nested DU positions
@@ -6142,6 +6144,19 @@ part of the referring tree). `FragmentDecl` is *not* a boundary — its `body` i
 there is **pre-expansion**: at render time interior ids are namespaced by the referring node, so one
 body referenced twice yields DOM-unique ids without an authoring duplicate.
 
+**A `FragmentRef`'s slot arguments are inside the document, not behind the boundary (Phase 2858).**
+The boundary a `FragmentRef` draws is around the body it references, which the referring document does
+not hold. The tree it passes as a slot argument (`args.<name>.tree`) is a different thing: the referring
+document carries it, so it is part of that document. Its ids share the document's one id space — an id
+held by a slot argument's tree and by any other node of the document, another slot argument's tree
+included, is a repeated id — and every pre-emit rule judges a node there as it judges one anywhere else.
+That is what lets an op address a node held in a slot argument by its id alone (§34.2). This is the one
+statement of the rule; the fragment-scope rule (§3.2, Phase 2285) and the `validate` family (§27.8.2)
+defer to it, and the `validate` vectors `validate-duplicate-id-between-the-document-and-a-slot-argument`,
+`validate-duplicate-id-between-two-slot-arguments` and `validate-switch-empty-statekey-in-a-slot-argument`
+pin it. Whether a `Mount`'s `inputs` share the
+host document's id space is not stated here, and no vector depends on it.
+
 The invariant is load-bearing rather than tidy: **every `TreeOp` addresses its target by NodeId
 alone** (§3.4). On a tree that repeats one, `UpdateProp`, `RemoveNode` and `MoveNode` name two nodes
 and there is no tie-break — the op is ambiguous by construction, and an apply engine that picks one
@@ -10302,9 +10317,11 @@ and that no other section specifies.
   `fallback`, the kind's own positions, and the state alternatives `state.onEmpty` and
   `state.onLoading`, which are members of the node object and so part of the document. An id held by
   a state alternative and by the tree is a repeated id, and a defect on a node in a state alternative
-  is raised there. This section does not state whether a tree passed as a slot argument
-  (`FragmentRef.args.<name>.tree`, `Mount.inputs.<name>.tree`) shares the referring document's ids
-  or its pre-emit rules, and no vector depends on either. **A finding is located at the occurrence
+  is raised there. A tree passed as a `FragmentRef`'s slot argument (`FragmentRef.args.<name>.tree`)
+  is part of the referring document too (§8.1, Phase 2858): it shares the document's ids and its
+  pre-emit rules, so an id held there and anywhere else in the document, another slot argument
+  included, is a repeated id, and a defect on a node there is raised there. Whether a `Mount`'s
+  input (`Mount.inputs.<name>.tree`) shares them is not stated, and no vector depends on it. **A finding is located at the occurrence
   that raised it**: where two nodes share an id and the later one carries a defect, the finding is
   at the later one. That holds for a finding judged across the whole tree too: it is judged from a
   binding, a form field or a declaration that one node holds, and it is located at that node, so
@@ -11494,7 +11511,8 @@ refuses pairs the reference admits and fails the derive fixtures, while one that
 reference refuses and fails the refusal fixtures. A footprint's node walk, and the lookup an op's target and parent are
 found by, include slot arguments (a `FragmentRef`'s `args`, a `Mount`'s `inputs`) as every other position the tree
 holds a node in (Phase 2701); a node held only there is located by no ordered child list, so an in-place op on it
-takes the pure arm, an unknown-parent write.
+takes the pure arm, an unknown-parent write. The id such a lookup is given names one node because a `FragmentRef`'s
+slot arguments share the document's one id space (§8.1, Phase 2858).
 
 ### 34.3 The policy
 
