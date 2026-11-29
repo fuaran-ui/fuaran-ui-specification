@@ -4713,10 +4713,10 @@ a conformance failure, not a simplification.
 
 **A member the entry does not define is read past and not written back**:
 `{"name":"c","type":"float","nullable":true}` decodes as the field `c` and re-encodes
-`{"name":"c","type":"float"}`. This is the one stated exception to §15.8's keeping, and it is the hosted-slot
-rule there, not an oversight: the columnar source and schema are decoded by the column codec that owns them,
-and that codec's own vectors (`laws/fieldLaws`' `codecDecode`, emitted by Fuaran-Core per §27.8) pin the
-drop. A UI host does not decode the slot against `idl.json` and so has no undeclared member to keep in it;
+`{"name":"c","type":"float"}`. This is §15.8's hosted-slot rule, not an oversight, and the hosted slot is the
+whole `Transform` binding and every expression (ruled 2026-11-29): the columnar source, the schema, the pipeline
+and every expression are decoded by the column codec that owns them, and that codec's own vectors
+(`laws/fieldLaws`' `codecDecode`, emitted by Fuaran-Core per §27.8) pin the drop. A UI host does not decode the slot against `idl.json` and so has no undeclared member to keep in it;
 keeping there is a change to the owning codec and its vectors, made by their producer.
 
 **The refusal class.** Every refusal above is a defect in the Transform's columnar source. It surfaces as
@@ -7635,8 +7635,13 @@ crossing that consumer is not changed by it.
 **Scope: what is undeclared.** A member is undeclared on an object when the object's shape, as `idl.json` and
 this document define it, names neither the member nor a lenient alias of it. The positions are every object a
 host decodes against a closed table: the node envelope, every kind, every record, every union case
-(`Binding`, `Action`, `TextSource`, the form-field kinds and the rest), and every `TreeOp` object. Four kinds of
-member look similar and are **not** undeclared; each keeps its present rule:
+(`Binding`, `Action`, `TextSource`, the form-field kinds and the rest), and every `TreeOp` object. An object that a
+host's own hand-written codec decodes against a closed table is one of these positions, though `idl.json` types its
+member `hosted` (ruled 2026-11-29): a `Binding` or `TextSource` case wherever it sits, a form-field or filter `value`,
+a `Local` binding's `flushOn`, `codec` and `initialFrom`, and an `I18n` argument written as a binding among them; the
+`Static` option, source and suggestion rows (`SelectOption`, `MapMarker`) and their labels; and a `Range` or
+`DateTimeRange` value, bare (`{"max":…,"min":…}`) or bound. Four kinds of member look similar and are **not**
+undeclared; each keeps its present rule:
 
 - **A declared alias or shorthand** (§16, §3.6) is read and normalised to its canonical spelling.
 - **A declared normalisation** is applied as declared. Phase 1962's drop of a multi-select `Select`'s `value` is
@@ -7647,18 +7652,22 @@ member look similar and are **not** undeclared; each keeps its present rule:
   the `Print` arm (§3.6.14), and every member of a closed artefact (§18.3, §26.1, the page document and the
   demanded document of §32).
 
-A rule-12 payload (a `Custom` prop, the payload of `Notify`, `SetState` or `AiTool`, an `I18n` argument, an
-`UpdateProp` value) is already carried faithfully; keeping adds nothing to it. A `hostOnly` row of `idl.json` is
+A rule-12 payload (a `Custom` prop, the payload of `Notify`, `SetState` or `AiTool`, an `I18n` argument's literal
+value, an `UpdateProp` value) is already carried faithfully; keeping adds nothing to it. A `hostOnly` row of `idl.json` is
 declared: the encoder never writes it, and a decoder that meets it (a `"<closure>"` sentinel, the legacy `Button`
-`tooltip`) reads it and drops it, a declared normalisation. **A hosted slot keeps its owner's rule.** A hosted slot (§3.6.26's columnar source and
-schema) is decoded by its owner's codec, not against `idl.json`, and keeps that codec's rule for a member its
-entry does not define. Today that rule reads the member past and does not write it back, and the codec's own
+`tooltip`) reads it and drops it, a declared normalisation. **A hosted slot keeps its owner's rule.** The hosted
+slot is the column codec's (ruled 2026-11-29): a `Transform` binding whole, its columnar source and schema
+(§3.6.26) and its `pipeline` with every stage in it, and every expression, the `Expr` binding's `expr` and every
+`Expr` node and cell value inside a stage or a parameter. It is decoded by that codec, not against `idl.json`, and
+keeps that codec's rule for a member its entry does not define. Today that rule reads the member past and does not write it back, and the codec's own
 vectors (`laws/fieldLaws`' `codecDecode`, emitted by Fuaran-Core per §27.8) pin it; so a host leaves the slot to
 that codec, and keeping there is that codec's change to make, with its vectors.
 
 **Carriage: the object-local rule.** A kept member belongs to the JSON object it was read from. It travels
 wherever that object travels, it is replaced when that object or any object enclosing it is replaced, and it is
-never moved onto another object. How a host stores it is its own choice; the corpus pins the behaviour. The
+never moved onto another object. An object that a declared canonicalisation re-spells is the same object: a bare
+`Grid` layout with no column spec, canonicalised to `Auto` (§3.6), keeps its kept member on the `Auto` (ruled
+2026-11-29). How a host stores it is its own choice; the corpus pins the behaviour. The
 Python and Go hosts keep it in their structural map; the typed hosts keep one host-only slot per node, keyed by
 the member's path inside the node and stopping at child nodes, and one per decoded op.
 
@@ -7674,6 +7683,9 @@ the member's path inside the node and stopping at child nodes, and one per decod
    (every host accepts such a document today) nor written back (rule 4: a canonical emission never contains
    null). No conforming encoder writes one, so nothing a producer authored is lost.
 4. A kept value is held to the §21 bounds of a rule-12 payload.
+5. **A kept member inside an object the encoder omits at its default is written, with the object.** A `style`
+   holding only kept members, or one whose declared members are all at their defaults, is written as a `style`
+   object holding the kept members alone (`kept-style-alone`, `kept-style-otherwise-default`), at its ordinal place.
 
 **Identity.** A kept member is in the encoding, so it is in every identity defined over it: the content hash,
 the op-stream hash chain (§4), the teleport digests, the attested-document digest (§26.2) and the tree diff's
@@ -7682,8 +7694,12 @@ canonical-JSON equality. On a typed host, structural equality includes the slot.
 **What an op does to one.** No op writes or names a kept member: an `UpdateProp` whose path names an undeclared
 member answers `FieldNotFound`. An op that writes a declared member replaces that member's whole value, so the
 kept members under it go, and the op's own value brings the kept members its bytes carry (an
-`UpdateAccessibility` or an `UpdateState`, for example). `EditNode` replaces the kept members of the kind with
-those of the new kind it carries. `RemoveNode` removes the node's kept members with the node. `InsertChild`,
+`UpdateAccessibility` or an `UpdateState`, for example). `UpdateStyle` writes the declared member `style`, so it
+replaces the kept members under `style` with those its value brings. `PatchStyle` writes declared members inside
+`style` and does not write `style`, so the node's kept style members stay, also when the patch returns every
+declared member to its default; a member its payload carries undeclared stays on the op, which re-encodes it, and
+applying the op moves it onto no node (ruled 2026-11-29; the `kept-member` apply vectors `updatestyle-*` and
+`patchstyle-*`). `EditNode` replaces the kept members of the kind with those of the new kind it carries. `RemoveNode` removes the node's kept members with the node. `InsertChild`,
 `MoveNode` and `ReorderChildren` touch no kept member of the parent. Every other object keeps its kept members
 through every op. **The diff floors:** a change confined to kept members has no field-level op. Inside the kind
 it lowers to `EditNode`; on the node envelope to `RemoveNode` then `InsertChild` at the node's seat, or to
