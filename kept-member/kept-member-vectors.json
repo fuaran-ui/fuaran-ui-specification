@@ -85,6 +85,30 @@
       "rule": "D45 q2: a member whose value holds a `null` at any depth is dropped whole; a sibling kept member stays",
       "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"yyy\":2,\"zzz\":{\"q\":[1,null]}}}",
       "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"yyy\":2}}"
+    },
+    {
+      "id": "kept-style-beside-declared",
+      "rule": "Phase 2893 (15.8, every record): a member the style record does not declare is kept on the style object, beside a declared member",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}"
+    },
+    {
+      "id": "kept-style-alone",
+      "rule": "Phase 2893 (15.8, an object the encoder omits at its default): a style holding only a kept member is written, with the object",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"zzz\":1}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"zzz\":1}}"
+    },
+    {
+      "id": "kept-style-otherwise-default",
+      "rule": "Phase 2893 (15.8, an object the encoder omits at its default): a declared member at its default is omitted, and the kept member is written with the style object",
+      "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Default\",\"zzz\":1}}",
+      "canonical": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"zzz\":1}}"
+    },
+    {
+      "id": "kept-fragment-decl-body",
+      "rule": "Phase 2893 (15.8, the object-local rule): a FragmentDecl's body is a node, and keeps its own members, envelope and kind",
+      "input": "{\"id\":\"fd\",\"kind\":{\"$type\":\"FragmentDecl\",\"body\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"Body\",\"zzz\":1},\"yyy\":2},\"name\":\"card\"}}",
+      "canonical": "{\"id\":\"fd\",\"kind\":{\"$type\":\"FragmentDecl\",\"body\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"Body\",\"zzz\":1},\"yyy\":2},\"name\":\"card\"}}"
     }
   ],
   "ops": [
@@ -111,6 +135,18 @@
       "rule": "D45 q2: a null-valued undeclared member on an op is dropped",
       "input": "{\"$type\":\"RemoveNode\",\"target\":\"x\",\"zzz\":null}",
       "canonical": "{\"$type\":\"RemoveNode\",\"target\":\"x\"}"
+    },
+    {
+      "id": "kept-op-patchstyle-payload",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): a member a PatchStyle payload does not declare is kept on the op, so a replicated op reproduces its bytes",
+      "input": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}",
+      "canonical": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}"
+    },
+    {
+      "id": "kept-op-updatestyle-payload",
+      "rule": "Phase 2893 (15.8): a member an UpdateStyle value does not declare is kept on the op",
+      "input": "{\"$type\":\"UpdateStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}",
+      "canonical": "{\"$type\":\"UpdateStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}"
     }
   ],
   "apply": [
@@ -182,6 +218,86 @@
       "expected": {
         "verdict": "accept",
         "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3},{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+      }
+    },
+    {
+      "id": "updatestyle-replaces-the-kept-style-members",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): UpdateStyle writes the declared member `style`, so the kept members under it go",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "op": "{\"$type\":\"UpdateStyle\",\"style\":{\"tone\":\"Success\"},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\"}}"
+      }
+    },
+    {
+      "id": "updatestyle-brings-its-own-kept-members",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): UpdateStyle's value brings its own kept members in place of the node's",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "op": "{\"$type\":\"UpdateStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\",\"yyy\":2}}"
+      }
+    },
+    {
+      "id": "updatestyle-to-default-removes-the-style",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): UpdateStyle with an empty style replaces the style whole; nothing is kept, so no style is written",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "op": "{\"$type\":\"UpdateStyle\",\"style\":{},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}"
+      }
+    },
+    {
+      "id": "patchstyle-keeps-the-kept-style-members",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): PatchStyle writes declared members inside `style`, so the style object keeps its kept members",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "op": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Success\"},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\",\"zzz\":1}}"
+      }
+    },
+    {
+      "id": "patchstyle-to-default-keeps-the-style-object",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): a PatchStyle that returns every declared member to its default leaves the kept member, written with the style object",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "op": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Default\"},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"zzz\":1}}"
+      }
+    },
+    {
+      "id": "patchstyle-payload-member-stays-on-the-op",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): applying PatchStyle moves no undeclared member of its payload onto the node's style",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\"}}",
+      "op": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\"}}"
+      }
+    },
+    {
+      "id": "patchstyle-payload-member-stays-on-the-op-over-a-kept-member",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): the payload's member stays on the op and the node's kept style member stays on the node",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Critical\",\"zzz\":1}}",
+      "op": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\",\"zzz\":1}}"
+      }
+    },
+    {
+      "id": "patchstyle-over-a-style-holding-only-a-kept-member",
+      "rule": "Phase 2893 (15.8, ruled 2026-11-29): PatchStyle over a style holding only a kept member writes the declared member beside it",
+      "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"zzz\":1}}",
+      "op": "{\"$type\":\"PatchStyle\",\"style\":{\"tone\":\"Success\"},\"target\":\"a\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\",\"zzz\":1}}"
       }
     }
   ],
