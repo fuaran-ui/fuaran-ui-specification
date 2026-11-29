@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
 | `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, Ordinal-ordered and named by column (§3.6.29, Phase 2568). |
-| `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
+| `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
 | `ErrorBoundary` | _Meta_ | `child`, `fallback` |  |
@@ -1265,6 +1265,21 @@ edit's state is the data itself, which the grid already reads through `source`.
   declaration that read-only-by-omission could not make. `true` under a non-editable grid is a
   pre-emit error (`FUARAN095`), the write-side twin of `FUARAN094`'s widening refusal.
 
+- **`editOpKey`** (`string`, on the grid, optional, Phase 2750) — the State key to which each
+  committed cell edit is written as its **edit record**, the `GridEdit` payload of the next section.
+  The record is written **beside** the whole-rows write, which is unchanged: a reader of the edit
+  destination sees exactly what it sees without the member. The record is written **only where the
+  edit destination is the grid's own `State` source** — no `editStateKey`, or one naming that same
+  key — because its op addresses the table the destination holds, and only a grid that reads what
+  it writes holds that table. Absent, nothing is written and the grid is byte-for-byte what it was.
+  The key carries no `-StateKey` suffix: the grid writes it and never reads it for its own
+  presentation (the `transferInKey` convention). Two relations a per-object codec does not judge are
+  pre-emit defects instead: `editOpKey` naming the edit destination itself is `FUARAN176` (Error —
+  the record would replace the rows), and `editOpKey` on a grid with no destination, or whose
+  destination is not its own `State` source, is `FUARAN177` (Warning — no record is written). A
+  non-string `editOpKey` is `WRONG_TYPE` (`reject/reject-wrongtype-grid-edit-op-key.json`);
+  `nodes/grid-edit-record.json` is the canonical corner.
+
 - **The closure still wins.** A column whose cell kind carries a host edit closure keeps it, and the
   declared destination does not override it — the same precedence the `value` / `field` pair has
   carried since field-named columns landed. An existing closure-authored grid is byte-for-byte and
@@ -1283,7 +1298,8 @@ explicitly read-only.
 `editStateKey` says where an edit lands; the whole-rows write says nothing about what the edit WAS,
 so a reader of the key had to rediscover it by comparing tables. A host that keeps an edit history
 may carry the edit as the columnar op it is instead — beside the whole-rows write, which is
-unchanged and remains what every renderer emits:
+unchanged and remains what every renderer emits. A grid that declares `editOpKey` (Phase 2750) asks
+its renderer to write this payload itself, as its **edit record**:
 
 ```json
 {"$type":"GridEdit","key":"orders","op":{"$type":"setCell","col":"qty","row":1,"value":{"$type":"Int","v":21}},"rowKeyField":"id"}
@@ -1313,6 +1329,24 @@ the key can refresh from the edit rather than by comparison. With **no** `rowKey
 the top element and the receiver says it took the reference path (`noRowIdentityDeclared`); the
 answer is the same, only the saving is lost.
 
+**The edit record (Phase 2750).** For a grid declaring `editOpKey`, a renderer that commits a typed
+cell edit writes the payload above to that key, as a state write (the route a tree-originated
+`Action.SetState` takes, so it reaches a server-driven session as every state write does), and then
+the whole-rows write. Its rules, which every renderer that writes it MUST follow:
+
+- **`op` is `setCell`**, `key` the edit destination and `rowKeyField` the grid's own.
+- **`row` addresses the table the destination holds**: the edited row's index in the grid's
+  resolved rows, in source order — never its index in the sorted, paged or windowed display. A host
+  closure that finds the row by `rowKeyField` in the same table names the same index.
+- **`value` is typed by the column it lands in**: an integral number in an `int` column is an
+  `Int`, any other number a `Float`, text a `Str`.
+- **One gesture, one verdict.** The op is applied to that table first. A non-finite number, or a
+  cell the column's type does not admit (`cellTypeMismatch`), makes **neither** write, so the key and
+  any history built from the records cannot disagree.
+- **Only typed cell edits write a record.** A block paste, a reorder and a transfer end write their
+  whole rows and no record; a receiver accounts each as a write no record describes, which ends its
+  undo history there, as a non-invertible op already does.
+
 **Undo is not a second payload.** An undo is the `GridEdit` whose `op` is the inverse of the edit it
 undoes, read from the table that edit was applied to: `setCell` restores the old cell, `setColumn`
 the old column, `insertColumn` and `removeColumn` invert each other. `appendRows` and
@@ -1332,8 +1366,8 @@ implementation, and replays the three histories through its own edit history.
 
 | Host | Adoption |
 |---|---|
-| `fuaran` (F#) | **adopted** — the codec, an edit history (apply, undo, redo, a bounded hash-chained record that replays to the live table) and the refresh of every live `Transform` over the edited key from the op's own delta, in its server-driven tier; it emits the vectors |
-| `fuaran-ts` | **adopted** (Phase 2500) — the codec, the op's apply and inverse, the row delta and an edit history (apply, undo, redo) in `@fuaran-ui/ops`; its client grid still commits the whole-rows write, which the edit is carried beside |
+| `fuaran` (F#) | **adopted** — the codec, an edit history (apply, undo, redo, a bounded hash-chained record that replays to the live table) and the refresh of every live `Transform` over the edited key from the op's own delta, in its server-driven tier, which takes a declared grid's edit record without diffing (Phase 2750, `LiveTransform.applyRecord`); its client renderer writes that record; it emits the vectors |
+| `fuaran-ts` | **adopted** (Phase 2500) — the codec, the op's apply and inverse, the row delta and an edit history (apply, undo, redo) in `@fuaran-ui/ops`; its client grid commits the whole-rows write, and from Phase 2750 writes the edit record beside it for a grid declaring `editOpKey` |
 | `fuaran-py` | **adopted** (Phase 2500) — the codec, the op's apply and inverse, the row delta and an edit history in `fuaran_ui.dataframe.grid_edit`; its rendering tier remains the static floor, which edits nothing |
 | `fuaran-go` | **adopted** (Phase 2500) — the codec, the op's apply and inverse, the row delta and an edit history in its `dataframe` package, as pure library functions holding no session state |
 | `fuaran-rs` | **adopted** (Phase 2500) — the codec, the op's apply and inverse, the row delta and an edit history in `wire::grid_edit` |
