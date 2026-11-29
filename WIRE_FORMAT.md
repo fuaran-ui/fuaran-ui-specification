@@ -6416,8 +6416,8 @@ move (an empty list always decoded), so only a host that lowers a chart in-host 
 |---|---|
 | `fuaran` (F#) | **adopted** — the reference: `Charts.derivedSeriesFields`, the lowering and the AG adapter, and `FUARAN168`; generates the goldens |
 | `fuaran-ts` | **adopted** — the lowering, byte-identical on every `derived-series` golden, the refusal included |
-| `fuaran-py` | **pending** — lowers charts and does not yet derive series: an empty `yFields` lowers to a chart with no series |
-| `fuaran-rs` | **pending** — as `fuaran-py` |
+| `fuaran-py` | **adopted** — the lowering, byte-identical on every `derived-series` golden, the refusal included (Phase 2872) |
+| `fuaran-rs` | **adopted, bounded by its gap rule** — the lowering and the server renderer, byte-identical on every `derived-series` golden, the refusal included, but `derived-mixed-columns`, whose empty cell this host still draws as a zero-height bar (the withheld adoption below, Phase 2808); that case is held to the series the reference reads (Phase 2872) |
 | `fuaran-go` | `n/a` — REQUIRE-PRE-LOWERED: a raw `Chart` is a typed passthrough, and the lowered `Drawing` it is handed renders as any other |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
@@ -6478,8 +6478,8 @@ which hold vacuously on a host that offers no table. Whether a table is offered 
 |---|---|
 | `fuaran` (F#) | **adopted** — the reference: `Charts.tableModel`, `ElementPlan.ChartTablePlan` on both renderers, `RenderPolicy.ChartTable`; generates the goldens |
 | `fuaran-ts` | **adopted** — the table model, byte-identical on every `table-model` golden; both renderers emit the reference server renderer's markup, the client's held to the server's; the policy switch (`chartTable`) and the `chartTable` rules on both |
-| `fuaran-py` | **adopted** — the table model, byte-identical on every `table-model` golden but the two `derived-*` cases (derived-series adoption is pending); the server renderer's markup, the policy switch and the `chartTable` rules |
-| `fuaran-rs` | **adopted, bounded by its lowering** — the table model, byte-identical on every `table-model` golden whose chart declares nothing the lowering does not yet read; a chart that does (derived series, heatmap, withheld, channels: all pending above) offers no table rather than one that disagrees with its drawing. The server renderer's disclosure, the policy switch and the `chartTable` rules |
+| `fuaran-py` | **adopted** — the table model, byte-identical on every `table-model` golden; the server renderer's markup, the policy switch and the `chartTable` rules |
+| `fuaran-rs` | **adopted, bounded by its lowering** — the table model, byte-identical on every `table-model` golden whose chart declares nothing the lowering does not yet read; a chart that does (heatmap, withheld, channels: all pending above) offers no table rather than one that disagrees with its drawing. The server renderer's disclosure, the policy switch and the `chartTable` rules |
 | `fuaran-go` | `n/a` — REQUIRE-PRE-LOWERED: a pre-lowered chart arrives as a `Drawing`, which carries no rows, and a raw `Chart` is the typed passthrough; pinned by `TestChartDataTableIsADeclaredGap` |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
