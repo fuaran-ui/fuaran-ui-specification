@@ -10186,7 +10186,7 @@ keyed exactly as §27.7 derives the family:
 
 ```json
 "envelope-reject": { "spec": "15.2", "producer": { "repository": "fuaran-ui/fuaran-dotnet", "emit": "dotnet run --project src/Fuaran.UI.JsonDecode.Tests -- --emit-corpus <corpus dir>" }, "source": "since" },
-"laws/decimal":    { "spec": "27.8.2", "producer": { "repository": "Fuaran-Core/fuaran-core", "emit": "dotnet run --project tests/Fuaran.Core.Tests -- --emit-laws <corpus dir>" }, "source": "kitVersion" },
+"laws/decimal":    { "spec": "27.8.2", "producer": { "repository": "Fuaran-Core/fuaran-core", "emit": "dotnet run --project tools/Fuaran.Core.Tools -- render laws <corpus dir>" }, "source": "kitVersion" },
 "lowers-to":       { "spec": "30.3", "authored": "hand-authored from the section 30 table and never emitted by any host encoder" }
 ```
 
