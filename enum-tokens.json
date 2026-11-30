@@ -34,6 +34,24 @@
       ]
     },
     {
+      "name": "CurveMethod",
+      "mapped": true,
+      "cases": [
+        {
+          "case": "Linear",
+          "token": "linear"
+        },
+        {
+          "case": "Step",
+          "token": "step"
+        },
+        {
+          "case": "MonotoneCubic",
+          "token": "monotoneCubic"
+        }
+      ]
+    },
+    {
       "name": "LinkProtection",
       "mapped": true,
       "cases": [

@@ -2022,6 +2022,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"`
 - `ChartXScale`: `"Category"` / `"Temporal"`
 - `CompareOp`: `"eq"` / `"neq"` / `"lt"` / `"lte"` / `"gt"` / `"gte"`
+- `CurveMethod`: `"linear"` / `"step"` / `"monotoneCubic"`
 - `DateStyle` (inside `Format.DateTime.dateStyle` — OPTIONAL since Phase 1810, so that `timeStyle` can stand alone; the case was `Format.Date` until Phase 1811, and `DateStyle` itself did NOT move — it still styles only the date part): `"Short"` / `"Medium"` / `"Long"` / `"Full"`
 - `DateTimeVariant`: `"Date"` / `"Time"` / `"DateTime"`
 - `DeterminismSource`: `"Deterministic"` / `"Clock"` / `"Random"` / `"Network"`
@@ -2154,6 +2155,7 @@ read-compat):
 | `lineNumbers` | `bool` | `false` | `CodeBlockSpec` |  |
 | `loading` | `ImageLoading` | `Eager` | `ImageSpec` |  |
 | `loop` | `bool` | `false` | `MediaSpec` |  |
+| `method` | `CurveMethod` | `linear` | `FormFieldKind.Curve` |  |
 | `modality` | `ModalityKind` | `Modal` | `ModalSpec` |  |
 | `multiple` | `bool` | `false` | `FileUploadSpec`, `SelectSpec` |  |
 | `neverControllable` | `bool` | `false` | `Affordance` |  |
@@ -5434,6 +5436,87 @@ re-encode does with it: it is **kept**, at its ordinal place, and an authoring-f
 once. The withheld vector lands as `kept-member/`'s `kept-2536-text-field-shaped-as-node`, demanded of each host as
 it adopts the `kept-member` family.
 
+### 3.6.39 `Curve` — a curve input whose value is the knots an interpolation reads (Phase 2755)
+
+`FormFieldKind.Curve` is a response curve the reader SHAPES by moving its knots. Its value is the knot list an
+`Interpolate` expression of the compute layer's pipeline wire reads, so a pipeline re-scores from the curve the
+reader draws, with no host code between them.
+
+```json
+{"$type":"Curve","x":{"max":100,"min":0},"y":{"max":1,"min":0}}
+
+{"$type":"Curve",
+ "method":"monotoneCubic",
+ "onChange":"<closure>",
+ "value":{"$type":"Static","value":[[-10,0],[0,0.25],[12.5,0.8],[50,1]]},
+ "x":{"max":50,"min":-10},
+ "y":{"max":1,"min":0}}
+```
+
+#### The line an emitter has to hold
+
+**A curve the reader SHAPES — knots they move, which an interpolation downstream reads — is a `Curve` field; a curve
+the reader only READS is a `Chart` (or a `Drawing`'s `Curve` shape); one quantity the reader drags is a
+`RangedNumber`.** The valid-but-wrong document to watch is one `RangedNumber` per knot beside a `Chart`: it decodes,
+validates and renders, and it cannot hold `x` in order across knots, move a knot by its point, submit one value, or
+draw the curve the pipeline computes. The tag `Curve` is shared, by position, with the `Drawing` vocabulary's shape,
+as `Text` is shared by the node, the form field and the cell kind.
+
+#### Members
+
+| Member | Wire | Default | Notes |
+|---|---|---|---|
+| `x` | `{"max":<number>,"min":<number>}` | REQUIRED | The domain the knots' `x` coordinates are drawn and held in. |
+| `y` | `{"max":<number>,"min":<number>}` | REQUIRED | The range the knots' `y` coordinates are drawn and held in. |
+| `method` | `"linear"` \| `"step"` \| `"monotoneCubic"` | `"linear"`, omitted | The interpolation the control draws with — the `Interpolate` expression's own `kind` tags, spelled exactly as it spells them. |
+| `value` | `Binding` of a knot list | omitted (auto-bound) | `[[x, y], …]`, the `Interpolate` literal's own `knots` shape. |
+| `onChange` | `"<closure>"` | omitted | Called with the new knot list; omitted, the change is written back to the value binding. |
+
+An unshaped curve (the value auto-bound, or a writable binding that holds nothing yet) is seeded with the straight
+line across its scales: two knots, `[x.min, y.min]` and `[x.max, y.max]`.
+
+#### The knot rule, and where each half of it is held
+
+A knot list is what `Interpolate` accepts: at least two `[x, y]` pairs, every coordinate a finite number, `x` strictly
+increasing, and every gap, rise and secant between neighbours finite. A host refuses at DECODE:
+
+- a scale that is no scale — an end that is not finite, or `min` not below `max` — `WRONG_TYPE` at `$.….x` or
+  `$.….y`; a scale with no extent has nothing to draw the knots between (the `Rating.max < 1` line);
+- a `Static` value that is no knot list — `WRONG_TYPE` at the value slot (`$.….value`), whatever the member at fault:
+  a member that is not a pair of numbers is the same mistake as two knots out of order, a value no `Interpolate`
+  reads, so it is one refusal at one path rather than a type error at an element.
+
+A knot OUTSIDE the declared scales is a property of the value, as a `Rating` value outside its scale is: it is left
+to an authoring validator (`FUARAN180`) and a server-side submission floor, never refused at decode. A bound value is
+invisible to a decoder; the floor re-states the knot rule for a submitted one.
+
+#### How the knots reach the expression
+
+The value reaches a pipeline through a NAMED LIST PARAMETER: the `Interpolate` expression spells `param` in place of
+`knots` (`{"$type":"interpolate","expr":…,"kind":…,"outside":…,"param":"<name>"}`), and the `Transform` binding's
+`parameters` name the curve field's value binding as that parameter's source. A host resolving the binding binds the
+knot list to the list environment as the cells `x0, y0, x1, y1, …` — the pairs flattened in order — and the compute
+layer substitutes them into the literal form, where the knot rule applies with the literal's own refusal text
+(`InvalidKnots`). A value of any other shape is refused `TypeError` naming the parameter; an absent one leaves the
+parameter unbound. No second substitution mechanism exists: the list environment and the substitution are the ones
+`InParam` uses.
+
+#### Rendering
+
+Not normative beyond the floor: a renderer draws the knots in the declared scales with the declared method between
+them, offers each knot as a control a reader can move by pointer and by keyboard within its neighbours and the
+scales, and offers the knots as a table of figures — the assistive-technology reading of the value and the
+server-rendered floor. Every move is clamped into the knot rule and the scales, so a value a conformant renderer
+writes is one `Interpolate` accepts.
+
+Fixtures: `nodes/form-curve.json` (the shortest spelling: `method` omitted, value auto-bound),
+`nodes/form-curve-static.json` (`monotoneCubic` over a static knot list with whole and fractional coordinates, a
+negative domain end and knots at both ends of the domain), `nodes/form-curve-state.json` (`step` over a
+`State`-bound value), `nodes/filters-curve.json` (the filter chip), and five refusals:
+`reject/reject-curve-x-not-increasing.json`, `reject/reject-curve-one-knot.json`,
+`reject/reject-curve-knot-not-pair.json` (each `WRONG_TYPE` at the value slot), `reject/reject-curve-scale-empty.json`
+(`WRONG_TYPE` at `x`) and `reject/reject-curve-missing-y.json` (`MISSING_FIELD` at `y`).
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -5463,6 +5546,7 @@ The orchestrator's typed re-attachment happens downstream via `moduleMsgDecoder`
 | `FormFieldKind.Choice` / `SegmentedChoice` / `Combobox` `.options`, `FormFieldKind.Tokens.suggestions` (forms and filter chips), `SelectSpec.source` | `SelectOption list` | array of `{"label":<TextSource>,"value":<string>}` | `[]` |
 | the same specs' `.value` — the single-value ones, i.e. every one above except `Tokens`, whose `.value` is the `string list` row below | `string option` | the plain string | `null` |
 | `SelectSpec.values` (multi-select, Phase 291), `FormFieldKind.Tokens.value` (Phase 1121) | `string list` | array of strings, **in the document's own order** — never sorted, never de-duplicated | `[]` |
+| `FormFieldKind.Curve.value` (Phase 2755) | knot list | array of `[x, y]` number pairs, in the document's own order — never sorted (§3.6.39) | `[]` |
 | `SparklineSpec.source` | `float seq` | array of numbers (rule 5 layout) | `[]` |
 | `MapSpec.source` | `MapMarker seq` | array of `{"label":<TextSource>,"latitude":<number>,"longitude":<number>}` | `[]` |
 | `GridSpec.source` / `ChartSpec.source` – the grid / chart / table **row feed** (Phase 665) | `Row seq`, where `Row` is an **open** `string`→scalar map (not a fixed record) | array of row objects – see *Row payloads* below | `[]` |
@@ -5718,6 +5802,7 @@ longer exist; `NodeKind` is flat, and its 43 rows are below._
 | `FormFieldKind.Rating` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot. `max` and `allowHalf` are DATA and survive intact; the erasure here is the handler alone |
 | `FormFieldKind.Color` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot |
 | `FormFieldKind.Tokens` | partial | omit the handler – the renderer's write-back default rewrites the WHOLE token list into the control's writable Binding.State / Binding.Filter value slot on every add and remove, which is what preserves the reader's own chip order on a decoded tree. `allowFreeText` and the suggestion source are DATA and survive intact; the erasure here is the handler alone |
+| `FormFieldKind.Curve` | partial | omit the handler – the renderer's write-back default rewrites the WHOLE knot list into the control's writable Binding.State / Binding.Filter value slot on every move. The method and both scales are DATA and survive intact; the erasure here is the handler alone |
 | `FormFieldKind.Range` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot |
 
 **`CellKindErased`**
@@ -6094,7 +6179,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 | `LIMIT_EXCEEDED` | A **§21 resource limit** is breached – node depth, JSON depth, string length, array length, total node count, document bytes, or the expression-node count of §21.8. The input is well-formed JSON; it is refused for being structurally unbounded, which is why this is not `INVALID_JSON`. `Message` names the limit and the observed value. |
 | `KIND_NOT_ADMITTED` | The document names a kind that a **§23 host-declared admission policy** does not admit. UNREACHABLE unless a host declared one, so it is the only code in this table that says nothing about the document: the same bytes decode clean at the default. Deliberately distinct from `WRONG_NODE_KIND` — that one means the vocabulary has no such kind, this one means the kind exists and this deployment does not take it, and the author repairs them differently. `Message` names the kind and the policy; `ExpectedShape` carries the admitted vocabulary. |
 
-The <!-- fuaran:count kind=reject -->251<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->256<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7044,10 +7129,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->792<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->293<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->801<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->297<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->38<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->251<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->256<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->92<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
