@@ -58,14 +58,13 @@
 //
 // ── The second limit: an enum no IDL FIELD declares is not measured at all ──
 //
-// Slot keys come from field declarations, so an enum reached only through a
-// union arm or a nested constructor has no key to look under and every one of
-// its cases is reported `no-slot` rather than covered or missing. Ten enums are
-// in that position today — DateStyle, DateVariant, DurationStyle, DurationUnit,
-// EmbedPermission, FileReadEncoding, Motion, NavigateTarget, RelativeTimeUnit,
-// TimeGrain — carrying 43 cases between them, and NONE of them is mapped, which
-// is the only reason this limit is tolerable rather than disqualifying: every
-// token this check refuses to measure is a token equal to its own case name.
+// Slot keys come from field declarations — a kind's, a record's, an op's and,
+// since Phase 2755, a union case's — so only an enum reached through a nested
+// constructor with no declared field has no key to look under; its cases are
+// reported `no-slot` rather than covered or missing. The count is printed on
+// every run, and NONE of them may be mapped, which is the only reason this
+// limit is tolerable rather than disqualifying: every token this check refuses
+// to measure is a token equal to its own case name.
 // A future mapped enum reached only through a union would be silently
 // unmeasured, so the count is printed on every run and a mapped enum appearing
 // in it is the signal to widen the derivation, not to widen the exclusion.
@@ -106,9 +105,14 @@ const slotKeys = new Map(); // enum name -> Set<field name>
 const defaultedEverywhere = new Map(); // enum name -> Set<case> defaulted in EVERY slot
 const slotCount = new Map();
 
+// A union's CASES carry `fields` too, one level down, and are walked the same way (Phase 2755: the
+// first MAPPED enum reached only through a union arm, `FormFieldKind.Curve.method`, is what widened
+// the derivation, as the second limit below asks).
+const declarationsOf = (decl) => [decl, ...(Array.isArray(decl?.cases) ? decl.cases : [])];
+
 for (const group of Object.values(idl)) {
   if (!Array.isArray(group)) continue;
-  for (const decl of group) {
+  for (const decl of group.flatMap(declarationsOf)) {
     if (!decl || !Array.isArray(decl.fields)) continue;
     for (const field of decl.fields) {
       const t = field.type;
