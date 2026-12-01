@@ -1,5 +1,5 @@
 {
-  "description": "Keeping an undeclared member on re-encode (WIRE_FORMAT.md 15.8, Phase 2880; the ruling of 2026-11-28, D45). SELF-ENUMERATED, so the directory is one corpus family (27.7): `kept-member`. It is in the default set: demanded of every codec host (27.7), since all five declared it covered (2026-11-28, Phase 2882); until then it was demanded only of the hosts that declared it covered, as operability/ is. The vectors are authored from the ruling and certified by the reference host; the diff pairs are the diff/ family's keptMember entry.",
+  "description": "Keeping an undeclared member on re-encode (WIRE_FORMAT.md 15.8, Phase 2880; the ruling of 2026-11-28, D45). SELF-ENUMERATED, so the directory is one corpus family (27.7): `kept-member`. It is in the default set: demanded of every codec host (27.7), since all five declared it covered (2026-11-28, Phase 2882); until then it was demanded only of the hosts that declared it covered, as operability/ is. The vectors are authored from the rulings (2026-11-28; the unreadable-default and auto-binding vectors from that of 2026-11-30, Phase 2911) and certified by the reference host; the diff pairs are the diff/ family's keptMember entry.",
   "files": [
     "kept-member-vectors.json"
   ],

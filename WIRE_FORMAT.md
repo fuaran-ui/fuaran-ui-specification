@@ -1510,11 +1510,11 @@ A pending host is **unchanged, not broken**: a tree carrying no list param behav
 
 **`Binding.Filter.defaultValue` (0.2.0).** The Filter binding gains an OPTIONAL `defaultValue`: `{"$type":"Filter","defaultValue"?:<typed static>,"name":<string>}`. It is the value the resolver yields – and the renderer seeds the filter store with – **before the filter is first written** (the pre-selected-filter gap: "default to the last 30 days"). The payload is typed via the slot's own static encoding (the same seam as `State.defaultValue`, Phase 429); omitted, behaviour is exactly pre-0.2.0 (`NotResolved` until written). A chip's auto binding (see the filters-unification note above) is `Filter(name)` with **no** default – a chip whose control carries an explicit `value` binding with a `defaultValue` keeps that `value` on the wire (the omission rule keys on the exact auto shape).
 
-**`FormFieldKind.Range` (0.2.0)** is the dual-thumb numeric range control (absorbing the retired `FilterKind.RangeFilter`): `{"$type":"Range","onChange"?:"<closure>","value":<Binding<float*float>>,"min"?:<number>,"max"?:<number>,"step"?:<number>}`. A `Static` pair rides as the **bare** `{"max":<number>,"min":<number>}` object – no `Static` envelope (the Phase 423 range shape, kept as the canonical bytes); a decoder also accepts the `[min,max]` two-element array leniently (the §3.6 bare-array coercion) and the enveloped form. In a filter context the `value` may be omitted per the auto-binding rule. `min`/`max`/`step` bounds are omitted when absent (rule 4).
+**`FormFieldKind.Range` (0.2.0)** is the dual-thumb numeric range control (absorbing the retired `FilterKind.RangeFilter`): `{"$type":"Range","onChange"?:"<closure>","value":<Binding<float*float>>,"min"?:<number>,"max"?:<number>,"step"?:<number>}`. A `Static` pair rides as the **bare** `{"max":<number>,"min":<number>}` object – no `Static` envelope (the Phase 423 range shape, kept as the canonical bytes); a decoder also accepts the `[min,max]` two-element array leniently (the §3.6 bare-array coercion) and the enveloped form. In a filter context the `value` may be omitted per the auto-binding rule. `min`/`max`/`step` bounds are omitted when absent (rule 4). Both bounds are required, so a binding's `defaultValue` that is not a pair (`{}`, one bound alone) is an unreadable default: §5's *An unreadable `defaultValue` is a VALUE* governs it, and it is written back as the document carried it.
 
 **`FormFieldKind.DateTimeRange` (0.7.0; `DateRange` until Phase 1811)** is the single-control date-time range – `Range`'s pair mechanics with `DateTime`'s value conventions: `{"$type":"DateTimeRange","onChange"?:"<closure>","value":<Binding<string*string>>,"variant":"Date"|"Time"|"DateTime","min"?:<string>,"max"?:<string>,"step"?:<number>}`. The pair is `(from, to)`, each an ISO-8601 string in the `variant`'s shape (`YYYY-MM-DD` / `HH:MM` / `YYYY-MM-DDTHH:MM`), and it is **ordered**: a *literal* pair whose `from` sorts after its `to` is a decode error (`WRONG_TYPE` at the `value` path, with a message naming the rule – see `reject/reject-daterange-unordered.json`). Same-variant ISO-8601 strings compare lexicographically in chronological order, so the check is an ordinal string compare – no date parsing, no locale, total for every variant. A bound pair is not checked; its ordering is a runtime concern.
 
-A `Static` pair rides as the **bare** `{"from":<iso>,"to":<iso>}` object – no `Static` envelope, exactly the `Range` posture above; a decoder also accepts the `[from,to]` two-element array leniently (the §3.6 bare-array coercion, `lenient/lenient-daterange-bare-array.json`) and the enveloped form (`lenient/lenient-daterange-static-envelope.json`). `variant` is always emitted; `min` / `max` (ISO strings) and `step` (seconds) bound **both** ends and are omitted when absent (rule 4), mirroring `RangedNumber`. In a filter context the `value` may be omitted per the auto-binding rule, and the pair then binds **one** filter param, not two – the reason the case exists rather than two coordinated `Date` fields. See `nodes/form-date-range.json` (all three variants + bound combinations) and `nodes/filters-date-range.json` (the auto-bound chip).
+A `Static` pair rides as the **bare** `{"from":<iso>,"to":<iso>}` object – no `Static` envelope, exactly the `Range` posture above; a decoder also accepts the `[from,to]` two-element array leniently (the §3.6 bare-array coercion, `lenient/lenient-daterange-bare-array.json`) and the enveloped form (`lenient/lenient-daterange-static-envelope.json`). `variant` is always emitted; `min` / `max` (ISO strings) and `step` (seconds) bound **both** ends and are omitted when absent (rule 4), mirroring `RangedNumber`. Both ends are required, so a binding's `defaultValue` that is not a pair — the empty `{}`, one end alone, a pair holding only an undeclared member — is an unreadable default: §5's *An unreadable `defaultValue` is a VALUE* governs it, and it is written back as the document carried it (`kept-member/`'s `unreadable-default-empty-pair` and `unreadable-default-pair-member-only`). In a filter context the `value` may be omitted per the auto-binding rule, and the pair then binds **one** filter param, not two – the reason the case exists rather than two coordinated `Date` fields. See `nodes/form-date-range.json` (all three variants + bound combinations) and `nodes/filters-date-range.json` (the auto-bound chip).
 
 **`FormField.rule` (Phase 864)** is a field's declared constraint — the **accepted set**, where `FormFieldKind` names the **control**. It is an OPTIONAL field on the `FormField` spec record, not a case in any discriminator family, so a form authored before it encodes byte-identically and a host that has never met it decodes the rest of the field unchanged: `{"id":…,"kind":…,"label":…,"required":…,"help"?:…,"rule"?:<FieldRule>}`. `FieldRule` is `{"compare"?:<CompareRule>,"format"?:"email"|"url"|"tel","maxLength"?:<int>,"message"?:<TextSource>,"minLength"?:<int>,"pattern"?:<string>}`, every slot optional; `CompareRule` is `{"against":<Binding>,"op":"eq"|"neq"|"lt"|"lte"|"gt"|"gte"}`, both required. `pattern` carries ECMA-262 source with HTML `pattern` semantics — implicitly anchored to the whole value — so the browser, a static projection and a native surface agree without a second definition.
 
@@ -5629,11 +5629,35 @@ and realer cost is at the `string option` slots, where the typed empty IS `null`
 a default DECLARED as `None` has no bytes of its own and is indistinguishable from an undeclared
 one. That is the price of one canonical form per fact, and it is paid at exactly one slot family.
 
-*What the posture does NOT settle.* A default the document DID carry and the slot's parser cannot
-read is a different fact, and the hosts do not yet agree on it — some drop it to no default, some
-substitute the slot's typed placeholder, and the hosts that do not type this position at all carry
-the value through structurally. All three are non-fabricating in the sense above (none invents a
-member the document lacked); none is normative here, and no vector pins it.
+**An unreadable `defaultValue` is a VALUE (normative; ruled 2026-11-30, Phase 2911).** A default the
+document DID carry and the slot's parser cannot read is a different fact from an absent one, and this
+is its rule. It applies to the `defaultValue` of a `State`, `Filter` or `Selection` binding at **every**
+typed slot (an empty or one-ended `DateTimeRange` or `Range` pair, a string where a row feed or an
+options array is typed, an object where a string is typed, and every other such case):
+
+1. **It is written back as the document carried it.** It is never dropped to "no default", and it is
+   never replaced by the slot's typed placeholder (`""`, `0`, `[]`, `{"from":"","to":""}`, the
+   `"<opaque>"` stand-ins): a placeholder declares something the author did not, and a drop destroys
+   something the author did.
+2. **It resolves to nothing**, as an absent default does (§24.8): the reader of the binding sees no
+   declared default. A host is not asked to understand it, only to keep it.
+3. **Its bytes are re-encoded canonically** — keys sorted at every depth, numbers under rule 5, strings
+   under rule 6 — as §15.8 rule 2 says of a kept value. On canonical input this is a fixed point.
+4. **`null`.** A default that IS `null` is "no default" (*The absent `State.defaultValue`* above). Inside
+   a carried default, §15.8 rule 3 applies as it does to a kept value: a member, at any depth, whose
+   value is `null` or holds `null` is not written. A default that still holds a `null` once those
+   members are gone (a `null` array element) is not written at all, and is then "no default".
+5. **It is a declared member, not a kept one.** An authoring validator does not report it under
+   `FUARAN175`, and §15.8's
+   narrow-policy refusal of a kept member holding a `$type` does not reach it. A host that types the
+   position may hold the value wherever it likes (the typed hosts hold it in their host-only kept-member
+   slot, at the member's own path); a host that does not type the position carries it structurally.
+
+Because the binding then carries a default, it is not a form field's auto-binding, and the field's
+`value` is written. **Identity:** a stored tree or op that holds an unreadable default re-encodes to
+these bytes, so its content hash and its op-stream chain are those of these bytes; a tree that holds
+none is byte-unchanged by this rule. Pinned by the `kept-member/` family's `unreadable-default-*`
+vectors.
 
 **`TextSource.I18n` arguments — the discriminated-BY-INSPECTION argument (normative; Phase 1661).**
 An `I18n` argument bag maps a placeholder name to an ARGUMENT, and an argument is a `Binding<JSON>`
@@ -7787,6 +7811,12 @@ the member's path inside the node and stopping at child nodes, and one per decod
 5. **A kept member inside an object the encoder omits at its default is written, with the object.** A `style`
    holding only kept members, or one whose declared members are all at their defaults, is written as a `style`
    object holding the kept members alone (`kept-style-alone`, `kept-style-otherwise-default`), at its ordinal place.
+   The same rule decides a control `value` equal to its auto-binding (ruled 2026-11-30, Phase 2911): when kept
+   members sit under it, the `value` is written, as the object the auto-binding is, holding them. A form field's
+   is `{"$type":"State","defaultValue":<the slot's placeholder>,"key":<the field's id>,…}`, its declared default
+   written with it, since `defaultValue` has no declared default of its own to omit (a bare
+   `{"$type":"State","key":k,…}` is a different binding, which resolves to nothing, §24.8); a filter chip's is
+   `{"$type":"Filter","name":<the chip's name>,…}` (`kept-auto-binding-form-field`, `kept-auto-binding-chip`).
 
 **Identity.** A kept member is in the encoding, so it is in every identity defined over it: the content hash,
 the op-stream hash chain (§4), the teleport digests, the attested-document digest (§26.2) and the tree diff's

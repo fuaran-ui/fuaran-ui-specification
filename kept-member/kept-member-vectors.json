@@ -109,6 +109,96 @@
       "rule": "Phase 2893 (15.8, the object-local rule): a FragmentDecl's body is a node, and keeps its own members, envelope and kind",
       "input": "{\"id\":\"fd\",\"kind\":{\"$type\":\"FragmentDecl\",\"body\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"Body\",\"zzz\":1},\"yyy\":2},\"name\":\"card\"}}",
       "canonical": "{\"id\":\"fd\",\"kind\":{\"$type\":\"FragmentDecl\",\"body\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"Body\",\"zzz\":1},\"yyy\":2},\"name\":\"card\"}}"
+    },
+    {
+      "id": "unreadable-default-empty-pair",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): the empty pair is written back as carried; the binding is then not the field's auto-binding, so the value is written",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"shift\",\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"State\",\"defaultValue\":{},\"key\":\"shift\"},\"variant\":\"Time\"},\"label\":\"Shift\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"shift\",\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"State\",\"defaultValue\":{},\"key\":\"shift\"},\"variant\":\"Time\"},\"label\":\"Shift\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-pair-member-only",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): a pair holding only an undeclared member is written back with the member",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"shift\",\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"shift\"},\"variant\":\"Time\"},\"label\":\"Shift\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"shift\",\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"shift\"},\"variant\":\"Time\"},\"label\":\"Shift\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-half-pair",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): one end alone is written back as carried, never dropped or completed",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"shift\",\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"from\":\"08:00\"},\"key\":\"other\"},\"variant\":\"Time\"},\"label\":\"Shift\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"shift\",\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"from\":\"08:00\"},\"key\":\"other\"},\"variant\":\"Time\"},\"label\":\"Shift\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-range",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): a Range bound default that is not a pair is written back as carried",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"price\",\"kind\":{\"$type\":\"Range\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"min\":1},\"key\":\"price\"}},\"label\":\"Price\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"price\",\"kind\":{\"$type\":\"Range\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"min\":1},\"key\":\"price\"}},\"label\":\"Price\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-filter",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): a Filter binding's unreadable default is written back; the chip's value is then not its auto-binding",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"Filter\",\"defaultValue\":{},\"name\":\"stay\"},\"variant\":\"Date\"},\"label\":\"L\",\"name\":\"stay\"}]}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"Filter\",\"defaultValue\":{},\"name\":\"stay\"},\"variant\":\"Date\"},\"label\":\"L\",\"name\":\"stay\"}]}}"
+    },
+    {
+      "id": "unreadable-default-options",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): at an options slot an unreadable default is written back, never the opaque placeholder options",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-selection",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): the Selection arm keeps an unreadable default as State and Filter do",
+      "input": "{\"id\":\"f\",\"kind\":{\"$type\":\"Fact\",\"label\":\"L\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}}",
+      "canonical": "{\"id\":\"f\",\"kind\":{\"$type\":\"Fact\",\"label\":\"L\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}}"
+    },
+    {
+      "id": "unreadable-default-switch-on",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE): an array where a switch reads a string is written back as carried",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"Selection\",\"defaultValue\":[1],\"field\":\"status\",\"nodeId\":\"g\"}}}",
+      "canonical": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"Selection\",\"defaultValue\":[1],\"field\":\"status\",\"nodeId\":\"g\"}}}"
+    },
+    {
+      "id": "unreadable-default-canonical",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) (3): a carried default is re-encoded canonically, keys sorted and numbers laid out by rule 5",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"b\":1.0,\"a\":\"x\"},\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"a\":\"x\",\"b\":1},\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-null-member",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) (4): inside a carried default a member that is or holds null is not written; its siblings are",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"a\":null,\"b\":1,\"c\":{\"q\":[null]}},\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"b\":1},\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "unreadable-default-null-element",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) (4): a carried default still holding a null array element is not written: no default",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":[1,null],\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "dropped-null-in-a-rows-default",
+      "rule": "D45 q2 (15.8 rule 3) at a State default's rows: a row's member holding null is not written; the row is",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\",\"zzProbe\":{\"a\":null}}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "kept-auto-binding-form-field",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5): a kept member under a value equal to the field's auto-binding is written, with the object and its declared default",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "kept-auto-binding-chip",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5): a kept member under a chip value equal to its auto-binding is written, with the object",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]}}"
+    },
+    {
+      "id": "bare-state-at-the-field-key",
+      "rule": "5 (Phase 1656, restated by Phase 2911): a bare State at the field's own key is not the auto-binding and re-encodes as itself",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"key\":\"f\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"key\":\"f\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
     }
   ],
   "ops": [
@@ -406,6 +496,12 @@
       "id": "no-warning-without-a-kept-member",
       "rule": "D45 q4: the control: a tree with no undeclared member raises no kept-member finding",
       "input": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"}}",
+      "expected": []
+    },
+    {
+      "id": "no-warning-for-an-unreadable-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) (5): an unreadable default is a declared member, not a kept one: no kept-member finding",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
       "expected": []
     }
   ]
