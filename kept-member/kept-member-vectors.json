@@ -199,6 +199,72 @@
       "rule": "5 (Phase 1656, restated by Phase 2911): a bare State at the field's own key is not the auto-binding and re-encodes as itself",
       "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"key\":\"f\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
       "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"key\":\"f\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "readable-rows-default-choice",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a readable options default takes the typed encoding: its bare-string row is written as the option object",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},\"x\"],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"x\",\"value\":\"x\"}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "readable-rows-default-segmented-selection",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a Selection binding's readable options default is read through the row parser as State's is; every row bare",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"SegmentedChoice\",\"options\":{\"$type\":\"Selection\",\"defaultValue\":[\"x\",\"y\"],\"field\":\"opts\",\"nodeId\":\"g\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"SegmentedChoice\",\"options\":{\"$type\":\"Selection\",\"defaultValue\":[{\"label\":\"x\",\"value\":\"x\"},{\"label\":\"y\",\"value\":\"y\"}],\"field\":\"opts\",\"nodeId\":\"g\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "readable-rows-default-combobox-filter",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a Filter binding's readable options default is read through the row parser as State's is",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Combobox\",\"options\":{\"$type\":\"Filter\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},\"x\"],\"name\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Combobox\",\"options\":{\"$type\":\"Filter\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"x\",\"value\":\"x\"}],\"name\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "readable-rows-default-tokens",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a suggestion list default is an options default: one bare-string row is the option object",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"State\",\"defaultValue\":[\"x\"],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"x\",\"value\":\"x\"}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "readable-rows-default-chip-choice",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a filter chip's options default takes the typed encoding as a form field's does",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Filter\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},\"x\"],\"name\":\"opts\"}},\"label\":\"L\",\"name\":\"k\"}]}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Filter\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"x\",\"value\":\"x\"}],\"name\":\"opts\"}},\"label\":\"L\",\"name\":\"k\"}]}}"
+    },
+    {
+      "id": "readable-rows-default-chip-segmented-literal-label",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a row's label in a readable default takes the TextSource canonical form: the Literal envelope is the bare string (16 rule 1)",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"SegmentedChoice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":{\"$type\":\"Literal\",\"text\":\"A\"},\"value\":\"a\"}],\"key\":\"opts\"}},\"label\":\"L\",\"name\":\"k\"}]}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"SegmentedChoice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"}],\"key\":\"opts\"}},\"label\":\"L\",\"name\":\"k\"}]}}"
+    },
+    {
+      "id": "readable-rows-default-chip-combobox-kept",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a row's undeclared member is kept (15.8) while its bare-string sibling is written as the option object",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Combobox\",\"options\":{\"$type\":\"Selection\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\",\"zzProbe\":1},\"x\"],\"field\":\"opts\",\"nodeId\":\"g\"}},\"label\":\"L\",\"name\":\"k\"}]}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Combobox\",\"options\":{\"$type\":\"Selection\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\",\"zzProbe\":1},{\"label\":\"x\",\"value\":\"x\"}],\"field\":\"opts\",\"nodeId\":\"g\"}},\"label\":\"L\",\"name\":\"k\"}]}}"
+    },
+    {
+      "id": "readable-rows-default-chip-tokens-null-member",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a row's member holding null is not written (15.8 rule 3) and the bare-string sibling is the option object",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"Filter\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\",\"zzProbe\":{\"a\":null}},\"x\"],\"name\":\"opts\"}},\"label\":\"L\",\"name\":\"k\"}]}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"Filter\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"x\",\"value\":\"x\"}],\"name\":\"opts\"}},\"label\":\"L\",\"name\":\"k\"}]}}"
+    },
+    {
+      "id": "readable-rows-default-select-source",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a Select source default takes the typed encoding",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Select\",\"label\":\"R\",\"source\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},\"x\"],\"key\":\"opts\"},\"value\":{\"$type\":\"Static\",\"value\":\"a\"}}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Select\",\"label\":\"R\",\"source\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"x\",\"value\":\"x\"}],\"key\":\"opts\"},\"value\":{\"$type\":\"Static\",\"value\":\"a\"}}}"
+    },
+    {
+      "id": "readable-rows-default-multiselect-source",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a multi-select's source default takes the typed encoding; an empty-string row is the option object of the empty string",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Select\",\"label\":\"R\",\"multiple\":true,\"source\":{\"$type\":\"Selection\",\"defaultValue\":[\"x\",\"\"],\"field\":\"opts\",\"nodeId\":\"g\"},\"values\":{\"$type\":\"Static\",\"value\":[\"x\"]}}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Select\",\"label\":\"R\",\"multiple\":true,\"source\":{\"$type\":\"Selection\",\"defaultValue\":[{\"label\":\"x\",\"value\":\"x\"},{\"label\":\"\",\"value\":\"\"}],\"field\":\"opts\",\"nodeId\":\"g\"},\"values\":{\"$type\":\"Static\",\"value\":[\"x\"]}}}"
+    },
+    {
+      "id": "readable-rows-default-bound",
+      "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a Bound wrapper unwraps in place, and the wrapped binding's readable default takes the typed encoding as an unwrapped one does",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[\"x\"],\"key\":\"opts\"}}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"x\",\"value\":\"x\"}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
     }
   ],
   "ops": [
