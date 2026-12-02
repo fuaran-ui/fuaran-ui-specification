@@ -5659,7 +5659,9 @@ options array is typed, an object where a string is typed, and every other such 
    slot, at the member's own path); a host that does not type the position carries it structurally.
 
 Because the binding then carries a default, it is not a form field's auto-binding, and the field's
-`value` is written. **Identity:** a stored tree or op that holds an unreadable default re-encodes to
+`value` is written. For the same reason a `Switch` whose `on` is a `State` carrying one is not written
+in the compact `stateKey` spelling (§3.2): `on` is written as the binding, its default as carried
+(Phase 2946). **Identity:** a stored tree or op that holds an unreadable default re-encodes to
 these bytes, so its content hash and its op-stream chain are those of these bytes; a tree that holds
 none is byte-unchanged by this rule. Pinned by the `kept-member/` family's `unreadable-default-*`
 vectors.
