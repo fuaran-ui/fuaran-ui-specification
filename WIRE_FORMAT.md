@@ -9807,7 +9807,7 @@ reports the row as unresolvable and offers no verdict on it.
 that identity is available, the emitted placeholder MUST carry the component identity, the card's
 summary where the card declares one, and a machine-readable verdict marker (below). It MUST NOT emit
 a prop value, and MUST NOT guess at the component's appearance. Where no card is available the
-placeholder is unchanged — the identity-only form §3.2 already required.**
+placeholder is unchanged — the identity-only form §3.2 already required, whose bytes §25.7 pins.**
 
 That the uncarded path is untouched is not a courtesy. It is what makes this obligation safe to
 declare on a kind every roster host already renders: a host that holds no cards emits exactly the
@@ -9890,6 +9890,42 @@ no card reader at all.
 **Forward coupling.** A change to any member, ordering, encoding, refusal class or verdict rule in
 this section updates the normative text, the `cards/` corpus family, and every codec host in the
 §11.0 roster that has adopted, in the same change-set.
+
+### 25.7 The identity-only placeholder and the per-component class (normative, Phase 2917)
+
+**Where a host renders a `Custom` node on its server path with no renderer registered for its identity
+and no contract card for it, the node wrapper's first child MUST be exactly this element:**
+
+```html
+<div class="fuaran-kind-custom-placeholder fuaran-custom-<m>-<c>" data-fuaran-custom-module="<moduleId>" data-fuaran-custom-component="<componentId>">[fuaran:custom <moduleId>.<componentId>]</div>
+```
+
+and the node wrapper's class attribute MUST begin with the kind class
+`fuaran-kind-custom fuaran-custom-<m>-<c>`. `<m>` and `<c>` are the two ids under the **class-fragment
+rule**: every character outside `[a-zA-Z0-9_-]` is replaced by `-`, one for one. Case is kept, `_` is
+kept, and a run of replaced characters is not collapsed, so `Quality Ring/v2` is `Quality-Ring-v2` and
+`Gantt  (beta)` is `Gantt---beta-`. The two `data-fuaran-custom-*` attributes and the text carry the raw
+ids, escaped as any attribute value or text is. Every host applies the one rule to every place it builds
+a per-component class from these ids, the kind class and each element of a `Custom` node's failure routes
+alike, so a page rendered by one host carries the classes another host's client builds for the same node.
+
+A host that lowercases, or folds `_` into `-`, or collapses runs, spells an id with upper case, `_` or a
+run differently, and a stylesheet or a hydrating client keyed to one spelling misses the other. That is
+why the rule is stated here rather than left to each host's sanitiser.
+
+This is the uncarded form §25.4 leaves unchanged. The carded degradation adds the card's marker and
+children, and is not pinned by these vectors.
+
+**The family is `custom-placeholder/`** (self-enumerated, §27.7), emitted by the reference host. Each
+vector carries `node`, a `Custom` node's canonical bytes; `kindClass`; and `placeholder`, the element
+above. A host decodes `node`, renders it on its server path with no renderer registered and no card,
+finds the element carrying `data-fuaran-node-id` equal to the node's id, and compares its class
+attribute's leading tokens with `kindClass` and its first child with `placeholder`, byte for byte. The
+vectors include ids carrying upper case, `_`, characters the rule replaces and a run of them.
+
+**Forward coupling.** A change to the element, its attribute order, its text or the class-fragment rule
+updates this section, the `custom-placeholder/` family, and every codec host in the §11.0 roster in the
+same change-set.
 
 ---
 

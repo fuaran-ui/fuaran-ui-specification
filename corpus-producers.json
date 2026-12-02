@@ -102,6 +102,16 @@
       },
       "source": "since"
     },
+    "custom-placeholder": {
+      "spec": "25.7",
+      "producer": {
+        "repository": "fuaran-ui/fuaran-dotnet",
+        "emit": "FUARAN_WIRE_FIXTURES=<corpus dir> FUARAN_REGEN=1 dotnet run --project src/Fuaran.UI.Renderer.Server.Tests -- --filter \"the custom-placeholder corpus family (Phase 2917)\""
+      },
+      "source": {
+        "commit": "3a2ba72d81f5a93618d59cfcdd6c0dcabcb3167b"
+      }
+    },
     "dag": {
       "spec": "5.3.5",
       "tier": "ui",
