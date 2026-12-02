@@ -5664,6 +5664,14 @@ these bytes, so its content hash and its op-stream chain are those of these byte
 none is byte-unchanged by this rule. Pinned by the `kept-member/` family's `unreadable-default-*`
 vectors.
 
+**Inside an op (Phase 2926)** the rule holds at every position where an op's payload holds a binding: a new kind or a
+node the op carries, an `UpdateAccessibility` record, an `UpdateTooltip` text, an `UpdateProp` value (a rule-12
+payload, carried faithfully) and a `ReplaceBinding`'s binding, a position the op does not type, so the default is
+carried structurally. Applying the op reads the value by the slot's own decode rule, as §3.4 says of `UpdateProp`, so
+an unreadable default is carried into the node: never dropped, coerced to the slot's type or refused (the
+`unreadable-default-op-*` op vectors and the `updateprop-carries-*`, `replacebinding-carries-*`,
+`updateaccessibility-carries-*` and `updatetooltip-carries-*` apply vectors).
+
 **`TextSource.I18n` arguments — the discriminated-BY-INSPECTION argument (normative; Phase 1661).**
 An `I18n` argument bag maps a placeholder name to an ARGUMENT, and an argument is a `Binding<JSON>`
 — not a bare JSON value. `"{count} items left"` therefore takes its count from the same slot the
@@ -7822,6 +7830,10 @@ the member's path inside the node and stopping at child nodes, and one per decod
    written with it, since `defaultValue` has no declared default of its own to omit (a bare
    `{"$type":"State","key":k,…}` is a different binding, which resolves to nothing, §24.8); a filter chip's is
    `{"$type":"Filter","name":<the chip's name>,…}` (`kept-auto-binding-form-field`, `kept-auto-binding-chip`).
+   It holds inside an op as it does in a node (Phase 2926): an op's payload (an `EditNode`'s new kind, an
+   `InsertChild`'s child, a `ReplaceRoot`'s node, an `UpdateState`'s nodes, a `Batch`'s ops) writes such a `value` so,
+   and applying the op lands it in a node, which writes it (`kept-op-editnode-auto-binding-*`,
+   `editnode-writes-a-kept-member-under-*`).
 
 **Identity.** A kept member is in the encoding, so it is in every identity defined over it: the content hash,
 the op-stream hash chain (§4), the teleport digests, the attested-document digest (§26.2) and the tree diff's

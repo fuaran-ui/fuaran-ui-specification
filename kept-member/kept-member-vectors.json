@@ -303,6 +303,54 @@
       "rule": "Phase 2893 (15.8): a member an UpdateStyle value does not declare is kept on the op",
       "input": "{\"$type\":\"UpdateStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}",
       "canonical": "{\"$type\":\"UpdateStyle\",\"style\":{\"tone\":\"Success\",\"yyy\":2},\"target\":\"a\"}"
+    },
+    {
+      "id": "kept-op-editnode-auto-binding-form-field",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5), inside an op (Phase 2926): an EditNode's new Form kind writes a kept member under a field value equal to its auto-binding, with the object and its declared default",
+      "input": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"},\"target\":\"t\"}",
+      "canonical": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"},\"target\":\"t\"}"
+    },
+    {
+      "id": "kept-op-editnode-auto-binding-chip",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5), inside an op (Phase 2926): an EditNode's new Filters kind writes a kept member under a chip value equal to its auto-binding, with the object",
+      "input": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]},\"target\":\"t\"}",
+      "canonical": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]},\"target\":\"t\"}"
+    },
+    {
+      "id": "kept-op-batch-editnode-auto-binding",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5), inside an op (Phase 2926): the same inside a Batch",
+      "input": "{\"$type\":\"Batch\",\"ops\":[{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"},\"target\":\"t\"}]}",
+      "canonical": "{\"$type\":\"Batch\",\"ops\":[{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"},\"target\":\"t\"}]}"
+    },
+    {
+      "id": "unreadable-default-op-editnode-chip",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): an EditNode's new kind writes a chip's unreadable Filter default back as carried",
+      "input": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"Filter\",\"defaultValue\":{},\"name\":\"stay\"},\"variant\":\"Date\"},\"label\":\"L\",\"name\":\"stay\"}]},\"target\":\"t\"}",
+      "canonical": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"DateTimeRange\",\"value\":{\"$type\":\"Filter\",\"defaultValue\":{},\"name\":\"stay\"},\"variant\":\"Date\"},\"label\":\"L\",\"name\":\"stay\"}]},\"target\":\"t\"}"
+    },
+    {
+      "id": "unreadable-default-op-replacebinding",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): a ReplaceBinding's binding is an untyped position, so its default is carried structurally, never as an opaque stand-in",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "unreadable-default-op-updateaccessibility",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): an UpdateAccessibility's binding writes its unreadable default back as carried",
+      "input": "{\"$type\":\"UpdateAccessibility\",\"accessibility\":{\"label\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"al\"}},\"target\":\"t\"}",
+      "canonical": "{\"$type\":\"UpdateAccessibility\",\"accessibility\":{\"label\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"al\"}},\"target\":\"t\"}"
+    },
+    {
+      "id": "unreadable-default-op-updatetooltip",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): an UpdateTooltip's bound text writes its unreadable default back as carried",
+      "input": "{\"$type\":\"UpdateTooltip\",\"target\":\"t\",\"tooltip\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"tt\"}}}",
+      "canonical": "{\"$type\":\"UpdateTooltip\",\"target\":\"t\",\"tooltip\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"tt\"}}}"
+    },
+    {
+      "id": "unreadable-default-op-updateprop",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): an UpdateProp value is a rule-12 payload and is carried faithfully",
+      "input": "{\"$type\":\"UpdateProp\",\"path\":\"Value\",\"target\":\"f\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}",
+      "canonical": "{\"$type\":\"UpdateProp\",\"path\":\"Value\",\"target\":\"f\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}"
     }
   ],
   "apply": [
@@ -454,6 +502,96 @@
       "expected": {
         "verdict": "accept",
         "tree": "{\"id\":\"a\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\"},\"style\":{\"tone\":\"Success\",\"zzz\":1}}"
+      }
+    },
+    {
+      "id": "updateprop-carries-an-unreadable-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): an UpdateProp is read by the field's own decode rule (3.4), so a TextSource binding's unreadable default is carried into the tree",
+      "tree": "{\"id\":\"f\",\"kind\":{\"$type\":\"Fact\",\"label\":\"L\",\"value\":\"x\"}}",
+      "op": "{\"$type\":\"UpdateProp\",\"path\":\"Value\",\"target\":\"f\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"f\",\"kind\":{\"$type\":\"Fact\",\"label\":\"L\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}}"
+      }
+    },
+    {
+      "id": "updateprop-carries-an-unreadable-default-at-a-typed-binding",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): at a declared Binding<float> member the unreadable default is carried, never coerced",
+      "tree": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"Static\",\"value\":1}}}",
+      "op": "{\"$type\":\"UpdateProp\",\"path\":\"Trend\",\"target\":\"m\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"mt\"}}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"trend\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"mt\"},\"value\":{\"$type\":\"Static\",\"value\":1}}}"
+      }
+    },
+    {
+      "id": "updateprop-carries-an-unreadable-default-in-a-field-label",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): a form field's bound label carries its unreadable default",
+      "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\"},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "op": "{\"$type\":\"UpdateProp\",\"path\":\"Fields[0].Label\",\"target\":\"t\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"lb\"}}}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\"},\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"lb\"}}}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+      }
+    },
+    {
+      "id": "replacebinding-carries-an-unreadable-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): the slot reads the binding by its decode rule, which carries an unreadable default: neither refused nor coerced",
+      "tree": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"Static\",\"value\":1}}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"mv\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-carries-an-unreadable-default-at-a-bool-slot",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): the same at a Binding<bool> slot",
+      "tree": "{\"id\":\"b\",\"kind\":{\"$type\":\"Button\",\"label\":\"Go\",\"onClick\":{\"$type\":\"Chain\",\"ops\":[]}}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"bd\"},\"slot\":\"Disabled\",\"target\":\"b\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"b\",\"kind\":{\"$type\":\"Button\",\"disabled\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"bd\"},\"label\":\"Go\",\"onClick\":{\"$type\":\"Chain\",\"ops\":[]}}}"
+      }
+    },
+    {
+      "id": "updateaccessibility-carries-an-unreadable-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): UpdateAccessibility brings its record's unreadable default into the node",
+      "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"x\"}}",
+      "op": "{\"$type\":\"UpdateAccessibility\",\"accessibility\":{\"label\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"al\"}},\"target\":\"t\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"accessibility\":{\"label\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"al\"}},\"id\":\"t\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"x\"}}"
+      }
+    },
+    {
+      "id": "updatetooltip-carries-an-unreadable-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): UpdateTooltip brings its bound text's unreadable default into the node",
+      "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"x\"}}",
+      "op": "{\"$type\":\"UpdateTooltip\",\"target\":\"t\",\"tooltip\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"tt\"}}}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"x\"},\"tooltip\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"zzProbe\":1},\"key\":\"tt\"}}}"
+      }
+    },
+    {
+      "id": "editnode-writes-a-kept-member-under-an-auto-binding",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5), inside an op (Phase 2926): the new Form kind's kept member under its auto-binding value lands in the node and is written",
+      "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"x\"}}",
+      "op": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"},\"target\":\"t\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"\",\"key\":\"f\",\"zzProbe\":1}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+      }
+    },
+    {
+      "id": "editnode-writes-a-kept-member-under-a-chip-auto-binding",
+      "rule": "ruled 2026-11-30 (Phase 2911, 15.8 rule 5), inside an op (Phase 2926): the same for a filter chip",
+      "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"x\"}}",
+      "op": "{\"$type\":\"EditNode\",\"newKind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]},\"target\":\"t\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]}}"
       }
     }
   ],
