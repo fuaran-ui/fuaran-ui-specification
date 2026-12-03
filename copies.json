@@ -44,6 +44,14 @@
       "regen": "cd Fuaran/Fuaran-UI/fuaran-py; python conformance/sync_corpus.py"
     },
     {
+      "source": "apply/slot-reach-apply.json",
+      "consumers": [
+        "Fuaran/Fuaran-UI/fuaran-py/conformance/corpus/apply/slot-reach-apply.json"
+      ],
+      "check": "fingerprint",
+      "regen": "cd Fuaran/Fuaran-UI/fuaran-py; python conformance/sync_corpus.py"
+    },
+    {
       "source": "apply/style-normalise-apply.json",
       "consumers": [
         "Fuaran/Fuaran-UI/fuaran-py/conformance/corpus/apply/style-normalise-apply.json"
