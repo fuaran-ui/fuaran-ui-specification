@@ -1872,7 +1872,9 @@ The vectors are `apply/update-prop-apply.json` (the `updatePropApply` family, se
 **A kind's `ReplaceBinding` slots are exactly its binding-typed fields** (`idl.json`, the fields whose type is
 `Binding<…>`), each named by its PascalCase field name: `Value`, `Trend`, `RowTotal`, `Src`, `Open`, `Values`, `On`
 and the rest. Any other name, on any host, is refused with `SlotNotFound`; so is the retired `Source` on `Metric` and
-`LabelValueRow` (renamed `value` in 0.2.0, a clean break, §1.1). **`On` over a `Switch` spelled with `stateKey`**
+`LabelValueRow` (renamed `value` in 0.2.0, a clean break, §1.1). **A multi-select has no `Value` slot:** a `Select`
+with `"multiple":true` carries `values` and no `value` (§3.2), so `Value` on it is refused with `SlotNotFound` whatever
+the binding, before the value is read (ruled 2026-12-03, Phase 2954). **`On` over a `Switch` spelled with `stateKey`**
 writes the binding at `on` and removes `stateKey`, so the switch holds one selector, the op's (§3.2). The result is
 then encoded as any switch is, so a `State` selector carrying no default is written in the compact `stateKey` spelling
 (§5). The vectors are `apply/slot-reach-apply.json` (the `slotReachApply` family, AUTHORED from this section,
