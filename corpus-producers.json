@@ -51,6 +51,11 @@
         "commit": "64d0b5a26f681d772822a0530cb5588905fe6706"
       }
     },
+    "apply/slotReachApply": {
+      "spec": "3.4",
+      "tier": "ui",
+      "authored": "the vectors are authored from the ruling of 2026-12-03 (Phase 2942): the specification declares every binding-typed field of a kind a ReplaceBinding slot and no other name, so the inputs are the specification; a host that emitted the file would decide which slots exist, the question the vectors answer. Every codec host certifies every vector, and no program emits the file"
+    },
     "apply/styleNormaliseApply": {
       "spec": "3.4",
       "producer": {
