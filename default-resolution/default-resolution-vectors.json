@@ -1,0 +1,230 @@
+{
+  "description": "How a State default its typed scalar slot cannot read seeds (WIRE_FORMAT.md 24.9, Phase 2945; ruled 2026-12-02). SELF-ENUMERATED (27.7): default-resolution/manifest.json names this file, so the directory is one corpus family, default-resolution, demanded of every rendering host. `input` is a node document's exact bytes (a non-canonical input keeps its bytes). Decode `input` with the host's node codec, run the host's 24.4 seeding pass over the whole tree, and compare the seeded map with `seeds`: the same keys, and each value's canonical bytes equal to the expected value's. An empty `seeds` is a tree that seeds nothing. No vector's answer depends on the order in which a host visits declarations. `rule` names the sentence each vector pins.",
+  "version": 1,
+  "seeds": [
+    {
+      "id": "string-slot-number",
+      "rule": "24.9: a number at a Binding<string> slot (a form field's Text value) is unreadable and declares nothing",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "string-slot-bool",
+      "rule": "24.9: a boolean at a Binding<string> slot is unreadable",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":true,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "string-slot-object",
+      "rule": "24.9: an object is never readable at a scalar slot",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":{\"a\":\"x\",\"b\":1},\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "string-slot-array",
+      "rule": "24.9: an array is never readable at a scalar slot",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":[1,2],\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "string-slot-readable",
+      "rule": "24.4 rule 1: a string at a Binding<string> slot declares itself",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"hello\",\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {
+        "k": "hello"
+      }
+    },
+    {
+      "id": "bool-slot-string",
+      "rule": "24.9: a string at a Binding<bool> slot (a Checkbox value) is unreadable, however it is spelled",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "bool-slot-number",
+      "rule": "24.9: a number at a Binding<bool> slot is unreadable",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"State\",\"defaultValue\":1,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "bool-slot-readable",
+      "rule": "24.4 rule 1: a boolean at a Binding<bool> slot declares itself",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"State\",\"defaultValue\":true,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {
+        "k": true
+      }
+    },
+    {
+      "id": "int-slot-fraction",
+      "rule": "24.9 with section 7's admission: a number with a fraction at a Binding<int> slot (Tabs.activeIndex) is unreadable, never truncated",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"State\",\"defaultValue\":2.5,\"key\":\"k\"},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}]}}",
+      "seeds": {}
+    },
+    {
+      "id": "int-slot-out-of-range",
+      "rule": "24.9 with section 7's admission: an integer past the signed 32-bit range at a Binding<int> slot is unreadable",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"State\",\"defaultValue\":2147483648,\"key\":\"k\"},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}]}}",
+      "seeds": {}
+    },
+    {
+      "id": "int-slot-string",
+      "rule": "24.9: a string at a Binding<int> slot is unreadable",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"k\"},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}]}}",
+      "seeds": {}
+    },
+    {
+      "id": "int-slot-readable",
+      "rule": "24.4 rule 1: the largest signed 32-bit integer at a Binding<int> slot declares itself",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"State\",\"defaultValue\":2147483647,\"key\":\"k\"},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}]}}",
+      "seeds": {
+        "k": 2147483647
+      }
+    },
+    {
+      "id": "float-slot-string",
+      "rule": "24.9 with section 7's admission: a string other than the three sentinels at a Binding<float> slot (Progress.fraction) is unreadable",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Progress\",\"fraction\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"k\"}}}",
+      "seeds": {}
+    },
+    {
+      "id": "float-slot-bool",
+      "rule": "24.9: a boolean at a Binding<float> slot (a Number field's value) is unreadable",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Number\",\"value\":{\"$type\":\"State\",\"defaultValue\":true,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "float-slot-readable",
+      "rule": "24.4 rule 1: a number at a Binding<float> slot declares itself",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Number\",\"value\":{\"$type\":\"State\",\"defaultValue\":-2.5,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {
+        "k": -2.5
+      }
+    },
+    {
+      "id": "choice-value-number",
+      "rule": "24.9: a number at a choice's value (Select.value, an optional string) is unreadable",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Select\",\"label\":\"L\",\"source\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}}}",
+      "seeds": {}
+    },
+    {
+      "id": "choice-value-bool",
+      "rule": "24.9: a boolean at a form Choice's value is unreadable",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Choice\",\"options\":[\"a\",\"b\"],\"value\":{\"$type\":\"State\",\"defaultValue\":true,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "choice-value-readable",
+      "rule": "24.4 rule 1: a string at a choice's value declares itself",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Select\",\"label\":\"L\",\"source\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"State\",\"defaultValue\":\"a\",\"key\":\"k\"}}}",
+      "seeds": {
+        "k": "a"
+      }
+    },
+    {
+      "id": "node-visible",
+      "rule": "24.9: Node.visible is a Binding<bool> slot on every node",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"},\"visible\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "accessibility-record",
+      "rule": "24.9: a field of a record (the accessibility label, a Binding<string>) is a typed slot",
+      "input": "{\"accessibility\":{\"label\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}},\"id\":\"s\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "style-record-in-shape",
+      "rule": "24.9: a record inside a union case (a drawing shape's style fill, a Binding<string>)",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Drawing\",\"shapes\":[{\"$type\":\"Rectangle\",\"height\":4,\"style\":{\"fill\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}},\"width\":8,\"x\":1,\"y\":1}],\"style\":{},\"viewBox\":{\"height\":100,\"minX\":0,\"minY\":0,\"width\":100}}}",
+      "seeds": {}
+    },
+    {
+      "id": "list-element-record",
+      "rule": "24.9: a record that is a list element (a media track's src, a Binding<string>)",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Media\",\"kind\":{\"$type\":\"Video\"},\"label\":\"L\",\"src\":{\"$type\":\"Static\",\"value\":\"/v.mp4\"},\"tracks\":[{\"kind\":\"Captions\",\"label\":\"E\",\"src\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"},\"srcLang\":\"en\"}]}}",
+      "seeds": {}
+    },
+    {
+      "id": "bound-wrapper",
+      "rule": "24.9: the lenient Bound wrapper at a bare-Binding slot keeps the slot's type",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "local-initial-from",
+      "rule": "24.9: a Local's initialFrom is read at the slot the Local fills",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"Local\",\"flushOn\":{\"$type\":\"OnBlur\"},\"format\":\"<closure>\",\"initialFrom\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"},\"parse\":\"<closure>\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "alias-initial-value",
+      "rule": "24.9: the initialValue alias is the defaultValue member, read at the same slot",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"initialValue\":5,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "text-source-bound",
+      "rule": "24.9: TextSource.Bound's binding is a Binding<string> (a Button label)",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Button\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}},\"onClick\":{\"$type\":\"Chain\",\"ops\":[]}}}",
+      "seeds": {}
+    },
+    {
+      "id": "text-source-bound-readable",
+      "rule": "24.4 rule 1: a string under TextSource.Bound declares itself",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Button\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":\"a\",\"key\":\"k\"}},\"onClick\":{\"$type\":\"Chain\",\"ops\":[]}}}",
+      "seeds": {
+        "k": "a"
+      }
+    },
+    {
+      "id": "switch-on-number",
+      "rule": "24.9: Switch.on is a Binding<string>, so a number default there declares nothing",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}}}",
+      "seeds": {}
+    },
+    {
+      "id": "switch-on-bool",
+      "rule": "24.9: a boolean at Switch.on is unreadable",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":true,\"key\":\"k\"}}}",
+      "seeds": {}
+    },
+    {
+      "id": "switch-on-readable",
+      "rule": "24.4 rule 1: a string at Switch.on declares itself",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":\"a\",\"key\":\"k\"}}}",
+      "seeds": {
+        "k": "a"
+      }
+    },
+    {
+      "id": "switch-case-when",
+      "rule": "24.9: a SwitchCase's when is a Binding<bool>",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"when\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "unreadable-then-readable",
+      "rule": "24.9 + 24.4 rule 4: an unreadable default is no declaration, so the readable one of the same key is the first",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"a\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}},\"label\":\"F\"},{\"id\":\"b\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"hello\",\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {
+        "k": "hello"
+      }
+    },
+    {
+      "id": "readable-then-unreadable",
+      "rule": "24.9 + 24.4 rule 4: the same pair in the other tree order seeds the same value",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"a\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"hello\",\"key\":\"k\"}},\"label\":\"F\"},{\"id\":\"b\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {
+        "k": "hello"
+      }
+    },
+    {
+      "id": "two-keys",
+      "rule": "24.9: an unreadable default on one key does not stop a readable one on another",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"a\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"ka\"}},\"label\":\"F\"},{\"id\":\"b\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"kb\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "seeds": {
+        "kb": "x"
+      }
+    }
+  ]
+}

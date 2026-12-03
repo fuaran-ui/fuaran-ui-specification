@@ -9719,6 +9719,34 @@ pinned to the em-dash. It is a *render*-parity claim, like §24.3's and §24.6's
 identically with or without the rule, which is exactly why no codec family catches a host that has
 not adopted it.
 
+### 24.9 A default its slot cannot read seeds nothing (ruled 2026-12-02, Phase 2945)
+
+§5's *An unreadable `defaultValue` is a VALUE* says such a default is written back as the document
+carried it (rule 1) and resolves to nothing for its own reader (rule 2). §24.4 says who else a
+declaration reaches. This subsection joins the two.
+
+**A `Binding.State` whose `defaultValue` its typed scalar slot cannot read declares nothing: it seeds
+no `$state.<key>`, exactly as an absent default seeds none, and it resolves to nothing for the control
+that carries it.** A readable declaration of the same key elsewhere in the tree is then the first one
+(§24.4 rule 4), wherever the two stand in tree order. The typed scalar slots are every `Binding<string>`
+(and the optional string a choice's `value` is), `Binding<bool>`, `Binding<int>` and `Binding<float>`
+position, wherever the binding stands: a node's own slot or its `visible`, a form field's control, a
+record such as the accessibility record or a drawing shape's style, an element of a list, under a
+`Bound` wrapper, `TextSource.Bound`, or a `Local`'s `initialFrom`, at `Switch.on` and a `SwitchCase`'s
+`when`, and at `Binding.Format.source`. Readability is §7's admission, after a `Static` envelope is
+unwrapped: a JSON string at a string slot, a JSON boolean at a bool slot, a JSON number or exactly
+`"NaN"`, `"Infinity"` or `"-Infinity"` at a float slot, and a finite integral JSON number within the
+signed 32-bit range at an int slot. An object or an array is never readable at a scalar slot. No byte
+moves: the default is still written back as the document carried it.
+
+**The corpus family.** `default-resolution/` (`default-resolution-vectors.json`) is the executable form,
+hand-authored from this subsection, one vector per kind of position. Each vector is a node document
+(`input`) and the whole seeded map it yields (`seeds`): a host decodes `input`, runs its §24.4 seeding
+pass over the whole tree and compares the map key for key, each value by its canonical bytes. No
+vector's answer depends on the order in which a host visits declarations. Like §24.6 it is a *render*
+obligation, so the family is demanded of every rendering host (§27.7), and a host with no renderer
+answers it `notApplicable`.
+
 ---
 
 ## 25. Contract cards + the unregistered-degradation obligation (Phase 1108)

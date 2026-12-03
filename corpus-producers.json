@@ -132,6 +132,11 @@
       "spec": "23.6",
       "authored": "each case names a document, a declared policy and the outcome; the cases are the specification of an optional host narrowing and no host emits them"
     },
+    "default-resolution": {
+      "spec": "24.9",
+      "tier": "ui",
+      "authored": "the vectors are authored from the ruling of 2026-12-02 and sections 5, 7, 24.4 and 24.9: each pins how one kind of typed scalar position seeds a default, so the inputs are the specification; the reference host (fuaran-ui/fuaran-dotnet) certifies every vector, and no program emits the file"
+    },
     "design-seam-reject": {
       "spec": "DESIGN_SEAM.md 7",
       "producer": {
