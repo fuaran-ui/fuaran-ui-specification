@@ -387,6 +387,150 @@
       "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926): an UpdateProp value is a rule-12 payload and is carried faithfully",
       "input": "{\"$type\":\"UpdateProp\",\"path\":\"Value\",\"target\":\"f\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}",
       "canonical": "{\"$type\":\"UpdateProp\",\"path\":\"Value\",\"target\":\"f\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"Selection\",\"defaultValue\":{\"zzProbe\":1},\"field\":\"id\",\"nodeId\":\"g\"}}}"
+    },
+    {
+      "id": "static-value-op-object",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an object",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":\"x\",\"zzProbe\":1}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":\"x\",\"zzProbe\":1}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-object-nested",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an object holding an object and an array",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":\"x\",\"b\":{\"x\":true,\"y\":[1,2]}}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":\"x\",\"b\":{\"x\":true,\"y\":[1,2]}}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-object-empty",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an empty object",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-rows-options",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of option rows",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"B\",\"value\":\"b\"}]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"},{\"label\":\"B\",\"value\":\"b\"}]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-rows-grid",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of data rows",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"dept\":\"x\",\"n\":1},{\"dept\":\"y\",\"n\":2.5}]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"dept\":\"x\",\"n\":1},{\"dept\":\"y\",\"n\":2.5}]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-rows-markers",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of marker rows",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"label\":\"London\",\"latitude\":51.5,\"longitude\":-0.12}]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"label\":\"London\",\"latitude\":51.5,\"longitude\":-0.12}]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-scalars-float",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of numbers",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,2.5,3]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,2.5,3]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-scalars-string",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of strings",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[\"red\",\"green\"]},\"slot\":\"Values\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[\"red\",\"green\"]},\"slot\":\"Values\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-scalars-mixed",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of mixed scalars",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,\"a\",true]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,\"a\",true]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-array-empty",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an empty array",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-array-nested",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an array of arrays",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[[1,2],[3]]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[[1,2],[3]]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-pair-from-to",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: a from/to pair",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"from\":\"2026-01-01\",\"to\":\"2026-02-01\"}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"from\":\"2026-01-01\",\"to\":\"2026-02-01\"}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-pair-min-max",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: a min/max pair",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"max\":10,\"min\":1}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"max\":10,\"min\":1}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-pair-start-end",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: a start/end pair",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"end\":\"17:00\",\"start\":\"09:00\"}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"end\":\"17:00\",\"start\":\"09:00\"}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-typed-object",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: an object holding a $type, which is data here and is not read as a kind",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"X\"}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"X\"}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-beside-kept-member",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: beside a member the binding does not declare, which is kept (15.8)",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"zzProbe\":1},\"zzz\":1},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"zzProbe\":1},\"zzz\":1},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-noncanonical",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: keys sorted at every depth (rule 2)",
+      "input": "{\"target\":\"m\",\"slot\":\"Value\",\"binding\":{\"value\":{\"b\":1,\"a\":{\"d\":2,\"c\":1}},\"$type\":\"Static\"},\"$type\":\"ReplaceBinding\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":{\"c\":1,\"d\":2},\"b\":1}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-numbers",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: numbers under rule 5, as 15.8 rule 2 says of a kept value",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":1.0,\"b\":1e21,\"c\":-0.0,\"d\":0.1}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":1,\"b\":1E+21,\"c\":0,\"d\":0.1}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-batch",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5: inside an op): a ReplaceBinding's Static value is written as carried, re-encoded canonically: each member of a Batch",
+      "input": "{\"$type\":\"Batch\",\"ops\":[{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"zzProbe\":1}},\"slot\":\"Value\",\"target\":\"m\"},{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,2]},\"slot\":\"Source\",\"target\":\"m\"}]}",
+      "canonical": "{\"$type\":\"Batch\",\"ops\":[{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"zzProbe\":1}},\"slot\":\"Value\",\"target\":\"m\"},{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,2]},\"slot\":\"Source\",\"target\":\"m\"}]}"
+    },
+    {
+      "id": "static-value-op-null-member",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5 rule 4 and 15.8 rule 3): inside a ReplaceBinding's Static value, a member whose value is null is not written",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":null,\"b\":1}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"b\":1}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-null-below-member",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5 rule 4 and 15.8 rule 3): inside a ReplaceBinding's Static value, a member that holds a null at any depth is not written",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"a\":[1,null],\"b\":{\"c\":null},\"d\":1}},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":{\"d\":1}},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-null-in-rows",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5 rule 4 and 15.8 rule 3): inside a ReplaceBinding's Static value, a member of a row that is null is not written",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"a\":null,\"b\":1}]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[{\"b\":1}]},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-null-element",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5 rule 4 and 15.8 rule 3): inside a ReplaceBinding's Static value, a value that still holds a null (an array element) is not written at all, as a value that is null is not",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[1,null]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\"},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "static-value-op-null-element-nested",
+      "rule": "ruled 2026-12-02 (Phase 2944, 5 rule 4 and 15.8 rule 3): inside a ReplaceBinding's Static value, a null element at any depth leaves no value to write",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[[1,null]]},\"slot\":\"Source\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\"},\"slot\":\"Source\",\"target\":\"m\"}"
     }
   ],
   "apply": [

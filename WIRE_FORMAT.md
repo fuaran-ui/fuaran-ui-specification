@@ -117,7 +117,7 @@ These twelve rules make the encoding **deterministic**: two structurally-equal i
 
 10. **Closures / function values / unobservable runtime payloads** render as the sentinel string `"<closure>"`. See §4.
 
-11. **`obj`-typed values** (the remaining erased seams: untyped `Binding.Static` statics, a `PropValue.Native` op value) are best-effort: if the runtime type matches a recognised JSON primitive (string, bool, `int`, `int64`, `float`, `float32`, `DateTimeOffset`, `DateTime`), encode that. `DateTimeOffset`/`DateTime` encode as Unix **seconds** (`int64`). Anything else renders the sentinel `"<opaque>"`. **No reflection over arbitrary CLR objects.** The slot-typed `Static` payloads the language enumerates (options / values / series / markers / **row feeds**) bypass this rule with typed encodings – see §5 for the table and the residual-opaque boundary. Rule 11 still governs *inside* a row, at the individual cell.
+11. **`obj`-typed values** (the remaining erased seams: an untyped `Binding.Static` static holding a host's own in-process value, a `PropValue.Native` op value; a value decoded from the wire is not one, and a `ReplaceBinding`'s `Static` value is written as carried, §5 *Inside an op*) are best-effort: if the runtime type matches a recognised JSON primitive (string, bool, `int`, `int64`, `float`, `float32`, `DateTimeOffset`, `DateTime`), encode that. `DateTimeOffset`/`DateTime` encode as Unix **seconds** (`int64`). Anything else renders the sentinel `"<opaque>"`. **No reflection over arbitrary CLR objects.** The slot-typed `Static` payloads the language enumerates (options / values / series / markers / **row feeds**) bypass this rule with typed encodings – see §5 for the table and the residual-opaque boundary. Rule 11 still governs *inside* a row, at the individual cell.
 
 12. **Structured JSON payload positions** – `Custom` props, `Action.Notify` / `SetState` / `AiTool` payloads, `I18n` args, and a wire-form `UpdateProp` value – carry a structured JSON value (`JVal` on the F# host) and round-trip **faithfully at any nesting depth within the §21 resource limits**: objects re-encode with Ordinal-sorted keys, numbers under rule 5, no `"<opaque>"` collapse. (This rule read "at any nesting depth" unqualified until §21 landed, which made unboundedness normative and put the format's totality guarantee out of reach – see §21.3.) A JSON `null` anywhere inside such a position is **rejected at decode** (`WRONG_TYPE`, message naming the rule) – the wire model has no null (rule 4): omit the field instead. Since Phase 1661 an `I18n` argument is a `Binding<JSON>` rather than a bare value, and this rule governs its LITERAL arm – which is every argument any host has emitted; see §5, *`TextSource.I18n` arguments*, for the inspection that decides which arm an argument is.
 
@@ -5673,6 +5673,14 @@ carried structurally. Applying the op reads the value by the slot's own decode r
 an unreadable default is carried into the node: never dropped, coerced to the slot's type or refused (the
 `unreadable-default-op-*` op vectors and the `updateprop-carries-*`, `replacebinding-carries-*`,
 `updateaccessibility-carries-*` and `updatetooltip-carries-*` apply vectors).
+
+**A `ReplaceBinding`'s `Static` value is written as carried (ruled 2026-12-02, Phase 2944).** The op does not type it,
+so an object or an array the op decoded is re-encoded canonically (§15.8 rule 2's form) and never replaced by
+`"<opaque>"`: an op whose bytes do not hold its value cannot be replayed. A `null` inside it follows rule 4 above: a
+member, at any depth, whose value is `null` or holds `null` is not written, and a value that still holds a `null` once
+those members are gone (a `null` array element) is not written at all, as a value that is `null` is not. `"<opaque>"`
+stays the form of a host's own in-process object the wire cannot decompose (rule 11) and is still accepted on decode.
+Pinned by the `kept-member/` family's `static-value-op-*` op vectors.
 
 **`TextSource.I18n` arguments — the discriminated-BY-INSPECTION argument (normative; Phase 1661).**
 An `I18n` argument bag maps a placeholder name to an ARGUMENT, and an argument is a `Binding<JSON>`
