@@ -9935,9 +9935,11 @@ and no contract card for it, the node wrapper's first child MUST be exactly this
 
 and the node wrapper's class attribute MUST begin with the kind class
 `fuaran-kind-custom fuaran-custom-<m>-<c>`. `<m>` and `<c>` are the two ids under the **class-fragment
-rule**: every character outside `[a-zA-Z0-9_-]` is replaced by `-`, one for one. Case is kept, `_` is
-kept, and a run of replaced characters is not collapsed, so `Quality Ring/v2` is `Quality-Ring-v2` and
-`Gantt  (beta)` is `Gantt---beta-`. The two `data-fuaran-custom-*` attributes and the text carry the raw
+rule**: every UTF-16 code unit outside `[a-zA-Z0-9_-]` is replaced by `-`, one for one. Case is kept, `_`
+is kept, and a run of replaced units is not collapsed, so `Quality Ring/v2` is `Quality-Ring-v2` and
+`Gantt  (beta)` is `Gantt---beta-`. A character above U+FFFF is two UTF-16 code units (a surrogate pair),
+so it becomes `--`: `Launch🚀pad` (U+1F680) is `Launch--pad`. A host whose strings walk code points rather
+than UTF-16 units writes two `-` for each such character (Phase 2947, operator ruling 2026-12-02). The two `data-fuaran-custom-*` attributes and the text carry the raw
 ids, escaped as any attribute value or text is. Every host applies the one rule to every place it builds
 a per-component class from these ids, the kind class and each element of a `Custom` node's failure routes
 alike, so a page rendered by one host carries the classes another host's client builds for the same node.
@@ -9954,7 +9956,8 @@ vector carries `node`, a `Custom` node's canonical bytes; `kindClass`; and `plac
 above. A host decodes `node`, renders it on its server path with no renderer registered and no card,
 finds the element carrying `data-fuaran-node-id` equal to the node's id, and compares its class
 attribute's leading tokens with `kindClass` and its first child with `placeholder`, byte for byte. The
-vectors include ids carrying upper case, `_`, characters the rule replaces and a run of them.
+vectors include ids carrying upper case, `_`, characters the rule replaces, a run of them, and
+characters above U+FFFF.
 
 **Forward coupling.** A change to the element, its attribute order, its text or the class-fragment rule
 updates this section, the `custom-placeholder/` family, and every codec host in the §11.0 roster in the

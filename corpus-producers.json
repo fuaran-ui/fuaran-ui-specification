@@ -114,7 +114,7 @@
         "emit": "FUARAN_WIRE_FIXTURES=<corpus dir> FUARAN_REGEN=1 dotnet run --project src/Fuaran.UI.Renderer.Server.Tests -- --filter \"the custom-placeholder corpus family (Phase 2917)\""
       },
       "source": {
-        "commit": "3a2ba72d81f5a93618d59cfcdd6c0dcabcb3167b"
+        "commit": "8ad97a18b37f9cee8470174f2c2cbd327fb98a52"
       }
     },
     "dag": {
