@@ -51,6 +51,11 @@
         "commit": "64d0b5a26f681d772822a0530cb5588905fe6706"
       }
     },
+    "apply/replaceBindingValueApply": {
+      "spec": "3.4",
+      "tier": "ui",
+      "authored": "the vectors are authored from the specification (Phase 2943): a ReplaceBinding's Static value is read by the slot's own decode rule when the op is applied, and a value the slot cannot read is refused with KindMismatch, so the inputs are the specification; four of the five codec hosts applied such an op when the family was written, so a host that emitted the file would pin the defect the vectors refuse. Every codec host certifies every vector, and no program emits the file"
+    },
     "apply/slotReachApply": {
       "spec": "3.4",
       "tier": "ui",

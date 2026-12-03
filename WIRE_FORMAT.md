@@ -1878,6 +1878,15 @@ then encoded as any switch is, so a `State` selector carrying no default is writ
 (§5). The vectors are `apply/slot-reach-apply.json` (the `slotReachApply` family, AUTHORED from this section,
 self-enumerated in `apply/manifest.json`).
 
+**A `Static` value the slot cannot read is refused (Phase 2943).** The op carries its binding untyped (§5 *Inside an
+op*), and applying it reads the value by the slot's own decode rule, the rule a node holding that value at that member
+is decoded by. A value the rule refuses (a string at a `Binding<bool>`, an object at `Metric.Value`, `2.5` at a
+`Binding<int>`, a string at a rows slot, an element of the wrong type in a list slot) is refused with `KindMismatch`
+and the tree is unchanged: never written, coerced to the slot's type or replaced by a stand-in, because the applied
+tree would hold a value its own decoder refuses. This is the value only: an unreadable DEFAULT of a `State`, `Filter`
+or `Selection` binding is carried (§5). The vectors are `apply/replace-binding-value-apply.json` (the
+`replaceBindingValueApply` family, AUTHORED from this section, self-enumerated in `apply/manifest.json`).
+
 #### `PatchStyle` – the field-level style edit (Phase 2291)
 
 `UpdateStyle` writes the WHOLE `SemanticStyle` record: under the §3.6 omitted-when-default rule an
