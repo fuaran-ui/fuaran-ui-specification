@@ -1909,8 +1909,8 @@ the rule still applies. The `Box` field names of the container kinds it replaced
 `Orientation` and `Wrap` write a `Flex` box's layout `direction` and `wrap`, `Cols` and `TemplateColumns` a `Grid`
 box's `cols` and `templateColumns`, and a name that does not match the box's layout is refused. The vectors are
 `apply/update-prop-reach-apply.json` (the `updatePropReachApply` family, AUTHORED from this section, self-enumerated in
-`apply/manifest.json`), which also hold one vector per reached member, one per excluded member asserting the refusal and
-not its code, and the binding-typed members' equivalence with `ReplaceBinding`.
+`apply/manifest.json`), which also hold one vector per reached member, one per excluded member with its code, one per
+kind at an undeclared name, and the binding-typed members' equivalence with `ReplaceBinding`.
 
 **A binding-typed member is reached, and applies as `ReplaceBinding` at that slot.** At each of the 27 binding-typed
 members, the op's `value` is read as the decoder reads that member: a binding object, or a bare value, which it reads
@@ -2044,10 +2044,21 @@ the failing segment so an AI consumer recovers in one turn):
 |---|---|---|
 | malformed syntax (empty segment, bad index literal, missing `]`, reserved `#`) | `PathInvalid` | the grammar + the kind's nested-path patterns |
 | list segment without an index (`Columns.Label`) | `PathInvalid` | the indexed form (`Columns[i].…`) + valid index range |
-| unknown root / leaf field at any segment | `FieldNotFound` | the available fields / sub-paths **at that segment** |
+| unknown root / leaf field at any segment (a top-level name the kind does not declare, at every kind) | `FieldNotFound` | the available fields / sub-paths **at that segment** |
 | index outside `0 ≤ i < list.Length` | `PositionOutOfRange` | the valid index range |
 | grammatically valid but no typed-traversal leg | `PathNotSupportedYet` | the kind's supported top-level fields + nested patterns |
+| a top-level member that holds a node (`Children`, `Child`, `Fallback`, `Body`, `Default`, `Switch.Cases`, `FragmentRef.Args`, `Mount.Inputs`) – ruled 2026-12-04 | `PathNotSupportedYet` | the kind's supported top-level fields + nested patterns; the edit is `EditNode`'s or a structural op's |
+| a closure-typed member, at the top level (`OnSelect`, `RowKey`, `Tooltip`, …) or nested (`Columns[i].Kind`) – ruled 2026-12-04 | `PathNotSupportedYet` | the kind's supported top-level fields + nested patterns; no wire value writes it, so only `EditNode` of the whole kind changes it |
 | value doesn't coerce to the leaf's type | `KindMismatch` | the expected-type detail |
+
+**The two ruled rows (Phase 2950, under the operator's standing approval of 2026-12-03; the reference host's
+`docs/DECISIONS.md` D55 records them and how to overturn them).** A member that holds a node and a closure-typed member are declared,
+so neither is `FieldNotFound`, whose remedy is another field or another node; no value satisfies either, so neither
+is `KindMismatch`, which invites a retry with another value. `PathNotSupportedYet` names the members the path could
+have named and the structural ops, where both edits live, and it is the code a closure-bearing nested sub-field
+already answered on every host. The code's name says *yet*; at these two rows the refusal is permanent, by the
+rule above, and a consumer reads the code as "this op does not write that member". The vectors are
+`apply/update-prop-reach-apply.json`.
 
 **Codec round-trip note.** This grammar changes no wire shape (the `path` was always a string), so
 the profile stays `core@1.0` (§15). The op's `value` payload is a **structured JSON position**
