@@ -1889,6 +1889,27 @@ tree would hold a value its own decoder refuses. This is the value only: an unre
 or `Selection` binding is carried (§5). The vectors are `apply/replace-binding-value-apply.json` (the
 `replaceBindingValueApply` family, AUTHORED from this section, self-enumerated in `apply/manifest.json`).
 
+#### Which members `UpdateProp` reaches (Phase 2948)
+
+**A top-level `path` reaches every member the addressed node's kind declares** (`idl.json`, the kind's `fields`),
+named by its PascalCase field name, **except a closure-typed member and a member that holds a node.** A closure-typed
+member (type `fn`: `OnRowClick`, `RowKey`, `OnSelect`, …) has no wire value an op could carry (§4). A member that holds
+a node is one whose type is a node or a list of nodes (`Children`, `Child`, `Fallback`, `Body`, `Default`), or one
+whose value can carry a node (`Switch.cases`, `FragmentRef.args`, `Mount.inputs`). A node enters and leaves a tree only
+by `EditNode`, `ReplaceRoot` and the structural ops, so `UpdateProp` never adds, removes or replaces one. The member's
+value is read by its own decode rule (above), whatever its type, so a list, record, union or map member takes its whole
+wire value. The rule is stated on the schema and not as a list. It admits 208 of the 237 members `idl.json` declares,
+and a member a later revision declares is reached as soon as it is declared. Any other top-level path is refused and the
+tree is unchanged: an undeclared name, a closure-typed member, or a member that holds a node. The codes are those of the
+error mapping below (*`UpdateProp.path` grammar*).
+
+**A binding-typed member is reached, and applies as `ReplaceBinding` at that slot.** At each of the 27 binding-typed
+members, the op's `value` is read as the decoder reads that member: a binding object, or a bare value, which it reads
+as `Static` (the lenient shape table, §3.6). The result is exactly that of a `ReplaceBinding` naming the member as its
+slot, with that binding. Every rule of *`ReplaceBinding` reaches every binding-typed field* therefore holds, including
+the multi-select `Value`, `On` over a switch spelled with `stateKey`, and the `Static` value the slot cannot read. The
+two ops are two spellings of one edit, and a stream may carry either.
+
 #### `PatchStyle` – the field-level style edit (Phase 2291)
 
 `UpdateStyle` writes the WHOLE `SemanticStyle` record: under the §3.6 omitted-when-default rule an
@@ -1971,7 +1992,9 @@ index    := "0" | [1-9][0-9]*             ; 0-based decimal, no sign, no leading
 ```
 
 Semantics: segments resolve left-to-right against the target node's spec record through **per-kind
-typed traversal** (no reflection – each kind's dispatch table declares its nested legs). `field[i]`
+typed traversal** (no reflection – each kind's dispatch table declares its nested legs). Which top-level
+members a path may name is the rule of *Which members `UpdateProp` reaches* above; the dispatch table
+adds only the nested legs below. `field[i]`
 indexes a list-typed field; an indexed segment may itself be the leaf when the list's elements are
 scalars (`YFields[1]` sets the second y-field string). The applied value gets the same type-checking
 a top-level path gets.
