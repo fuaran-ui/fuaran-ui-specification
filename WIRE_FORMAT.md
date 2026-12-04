@@ -1903,6 +1903,15 @@ and a member a later revision declares is reached as soon as it is declared. Any
 tree is unchanged: an undeclared name, a closure-typed member, or a member that holds a node. The codes are those of the
 error mapping below (*`UpdateProp.path` grammar*).
 
+**A retired or lenient name stays reached (ruled 2026-12-04, Phase 2949).** A name a host accepts as a retired or
+lenient spelling of a declared member stays reachable by `UpdateProp` as that member, so a stream that applied before
+the rule still applies. The `Box` field names of the container kinds it replaced are such names on every host:
+`Orientation` and `Wrap` write a `Flex` box's layout `direction` and `wrap`, `Cols` and `TemplateColumns` a `Grid`
+box's `cols` and `templateColumns`, and a name that does not match the box's layout is refused. The vectors are
+`apply/update-prop-reach-apply.json` (the `updatePropReachApply` family, AUTHORED from this section, self-enumerated in
+`apply/manifest.json`), which also hold one vector per reached member, one per excluded member asserting the refusal and
+not its code, and the binding-typed members' equivalence with `ReplaceBinding`.
+
 **A binding-typed member is reached, and applies as `ReplaceBinding` at that slot.** At each of the 27 binding-typed
 members, the op's `value` is read as the decoder reads that member: a binding object, or a bare value, which it reads
 as `Static` (the lenient shape table, §3.6). The result is exactly that of a `ReplaceBinding` naming the member as its
@@ -2013,7 +2022,6 @@ untraversable surfaces `PathNotSupportedYet` with the kind's supported paths in 
 |---|---|---|
 | `DataGrid` | `Columns[i].Label` | string |
 | `DataGrid` | `Columns[i].Field` | string – Phase 425, the row property projected to the cell; optional, sibling of the `value` closure (closure wins when both present) |
-| `DataGrid` | `RowKeyField` | string – Phase 425, the row property for stable row identity; optional, sibling of the `rowKey` closure |
 | `DataGrid` | `Columns[i].Format` | `CellFormat` (`$type` object) |
 | `DataGrid` | `Columns[i].Width` | `ColumnWidth` (`$type` object) |
 | `Chart` | `YFields[i]` | string (indexed scalar leaf) |
@@ -10532,6 +10540,11 @@ keyed exactly as §27.7 derives the family:
   legitimate where the inputs ARE the specification (a §28 repair catalogue, a §23 policy table, a
   chosen sample of real emissions, the §22 semantic-invariant payloads) and is otherwise a lag, named
   in the reason, that a producer closes.
+- `proposed` — optional: `{ "<host repository>": ["<vector id>", …] }`, the vectors of the family a named
+  host does not yet pass. A harness of that host that runs the family skips exactly those, by id, and
+  runs the rest; the change-set that lands the host's leg removes the ids it now passes, and the member
+  goes when its list is empty. A host's whole-family adoption stays where the family's own manifest
+  records it.
 
 **The corpus checks itself.** [`check-family-producers.mjs`](check-family-producers.mjs) derives the
 family set with the same function the change-set runner uses and holds the records to it. A family
