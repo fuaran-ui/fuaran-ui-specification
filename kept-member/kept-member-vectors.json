@@ -543,6 +543,42 @@
       "rule": "ruled 2026-12-02 (Phase 2944, 5 rule 4 and 15.8 rule 3): inside a ReplaceBinding's Static value, a null element at any depth leaves no value to write",
       "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[[1,null]]},\"slot\":\"Source\",\"target\":\"m\"}",
       "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\"},\"slot\":\"Source\",\"target\":\"m\"}"
+    },
+    {
+      "id": "state-default-op-null-element",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, a default that still holds a null (an array element) is not written at all, and is then no default",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[1,null],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "state-default-op-null-only-element",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, an array whose only element is null leaves no default to write",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "state-default-op-null-member",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, a member whose value is null is not written; the object it leaves is the default",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"a\":null},\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{},\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "state-default-op-null-below-member",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, a member that holds a null at any depth is not written",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"a\":[1,null],\"b\":{\"c\":null},\"d\":1},\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"d\":1},\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "state-default-op-null-element-nested",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, a null element at any depth leaves no default to write",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[[1,null]],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "state-default-op-null-in-an-element",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, a member of an array element that is null is not written, and the element stays",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[{\"a\":null,\"b\":1}],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[{\"b\":1}],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
     }
   ],
   "apply": [
