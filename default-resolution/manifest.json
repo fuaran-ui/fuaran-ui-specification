@@ -1,5 +1,5 @@
 {
-  "description": "How a State default its typed scalar slot cannot read seeds (WIRE_FORMAT.md 24.9, Phase 2945; ruled 2026-12-02). SELF-ENUMERATED, so the directory is one corpus family (27.7): `default-resolution`. It is demanded of every rendering host (24.9), and all five codec hosts declare it covered. The vectors are authored by hand from sections 5, 7, 24.4 and 24.9, one per kind of typed scalar position, and certified by the reference host.",
+  "description": "How a State default its typed scalar slot cannot read seeds (WIRE_FORMAT.md 24.9, Phase 2945; ruled 2026-12-02). SELF-ENUMERATED, so the directory is one corpus family (27.7): `default-resolution`. It is demanded of every rendering host (24.9), and all five codec hosts declare it covered. The vectors are authored by hand from sections 5, 7, 24.4 and 24.9, one per kind of typed scalar position, and certified by the reference host. The `absent-*` vectors (Phase 2952) pin the other half from sections 5 and 24.4 rule 1: a State with no default, the member missing or `null`, seeds nothing at the positions a host may read untyped.",
   "files": [
     "default-resolution-vectors.json"
   ],

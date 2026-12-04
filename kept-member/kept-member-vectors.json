@@ -301,6 +301,18 @@
       "rule": "ruled 2026-11-30 (Phase 2911) and Phase 2925 (5: the typed encoding applies at a State, Filter or Selection defaultValue; 3.6: a bare-string SelectOption is {label,value}): a Bound wrapper unwraps in place, and the wrapped binding's readable default takes the typed encoding as an unwrapped one does",
       "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[\"x\"],\"key\":\"opts\"}}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
       "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Tokens\",\"suggestions\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"x\",\"value\":\"x\"}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "switch-on-state-default-null",
+      "rule": "5 (Phase 1656: a null defaultValue is no default) and 3.2 (the compact `stateKey` spelling of a State selector carrying no default; Phase 2952): a Switch whose `on` is a State with a null default is written as the compact `stateKey`",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":null,\"key\":\"k\"}}}",
+      "canonical": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"k\"}}"
+    },
+    {
+      "id": "switch-on-state-default-absent",
+      "rule": "5 (Phase 1656: the member missing is no default) and 3.2 (the compact `stateKey` spelling of a State selector carrying no default; Phase 2952): a Switch whose `on` is a State with no default is written as the compact `stateKey`",
+      "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"key\":\"k\"}}}",
+      "canonical": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"k\"}}"
     }
   ],
   "ops": [
