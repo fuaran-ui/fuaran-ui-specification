@@ -5557,6 +5557,8 @@ Every function-typed payload the encoder cannot observe renders as the sentinel 
 
 The orchestrator's typed re-attachment happens downstream via `moduleMsgDecoder`. **The decoder is structural; type recovery is the host's responsibility.**
 
+**The sentinel is no value outside these slots (Phase 2951).** An `UpdateProp` whose `value` is the string `"<closure>"` is refused at decode (`WRONG_TYPE` at the op's `value`): the value is a structured JSON position (rule 12), not a closure slot, so it carries no function and no host can apply it – the same string nested inside a structured value is user data. Pinned by `reject/reject-2951-updateprop-closure-value.json`.
+
 **Consequence (v1 limitation):** two ops differing *only* in an opaque `'Msg` / closure payload (e.g. `Dispatch (SelectRow 1)` vs `Dispatch (SelectRow 2)`) hash identically. The hash chain still detects structural tamper (op kind, NodeId, slot, fixed values, tree shape); it does not detect tamper purely inside an opaque payload.
 
 ---
