@@ -1919,6 +1919,9 @@ slot, with that binding. Every rule of *`ReplaceBinding` reaches every binding-t
 the multi-select `Value`, `On` over a switch spelled with `stateKey`, and the `Static` value the slot cannot read. The
 two ops are two spellings of one edit, and a stream may carry either.
 
+**Ruled (Phase 2968): a member typed by the reference host's message type is reached on every tree, and a typed tree refuses only a message the wire cannot carry.** Six reached members have a type the reference host makes generic in its message type: `Button.OnClick`, `Form.OnSubmit` and `Modal.OnDismiss` (an `Action`), and `DataGrid.Columns`, `Form.Fields` and `Filters.Items` (lists whose cells and controls carry handlers). An `UpdateProp` at one of them reads its value by the member's own decode rule, as at any member, and writes the decoded form. A handler in a column, a form field or a filter is read as present and inert, so the three lists' decoded forms hold no message and are written on every tree. An action can hold one: a `Dispatch`, a `Call`'s `onResult` and a `ReadFileBody`'s `onRead` hold an in-process message, which the wire carries only as the `"<closure>"` placeholder. A wire tree holds the placeholder as written. A tree typed by a message type that cannot hold the placeholder refuses such an action with `KindMismatch` and is unchanged; an action that holds no message is written there, replacing the one it held. Ruled under the operator's standing autonomous approval of 2026-12-03 (driver drv-t2-2968); the operator may overturn it, for option 1 (a typed tree refuses all six) or option 3 (no host reaches them). The vectors are the six members' own in `apply/update-prop-reach-apply.json` and three whose value holds a message
+or a handler, written on a wire tree as the placeholder it decodes to.
+
 #### `PatchStyle` – the field-level style edit (Phase 2291)
 
 `UpdateStyle` writes the WHOLE `SemanticStyle` record: under the §3.6 omitted-when-default rule an
