@@ -213,6 +213,24 @@
       "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"key\":\"other\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
     },
     {
+      "id": "bound-wrapper-unreadable-default-string",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) and 16 (a shorthand re-encodes to the verbose canonical bytes; Phase 2958): a State binding that arrived in the lenient Bound wrapper at a Binding<string> slot, carrying a default the slot cannot read (a number at a Text field's value), is written unwrapped with the default as carried, exactly as the same binding written strictly",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Text\",\"value\":{\"$type\":\"State\",\"defaultValue\":5,\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "bound-wrapper-unreadable-default-bool",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) and 16 (a shorthand re-encodes to the verbose canonical bytes; Phase 2958): a State binding that arrived in the lenient Bound wrapper at a Binding<bool> slot, carrying a default the slot cannot read (a string at a Checkbox field's value), is written unwrapped with the default as carried, exactly as the same binding written strictly",
+      "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
+      "canonical": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"f\",\"kind\":{\"$type\":\"Checkbox\",\"value\":{\"$type\":\"State\",\"defaultValue\":\"yes\",\"key\":\"k\"}},\"label\":\"F\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}"
+    },
+    {
+      "id": "bound-wrapper-unreadable-default-float",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE) and 16 (a shorthand re-encodes to the verbose canonical bytes; Phase 2958): a State binding that arrived in the lenient Bound wrapper at a Binding<float> slot, carrying a default the slot cannot read (an object at Progress.fraction, its keys sorted), is written unwrapped with the default as carried, exactly as the same binding written strictly",
+      "input": "{\"id\":\"p\",\"kind\":{\"$type\":\"Progress\",\"fraction\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"b\":1,\"a\":\"x\"},\"key\":\"k\"}}}}",
+      "canonical": "{\"id\":\"p\",\"kind\":{\"$type\":\"Progress\",\"fraction\":{\"$type\":\"State\",\"defaultValue\":{\"a\":\"x\",\"b\":1},\"key\":\"k\"}}}"
+    },
+    {
       "id": "dropped-null-in-a-rows-default",
       "rule": "D45 q2 (15.8 rule 3) at a State default's rows: a row's member holding null is not written; the row is",
       "input": "{\"id\":\"t\",\"kind\":{\"$type\":\"Form\",\"fields\":[{\"id\":\"c\",\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"State\",\"defaultValue\":[{\"label\":\"A\",\"value\":\"a\",\"zzProbe\":{\"a\":null}}],\"key\":\"opts\"}},\"label\":\"C\"}],\"onSubmit\":{\"$type\":\"Chain\",\"ops\":[]},\"submitLabel\":\"Go\"}}",
