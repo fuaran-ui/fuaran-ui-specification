@@ -616,6 +616,12 @@ shape, and the same reasoning, as `SetState`'s `value` / `valueFrom` pair (§3.4
   consults no selector at all, so a switch whose cases are ALL predicates needs no `on` and has no
   state key for anything to write.
 
+**`on` is a `Binding<string>`, decoded as every other one is (ruled 2026-12-03, Phase 2956).** A `Static` selector
+whose value is not a string (a number, a boolean, an object, an array, `null`, or no `value` at all) is refused at node
+decode with `WRONG_TYPE` at `$.kind.on.value`, exactly as at `Link.href`: never kept, coerced to a string or read as
+"no selector". A `State` or other binding whose default the string reading refuses is not refused; its default is
+carried (§5). The vectors are `reject/reject-2956-switch-on-static-*.json`.
+
 The two interleave freely in one ordered `cases` array, and **first-match-wins is unchanged and runs
 over the array in authored order**: a host MUST evaluate case *n* fully — comparing its `match`, or
 resolving its `when` — before considering case *n+1*, and MUST NOT batch all the matches ahead of all
@@ -1898,6 +1904,14 @@ a list slot (strings at `Select.Values`, options at `Select.Source`, markers at 
 vectors pin one value per slot this changed, each at a value the decoder reads as the op carried it. Where the two
 differ (a value equal to the slot's declared default, a bare option string, a row cell holding an array or object), no
 vector is pinned yet: not every codec host writes the decoder's reading there.
+
+**`On` is written as the node path writes it (Phase 2956).** A `ReplaceBinding`, or an `UpdateProp`, at `On` whose
+`State` carries a default is written as a node holding that binding is (§5, Phase 2946): the binding at `on` with its
+default (a default the string reading refuses is carried), never the compact `stateKey` spelling, which holds no default.
+A `Static` at `On` is read by §3.2's rule, so one whose value is not a string is refused with `KindMismatch`. A `Static`
+whose value is `null` or absent is, at any slot whose rule refuses it, the same `KindMismatch`, never written and never a
+host fault. The vectors are the `kept-member/` family's `replacebinding-at-switch-on-*` and `updateprop-at-switch-on-*`
+apply vectors.
 
 #### Which members `UpdateProp` reaches (Phase 2948)
 
@@ -5764,7 +5778,7 @@ options array is typed, an object where a string is typed, and every other such 
 Because the binding then carries a default, it is not a form field's auto-binding, and the field's
 `value` is written. For the same reason a `Switch` whose `on` is a `State` carrying one is not written
 in the compact `stateKey` spelling (§3.2): `on` is written as the binding, its default as carried
-(Phase 2946). **Identity:** a stored tree or op that holds an unreadable default re-encodes to
+(Phase 2946), and an op that writes such a binding at `On` writes it the same way (§3.4, Phase 2956). **Identity:** a stored tree or op that holds an unreadable default re-encodes to
 these bytes, so its content hash and its op-stream chain are those of these bytes; a tree that holds
 none is byte-unchanged by this rule. Pinned by the `kept-member/` family's `unreadable-default-*`
 vectors.

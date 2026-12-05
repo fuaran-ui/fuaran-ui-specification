@@ -579,6 +579,12 @@
       "rule": "ruled 2026-11-30 (Phase 2911, 5 rule 4 and 15.8 rule 3), inside an op (Phase 2926), at the ReplaceBinding position Phase 2944 ruled for a Static value (Phase 2953): inside a ReplaceBinding's State default, a member of an array element that is null is not written, and the element stays",
       "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[{\"a\":null,\"b\":1}],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}",
       "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[{\"b\":1}],\"key\":\"mv\"},\"slot\":\"Value\",\"target\":\"m\"}"
+    },
+    {
+      "id": "switch-on-state-default-op-number",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5), inside an op (Phase 2926), at `Switch.On` (Phase 2956): a ReplaceBinding's binding is an untyped position, so a State default the string selector cannot read is carried as written",
+      "input": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":2.50,\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "canonical": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":2.5,\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}"
     }
   ],
   "apply": [
@@ -820,6 +826,116 @@
       "expected": {
         "verdict": "accept",
         "tree": "{\"id\":\"t\",\"kind\":{\"$type\":\"Filters\",\"items\":[{\"kind\":{\"$type\":\"Choice\",\"options\":{\"$type\":\"Static\",\"value\":[{\"label\":\"A\",\"value\":\"a\"}]},\"value\":{\"$type\":\"Filter\",\"name\":\"tier\",\"zzProbe\":1}},\"label\":\"L\",\"name\":\"tier\"}]}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-carries-a-number-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926), at `Switch.On` (Phase 2956): the switch a ReplaceBinding writes is encoded as any switch is (3.4), so a State selector carrying a default the string selector cannot read keeps `on` as the binding, with the default as carried, and is not written as the compact `stateKey` (5, Phase 2946): a number default, over a switch spelled with `stateKey`",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":2.5,\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":2.5,\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-carries-a-boolean-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926), at `Switch.On` (Phase 2956): the switch a ReplaceBinding writes is encoded as any switch is (3.4), so a State selector carrying a default the string selector cannot read keeps `on` as the binding, with the default as carried, and is not written as the compact `stateKey` (5, Phase 2946): a boolean default",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":false,\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":false,\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-carries-an-object-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926), at `Switch.On` (Phase 2956): the switch a ReplaceBinding writes is encoded as any switch is (3.4), so a State selector carrying a default the string selector cannot read keeps `on` as the binding, with the default as carried, and is not written as the compact `stateKey` (5, Phase 2946): an object default, its keys sorted",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":{\"b\":1,\"a\":\"x\"},\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":{\"a\":\"x\",\"b\":1},\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-carries-an-array-default",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926), at `Switch.On` (Phase 2956): the switch a ReplaceBinding writes is encoded as any switch is (3.4), so a State selector carrying a default the string selector cannot read keeps `on` as the binding, with the default as carried, and is not written as the compact `stateKey` (5, Phase 2946): an array default",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[1,2],\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":[1,2],\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-carries-a-default-over-on",
+      "rule": "ruled 2026-11-30 (Phase 2911, 5: an unreadable defaultValue is a VALUE), inside an op (Phase 2926), at `Switch.On` (Phase 2956): the switch a ReplaceBinding writes is encoded as any switch is (3.4), so a State selector carrying a default the string selector cannot read keeps `on` as the binding, with the default as carried, and is not written as the compact `stateKey` (5, Phase 2946): the empty array, over a switch spelled with `on`",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"Selection\",\"field\":\"status\",\"nodeId\":\"g\"}}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":[],\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":[],\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-writes-a-string-default",
+      "rule": "5 and 3.4, at `Switch.On` (Phase 2956): a State selector carrying a string default, which the string selector reads, is written as the binding with its default; the control for the carried-default vectors above",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"State\",\"defaultValue\":\"a\",\"key\":\"k\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":\"a\",\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "updateprop-at-switch-on-carries-a-number-default",
+      "rule": "3.4 (Phase 2966: an UpdateProp at a binding-typed member applies as the ReplaceBinding naming it), at `Switch.On` (Phase 2956): the same switch, the default carried and written with the binding",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"UpdateProp\",\"path\":\"On\",\"target\":\"w\",\"value\":{\"$type\":\"State\",\"defaultValue\":2.5,\"key\":\"k\"}}",
+      "expected": {
+        "verdict": "accept",
+        "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":2.5,\"key\":\"k\"}}}"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-refuses-a-static-number",
+      "rule": "ruled 2026-12-03 (Phase 2956): `Switch.on` is a `Binding<string>`, so its decode rule refuses a `Static` whose value is not a string (reject-2956-switch-on-static-*); applying a ReplaceBinding reads its `Static` value by that rule (3.4, Phase 2943), so the op is refused with KindMismatch and the tree is unchanged: a number",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":2},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "reject",
+        "code": "KindMismatch"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-refuses-a-static-array",
+      "rule": "ruled 2026-12-03 (Phase 2956): `Switch.on` is a `Binding<string>`, so its decode rule refuses a `Static` whose value is not a string (reject-2956-switch-on-static-*); applying a ReplaceBinding reads its `Static` value by that rule (3.4, Phase 2943), so the op is refused with KindMismatch and the tree is unchanged: an array, even of strings",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":[\"a\"]},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "reject",
+        "code": "KindMismatch"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-refuses-a-static-null",
+      "rule": "ruled 2026-12-03 (Phase 2956): `Switch.on` is a `Binding<string>`, so its decode rule refuses a `Static` whose value is not a string (reject-2956-switch-on-static-*); applying a ReplaceBinding reads its `Static` value by that rule (3.4, Phase 2943), so the op is refused with KindMismatch and the tree is unchanged: null, never written as a Static holding nothing",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\",\"value\":null},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "reject",
+        "code": "KindMismatch"
+      }
+    },
+    {
+      "id": "replacebinding-at-switch-on-refuses-a-static-with-no-value",
+      "rule": "ruled 2026-12-03 (Phase 2956): `Switch.on` is a `Binding<string>`, so its decode rule refuses a `Static` whose value is not a string (reject-2956-switch-on-static-*); applying a ReplaceBinding reads its `Static` value by that rule (3.4, Phase 2943), so the op is refused with KindMismatch and the tree is unchanged: a Static with no value",
+      "tree": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"s\"}}",
+      "op": "{\"$type\":\"ReplaceBinding\",\"binding\":{\"$type\":\"Static\"},\"slot\":\"On\",\"target\":\"w\"}",
+      "expected": {
+        "verdict": "reject",
+        "code": "KindMismatch"
       }
     }
   ],
