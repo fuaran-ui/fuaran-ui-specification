@@ -1889,6 +1889,16 @@ tree would hold a value its own decoder refuses. This is the value only: an unre
 or `Selection` binding is carried (§5). The vectors are `apply/replace-binding-value-apply.json` (the
 `replaceBindingValueApply` family, AUTHORED from this section, self-enumerated in `apply/manifest.json`).
 
+**A `Static` value the slot can read is written as the value the slot reads (Phase 2955).** The same reading decides
+the other way too: a value the rule reads is applied, and the applied tree holds the typed value the rule reads, exactly
+what a decode of the node holding that value at that member holds. So an integer at a `Binding<int>` (spelled `1.0` or
+`1`, written `1`), a non-finite sentinel at a `Binding<float>` (`"NaN"`, `"Infinity"`, `"-Infinity"`), and an array at
+a list slot (strings at `Select.Values`, options at `Select.Source`, markers at `Map.Source`, numbers and sentinels at
+`Sparkline.Source`) are each applied, never refused because the op decoded the value untyped. The family's accepting
+vectors pin one value per slot this changed, each at a value the decoder reads as the op carried it. Where the two
+differ (a value equal to the slot's declared default, a bare option string, a row cell holding an array or object), no
+vector is pinned yet: not every codec host writes the decoder's reading there.
+
 #### Which members `UpdateProp` reaches (Phase 2948)
 
 **A top-level `path` reaches every member the addressed node's kind declares** (`idl.json`, the kind's `fields`),
