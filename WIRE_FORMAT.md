@@ -569,7 +569,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, Ordinal-ordered and named by column (§3.6.29, Phase 2568). |
+| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -4841,8 +4841,9 @@ sees what a number measures without the author restating it. It is ONE rule for 
 once. It is additive: a document whose fields state no metadata renders byte-for-byte as it did before this
 section, because every clause below fires only on a stated `label` or `unit`.
 
-**The bound field.** A slot reads its value from a field only when its binding is a `Transform`, so only a
-`Transform` has a bound field. For a ROWS slot — a `DataGrid`'s or a `Chart`'s `source` — the bound field of a
+**The bound field.** A slot reads its value from a field only when its value is read off a table: a `Transform`,
+or a ROWS slot whose `Query` result the host supplies as a table (§3.6.29, Phase 2976), whose schema then stands
+where a `Transform`'s result schema does. For a ROWS slot — a `DataGrid`'s or a `Chart`'s `source` — the bound field of a
 column is the result schema's entry whose `name` is that column's `field` (a chart's `xField`, or the first of
 its `yFields`). For a SCALAR slot — a `Metric`'s `value`, an accessibility `label` — it is the one entry of the
 1×1 result §24.8 reads. Every other binding case, and a name the result schema does not hold, has no bound field,
@@ -4966,9 +4967,21 @@ series are read from the rows the query resolves to:
   either way, so a sparse numeric column is still a series. A string, a boolean or a date cell disqualifies the
   column: a boolean is a flag and a date is an axis, and plotting either would draw a number the table never
   stated.
-- **In what order.** Ordinal by column name (UTF-16 code units, the order §5's canonical writer gives an
-  object's members). A row has no other order every host holds: a decoded row is a map, and its canonical
-  bytes are already Ordinal. A comparison whose columns are ISO dates therefore reads chronologically.
+- **In what order.** The order the SOURCE states, else Ordinal (Phase 2976). A row has no column order of its
+  own: a decoded row is a map, and its canonical bytes are Ordinal. A table has one, in its schema. So where the
+  rows are read off a table, the series follow the table's column order. A `Query` result states one when the
+  host supplies it as a table — canonical columnar data (§3.6.25), whose `schema` lists the columns in order, or
+  the host's typed equivalent — rather than as an array of row objects; and a host that draws a resolved request
+  in place, as a `Transform` over the embedded table it returned, keeps the same order. Against that list:
+  - a listed column that is a series takes its place in list order (a name listed twice, its first place);
+  - a listed column that is not a series — `xField`, a column disqualified above, a name no row holds — is
+    skipped, never an error;
+  - a series the list omits follows the listed ones, Ordinal.
+
+  Where the source states no order — rows supplied as row objects, or an empty schema — the series are Ordinal by
+  column name (UTF-16 code units, the order §5's canonical writer gives an object's members), the one order every
+  host holds alike; a comparison whose columns are ISO dates therefore reads chronologically. The order is never a
+  member of the chart: the series are data-named, and a list on the chart would name data the author did not write.
 - **Named by column.** Each series is named by its column, exactly as an authored series is, so the legend,
   the accessible summary and every mark id (`<field>|<category>`) carry the
   names the resolver wrote — the subjects of a trend, the dates of a comparison.
@@ -4997,6 +5010,17 @@ columns), `derived-mixed-columns` (a text and a boolean column beside two numeri
 `derived-one-numeric`, `derived-no-numeric` (no series) and `derived-over-series-cap` (the refusal). Adoption is
 recorded per host in §11.0. The page-document family carries `derived-series-page` (accepted) and
 `chart-derived-inline-rows` (refused by §32.6).
+
+`chart-lowering/derived-order/` (Phase 2976), a second subfamily so a host that derives series but has not adopted
+the stated order is not reddened by it: the `derived-series` input contract plus an optional `columns`, the column
+order the rows' source states (the table's schema names, in order). `columns` belongs to the vector, not the chart:
+it carries what the source would, and a host's harness hands it to the lowering as the rows' order. Its golden is
+the same chart lowered over rows that state that order. `derived-order-stated` (a trend's subjects in their
+source order), `derived-order-absent` (the same table, no `columns`: Ordinal), `derived-order-partial` (one
+listed series first, the rest Ordinal) and `derived-order-non-series` (a list naming `xField`, a text column, a
+boolean column, a name no row holds and one series twice). The page-document family gains nothing: a page
+document carries no rows (§32.6) and so no order, which arrives with the host's resolution of a request, and the
+demanded document (§32.4) is the same whatever order a resolution states.
 
 ### 3.6.30 `Select.groups` — option groups (Phase 2571)
 
@@ -6670,6 +6694,20 @@ move (an empty list always decoded), so only a host that lowers a chart in-host 
 | `fuaran-py` | **adopted** — the lowering, byte-identical on every `derived-series` golden, the refusal included (Phase 2872) |
 | `fuaran-rs` | **adopted, bounded by its gap rule** — the lowering and the server renderer, byte-identical on every `derived-series` golden, the refusal included, but `derived-mixed-columns`, whose empty cell this host still draws as a zero-height bar (the withheld adoption below, Phase 2808); that case is held to the series the reference reads (Phase 2872) |
 | `fuaran-go` | `n/a` — REQUIRE-PRE-LOWERED: a raw `Chart` is a typed passthrough, and the lowered `Drawing` it is handed renders as any other |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Stated-order adoption (derived series in the source's column order, Phase 2976, §3.6.29).** A lowering bar, and a
+renderer bar where a host resolves rows slots: the wire did not move (a table's `schema` was always an ordered
+array), and the vectors sit in the `chart-lowering/derived-order/` subfamily, which every other host enumerates past.
+
+| Host | Stated-order adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: `Charts.derivedSeriesFieldsIn`, rows read off a table carried as `BindingResolver.TableRows` (a `Transform` result, or a `Query` result a host supplies as one), both renderers and the AG adapter; generates the goldens |
+| `fuaran-ts` | **adopted** — `derivedSeriesFields(xField, rows, columns)` and `ChartLowerSpec.columns`, filled from the resolved schema by both renderers (a `Transform` result, or a `Query` result supplied as canonical columnar data); byte-identical on every `derived-order` golden |
+| `fuaran-py` | **pending** — derives Ordinal; owes the order in `derived_series_fields`, the renderer handing a table's schema names to it, and the harness reading `derived-order/` |
+| `fuaran-rs` | **pending** — as `fuaran-py` |
+| `fuaran-go` | `n/a` — REQUIRE-PRE-LOWERED, as above |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
