@@ -255,6 +255,70 @@
       "rule": "24.4 rule 1 and 5 (Phase 1656; Phase 2952): only a PRESENT defaultValue declares, and the member missing or null is no default, so a State with none seeds nothing: Switch.on, a null default",
       "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"defaultValue\":null,\"key\":\"k\"}}}",
       "seeds": {}
+    },
+    {
+      "id": "tab-header-disabled-true",
+      "rule": "24.4 rule 1 (Phase 2959): a boolean at TabHeader.disabled, a Binding<bool> slot, declares itself",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"Static\",\"value\":0},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}],\"tabHeaders\":[{\"disabled\":{\"$type\":\"State\",\"defaultValue\":true,\"key\":\"k\"},\"label\":\"A\"}]}}",
+      "seeds": {
+        "k": true
+      }
+    },
+    {
+      "id": "tab-header-disabled-false",
+      "rule": "24.4 rule 1 (Phase 2959): false at TabHeader.disabled declares itself; a false default is a declaration, not an absence",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"Static\",\"value\":0},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}],\"tabHeaders\":[{\"disabled\":{\"$type\":\"State\",\"defaultValue\":false,\"key\":\"k\"},\"label\":\"A\"}]}}",
+      "seeds": {
+        "k": false
+      }
+    },
+    {
+      "id": "tab-header-disabled-string",
+      "rule": "24.9 (Phase 2959): a string at TabHeader.disabled, a Binding<bool> slot, is unreadable and declares nothing",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"Static\",\"value\":0},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}],\"tabHeaders\":[{\"disabled\":{\"$type\":\"State\",\"defaultValue\":\"x\",\"key\":\"k\"},\"label\":\"A\"}]}}",
+      "seeds": {}
+    },
+    {
+      "id": "tab-header-disabled-absent",
+      "rule": "24.4 rule 1 (Phase 2959): a State at TabHeader.disabled with no default seeds nothing",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Tabs\",\"activeIndex\":{\"$type\":\"Static\",\"value\":0},\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}}],\"tabHeaders\":[{\"disabled\":{\"$type\":\"State\",\"key\":\"k\"},\"label\":\"A\"}]}}",
+      "seeds": {}
+    },
+    {
+      "id": "binding-i18n-argument-null-element",
+      "rule": "5 rule 4 (Phase 2959): a State default at a Binding.I18n argument still holding a null array element is no default, so it seeds nothing (never [\"\"])",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "binding-i18n-argument-null-and-string",
+      "rule": "5 rule 4 (Phase 2959): a State default at a Binding.I18n argument holding a null beside a string is no default, so it seeds nothing (never [\"a\",\"\"])",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "binding-i18n-argument-empty-array",
+      "rule": "24.4 rule 4 (Phase 2959): an empty array default at a Binding.I18n argument declares nothing",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "text-source-i18n-argument-null-element",
+      "rule": "5 rule 4 (Phase 2959): a State default at a TextSource.I18n argument still holding a null array element is no default, so it seeds nothing",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "text-source-i18n-argument-null-and-string",
+      "rule": "5 rule 4 (Phase 2959): a State default at a TextSource.I18n argument holding a null beside a string is no default, so it seeds nothing",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
+      "seeds": {}
+    },
+    {
+      "id": "text-source-i18n-argument-empty-array",
+      "rule": "24.4 rule 4 (Phase 2959): an empty array default at a TextSource.I18n argument declares nothing",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
+      "seeds": {}
     }
   ]
 }

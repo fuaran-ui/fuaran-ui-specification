@@ -331,6 +331,30 @@
       "rule": "5 (Phase 1656: the member missing is no default) and 3.2 (the compact `stateKey` spelling of a State selector carrying no default; Phase 2952): a Switch whose `on` is a State with no default is written as the compact `stateKey`",
       "input": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"on\":{\"$type\":\"State\",\"key\":\"k\"}}}",
       "canonical": "{\"id\":\"w\",\"kind\":{\"$type\":\"Switch\",\"cases\":[{\"child\":{\"id\":\"a\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"A\"}},\"match\":\"a\"}],\"default\":{\"id\":\"b\",\"kind\":{\"$type\":\"Markdown\",\"text\":\"B\"}},\"stateKey\":\"k\"}}"
+    },
+    {
+      "id": "i18n-state-default-null-element-binding",
+      "rule": "5 rule 4 (Phase 2959): a State default at a Binding.I18n argument still holding a null array element is not written: no default",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}"
+    },
+    {
+      "id": "i18n-state-default-null-and-string-binding",
+      "rule": "5 rule 4 (Phase 2959): a State default at a Binding.I18n argument holding a null beside a string is not written: no default (never [\"a\",\"\"])",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}"
+    },
+    {
+      "id": "i18n-state-default-null-element-text-source",
+      "rule": "5 rule 4 (Phase 2959): a State default at a TextSource.I18n argument still holding a null array element is not written: no default",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}"
+    },
+    {
+      "id": "i18n-state-default-null-and-string-text-source",
+      "rule": "5 rule 4 (Phase 2959): a State default at a TextSource.I18n argument holding a null beside a string is not written: no default",
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}"
     }
   ],
   "ops": [
