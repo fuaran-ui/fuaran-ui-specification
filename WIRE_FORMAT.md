@@ -9859,6 +9859,15 @@ unwrapped: a JSON string at a string slot, a JSON boolean at a bool slot, a JSON
 signed 32-bit range at an int slot. An object or an array is never readable at a scalar slot. No byte
 moves: the default is still written back as the document carried it.
 
+**A `Binding.State` default written as a `Static` envelope, `{"$type":"Static","value":v}`, seeds the
+unwrapped `v` where its slot can read `v`, and nothing otherwise; no host seeds the envelope object**
+(Phase 2960, ruled 2026-12-03). This holds at every position: each typed scalar slot above, `Switch.on`,
+and the options slot, a `Binding<SelectOption list>` (`Select.source`, a form `Choice`'s `options`). At
+the options slot `v` is read as the same value written bare is read, by §5's typed `Static` payload: a
+list of option objects seeds that option list, a bare-string row seeding the option whose label and
+value are that string, and a string, number, boolean or object seeds nothing. This sentence decides
+what such a default seeds, not the bytes it is written back as.
+
 **The corpus family.** `default-resolution/` (`default-resolution-vectors.json`) is the executable form,
 hand-authored from this subsection, one vector per kind of position. Each vector is a node document
 (`input`) and the whole seeded map it yields (`seeds`): a host decodes `input`, runs its §24.4 seeding
