@@ -1902,8 +1902,16 @@ what a decode of the node holding that value at that member holds. So an integer
 a list slot (strings at `Select.Values`, options at `Select.Source`, markers at `Map.Source`, numbers and sentinels at
 `Sparkline.Source`) are each applied, never refused because the op decoded the value untyped. The family's accepting
 vectors pin one value per slot this changed, each at a value the decoder reads as the op carried it. Where the two
-differ (a value equal to the slot's declared default, a bare option string, a row cell holding an array or object), no
-vector is pinned yet: not every codec host writes the decoder's reading there.
+differ at a bare option string or a row cell holding an array or object, no vector is pinned yet: not every codec host
+writes the decoder's reading there.
+
+**A binding equal to its field's declared default is omitted after an op, as on the node path (ruled 2026-12-03, Phase
+2962).** A `ReplaceBinding`, or an `UpdateProp` at a binding-typed member, whose binding equals the field's declared
+default leaves the member ABSENT from the applied tree, so it encodes byte-identical to a node that never set it (§3.6
+rule 1). The binding-typed fields with a declared default are `Tabs.activeIndex` and `Stepper.activeStep`, each
+`Static{value=0}`: a `Static` `0` (or `0.0`) there is applied and the member omitted, never written as
+`{"$type":"Static","value":0}`. A `State` or any other binding there is not the default and is written. The
+family's two `declared-default` vectors pin it.
 
 **`On` is written as the node path writes it (Phase 2956).** A `ReplaceBinding`, or an `UpdateProp`, at `On` whose
 `State` carries a default is written as a node holding that binding is (§5, Phase 2946): the binding at `on` with its
