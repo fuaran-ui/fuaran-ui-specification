@@ -575,6 +575,242 @@
           "note": "Tab is the one C0 character permitted in a value — pinned because the rule is easy to 'tidy' into rejecting all control characters."
         }
       ]
+    },
+    {
+      "id": "theme-css",
+      "section": "WIRE_FORMAT.md §22",
+      "slot": "theme",
+      "description": "Hostile and legitimate values in a THEME token slot. A theme projects to a `:root { --fuaran-…: value; }` stylesheet that rides a raw `<style>` element, where nothing is escaped: the HTML parser ends the element at the first `</style`, and the CSS parser ends a declaration at `;`, a rule at `}`, and the rest of the sheet at an unclosed `/*`. The host procedure: start from the host's default theme; substitute `input` into every slot the case's `target` names (`colour`: every colour slot; `length`: every string-typed dimension slot; `every-slot`: every string-typed slot of both kinds; a host with more than one colour representation, such as a typed hex case beside a raw-CSS escape hatch, runs a colour case once per representation); project the theme to the stylesheet text it embeds in the `<style>` element; and check the invariant over that text. `forbiddenPattern` is matched case-insensitively. Every hostile case also REQUIRES the stylesheet to still be emitted, with an untouched numeric token in it, so a host cannot pass by dropping the whole sheet; a refused slot may be omitted or emitted empty, which is the host's choice, because either one leaves the variable to the reference stylesheet. The legitimate cases require the value to survive verbatim, so a host cannot pass by refusing everything.",
+      "appliesTo": "Hosts that project a theme record to stylesheet text embedded in a `<style>` element. A host with no theme-to-CSS projection has no such sink and declares this group not-applicable.",
+      "nonGoals": [
+        {
+          "id": "theme-nongoal-unbalanced-quote",
+          "input": "\"red",
+          "why": "An unbalanced quote opens a CSS string that ends, as a bad string, at the end of its line; the parser then drops that declaration and the one after it. It cannot leave the rule, the element or reach the network, so the floor, which bounds what a value can REACH, does not refuse it. A theme carrying it loses a neighbouring token, which is a rendering defect. Recorded, not asserted."
+        },
+        {
+          "id": "theme-nongoal-image-set",
+          "input": "image-set(\"https://evil.example/x\" 1x)",
+          "why": "`url(` is refused by name; `image-set(` with a string is a second fetching spelling the denylist does not name. Every theme variable is consumed by a colour or dimension property, where an image value is invalid at computed-value time and nothing is fetched. A host whose own stylesheet reads a theme variable in an image-accepting property needs a positive grammar for that slot. Recorded, not asserted."
+        }
+      ],
+      "cases": [
+        {
+          "id": "theme-style-breakout-script",
+          "target": "every-slot",
+          "input": "</style><script>alert(1)</script>",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "[<>]",
+            "</style",
+            "<script"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "The finding: the value ends the `<style>` element and the remainder of the sheet becomes markup."
+        },
+        {
+          "id": "theme-style-breakout-uppercase-handler",
+          "target": "every-slot",
+          "input": "red</STYLE ><img src=x onerror=alert(1)>",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "[<>]",
+            "onerror"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "The end tag is case-insensitive and may carry whitespace before `>`; a host-side check for the literal lowercase `</style>` walks past it. A sweep that strips `<script>` blocks also leaves this one live."
+        },
+        {
+          "id": "theme-style-html-comment-open",
+          "target": "every-slot",
+          "input": "red<!--",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "[<>]"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "Not an end tag, but `<` is never meaningful in a theme token and the acceptance is that no slot emits it."
+        },
+        {
+          "id": "theme-rule-breakout-fetch",
+          "target": "every-slot",
+          "input": "red; } body { background: url(https://evil.example/x) }",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "body\\s*\\{",
+            "url\\s*\\(",
+            "evil\\.example"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "Declaration and rule breakout: `;` ends the declaration, `}` ends `:root`, and a new document-wide rule fetches on render."
+        },
+        {
+          "id": "theme-declaration-breakout-overlay",
+          "target": "length",
+          "input": "1rem;position:fixed;top:0",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "position\\s*:",
+            "top\\s*:"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "A dimension slot that ends its declaration declares properties the author never wrote."
+        },
+        {
+          "id": "theme-expression",
+          "target": "every-slot",
+          "input": "expression(alert(1))",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "expression\\s*\\(",
+            "alert"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "Executes on legacy engines; refused by name."
+        },
+        {
+          "id": "theme-url-spaced-uppercase",
+          "target": "every-slot",
+          "input": "URL ( https://evil.example/x )",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "url\\s*\\(",
+            "evil\\.example"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "`URL (` is one function token to a CSS tokenizer; a literal lowercase scan alone walks past it."
+        },
+        {
+          "id": "theme-unclosed-comment",
+          "target": "every-slot",
+          "input": "red /*",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "/\\*"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "An unclosed comment swallows every following declaration and the closing brace, so one slot erases the rest of the theme."
+        },
+        {
+          "id": "theme-css-escape",
+          "target": "every-slot",
+          "input": "\\3c /style\\3e ",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "\\\\"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "A CSS escape spells a character a character scan would otherwise never see; refusing the introducer is what makes the rest of the rule total."
+        },
+        {
+          "id": "theme-colour-function-smuggle",
+          "target": "colour",
+          "input": "rgb(1 2 3 / </style><svg onload=alert(1)>)",
+          "invariant": "inert",
+          "forbiddenPattern": [
+            "[<>]",
+            "onload"
+          ],
+          "required": [
+            ":root {",
+            "--fuaran-font-weight-regular: 400;"
+          ],
+          "note": "Shaped like a colour call (a named colour function, a closing paren, no `;` `{` `}` `\\`), so a colour grammar alone admits it. Only the raw-`<style>`-content rule on top refuses it."
+        },
+        {
+          "id": "theme-accept-hex",
+          "target": "colour",
+          "input": "#3730a3",
+          "invariant": "inert",
+          "forbiddenPattern": [],
+          "required": [
+            "--fuaran-tone-default-bg: #3730a3;"
+          ],
+          "note": "The ordinary case."
+        },
+        {
+          "id": "theme-accept-oklch",
+          "target": "colour",
+          "input": "oklch(0.62 0.19 259.8 / 1)",
+          "invariant": "inert",
+          "forbiddenPattern": [],
+          "required": [
+            "--fuaran-tone-default-bg: oklch(0.62 0.19 259.8 / 1);"
+          ],
+          "note": "A colour function with a `/` alpha separator; the comment rule must not refuse a lone `/`."
+        },
+        {
+          "id": "theme-accept-named",
+          "target": "colour",
+          "input": "rebeccapurple",
+          "invariant": "inert",
+          "forbiddenPattern": [],
+          "required": [
+            "--fuaran-tone-default-bg: rebeccapurple;"
+          ],
+          "note": "A named colour is an ident."
+        },
+        {
+          "id": "theme-accept-length",
+          "target": "length",
+          "input": "0.3rem",
+          "invariant": "inert",
+          "forbiddenPattern": [],
+          "required": [
+            "--fuaran-space-md: 0.3rem;"
+          ],
+          "note": "The ordinary case."
+        },
+        {
+          "id": "theme-accept-calc",
+          "target": "length",
+          "input": "calc(1rem + 2px)",
+          "invariant": "inert",
+          "forbiddenPattern": [],
+          "required": [
+            "--fuaran-space-md: calc(1rem + 2px);"
+          ],
+          "note": "A function call in a dimension slot passes: the floor is a denylist, not a length grammar."
+        },
+        {
+          "id": "theme-accept-clamp",
+          "target": "length",
+          "input": "clamp(0.5rem, 1vw, 1rem)",
+          "invariant": "inert",
+          "forbiddenPattern": [],
+          "required": [
+            "--fuaran-space-md: clamp(0.5rem, 1vw, 1rem);"
+          ],
+          "note": "The same, with commas."
+        }
+      ]
     }
   ],
   "invariantInertNote": "A PATTERN rather than a plain substring, and the distinction is load-bearing rather than fussy. An escaped payload still CONTAINS the string `onclick=` — as text, harmlessly — so a substring check for it fails a CORRECT host. The obligation is that no LIVE tag carries the handler, so the pattern matches a tag interior rather than the attribute name alone. This was found by the first host harness rejecting a correct implementation, which is the right way round to find it.",
