@@ -12292,6 +12292,133 @@ vectors (`authored-…`) reach what no drawn pipeline does: bound scalar and lis
 
 A host that implements the trace certifies the whole family in the same change and declares it `covered` (§27.7).
 
+## 36. The page layers fold (normative, Phase 2551)
+
+A stored page (§32) is seen through **layers**: a platform default, a team's arrangement over it, an
+individual's over that. Each layer is a named, ordered op list over the page document, and the page a reader
+sees is the **fold** of every layer up to theirs, in order. The fold is one semantics for every host that folds
+a page: pure, total and deterministic, so the same base and layers fold to the same bytes everywhere. Like the
+page document it is data a host decodes beside a tree: no node kind, binding case or tree byte changes, and a
+host that folds no page holds no reader for it and is conformant (§36.7).
+
+### 36.1 The layers document
+
+```json
+{ "kind": "pageLayers", "version": 1,
+  "layers": [ { "name": "<layer>", "principal": "platform" | "team" | "individual", "ops": [ <layer op> ] } ] }
+```
+
+| Member | Rule |
+|---|---|
+| `kind`, `version` | `"pageLayers"` and `1`. Read first: another kind is `UnknownTag` at `kind`, another version `OutOfRange` at `version`. |
+| `layers` | An array, in fold order. Each layer has exactly `name` (a non-empty string), `principal` (one of the three names; another is `UnknownTag`) and `ops` (an array of layer ops). |
+
+A layer op is one of four objects, dispatched on `$type`, each with exactly the members shown:
+
+| `$type` | Members | Act |
+|---|---|---|
+| `Tree` | `op` — a tree op (§3.4) in its canonical form | the op, applied by the host's apply engine |
+| `SetRequest` | `key` (non-empty), `request` — a request as §32.1 writes one | the sidecar holds `request` at `key`, replacing any request there |
+| `RemoveRequest` | `key` (non-empty) | the sidecar no longer holds `key` |
+| `SetParameterDefault` | `name` (non-empty), `value` — any JSON value | every reader of the page parameter `name` defaults to `value` (§36.5) |
+
+Every undeclared member is refused (`UndeclaredMember`); a `Tree` op the host's op decoder refuses is
+`OutOfRange` at `op`, and a `request` is held to §32.1's request rules. The document is written under the
+cross-host rendering (§2), so a canonical layers document re-encodes byte-identically.
+
+**A layer's head** is `sha256:` followed by the lowercase hex SHA-256 of its `ops` array's canonical encoding.
+It is what the fold records in the folded document's `provenance.opsHeads` (§32.1) under the layer's name.
+
+### 36.2 The fold
+
+`fold(layers, base)` runs in this order and stops at the first refusal (§36.4):
+
+1. **Order.** Every layer's name is non-empty and names no earlier layer (else `InvalidLayerName`), and the
+   principals never decrease: platform, then team, then individual, any of them absent or repeated (else
+   `LayerOutOfOrder`). The order is the array's; the fold never sorts.
+2. **The base** is held to the rules a page is signed under: the binding rule (§32.3, else `Invalid`) and the
+   page rules (§32.6, else `PageRulesBroken`).
+3. **Each layer**, in order: its ops apply in order to the document the previous layer left. An op that
+   contradicts an earlier layer's act is **held** (§36.3): it does not apply, it is reported, and the fold
+   continues with the next op. An op its own layer cannot apply refuses the fold (`OpRefused`). When the
+   layer's ops are done, its head is written to `provenance.opsHeads[name]`, and the result is held to the
+   rules of step 2, refused as `Invalid` or `PageRulesBroken` naming the layer.
+
+Every prefix of a fold is a page some reader renders, so each is held to the page rules, not only the last.
+The rest of the provenance is the base's: the fold reads no clock and names no author. The result is the folded
+document and the held ops' conflicts, in the order they were met.
+
+### 36.3 Conflicts
+
+A conflict is a later layer's op that would undo or contradict an **earlier layer's** act. It is never
+applied over that act and never dropped silently. Four classes, each naming the holding `layer` and the
+earlier layer it meets (`against`):
+
+| `conflict` | Members | When |
+|---|---|---|
+| `MovedTwice` | `nodeId`, `layer`, `against` | a `MoveNode` of a node, or a `ReorderChildren` of a parent, that an earlier layer already moved or reordered |
+| `NodeRemoved` | `nodeId`, `layer`, `against` | a tree op targeting a node an earlier layer removed |
+| `RequestRemoved` | `key`, `layer`, `against` | a `RemoveRequest` of a key an earlier layer removed |
+| `RequestStillNamed` | `key`, `nodeId`, `layer`, `against`? | a `RemoveRequest` of a key a `Query` still names, on a node the base or an earlier layer placed; `against` is that layer, absent when the base placed the node |
+
+A tree op is judged whole: a `Batch` with any conflicting member is held entire, its members judged against
+the ids its earlier members insert. A layer's own acts never conflict with each other. A later layer **re-stating**
+an earlier layer's value — retitling a node, replacing a request, changing a default — is what a layer is for and
+is not a conflict. A node "placed" by a layer is one it inserted or rewrote in place (the vertical ops of §3.4);
+a `SetRequest` of a key an earlier layer removed restores it.
+
+### 36.4 Refusals
+
+A refusal is written `{ "refusal": <name>, … }`:
+
+| `refusal` | Members | Meaning |
+|---|---|---|
+| `InvalidLayerName` | `layer` | a name empty or repeated |
+| `LayerOutOfOrder` | `layer`, `principal`, `after` | a `principal` layer after an `after` layer of a higher rank |
+| `OpRefused` | `layer`, `index`, `code` | op `index` (from 0) of `layer` cannot be applied, for a reason no earlier layer caused |
+| `Invalid` | `page`, `layer`? | the prefix up to `layer` (absent: the base) breaks the binding rule; `page` is the §32.7 refusal |
+| `PageRulesBroken` | `defects`, `layer`? | the prefix breaks the page rules; each defect `{code, nodeId, slot}`, in walk order |
+
+An `OpRefused` code is the apply engine's error code for a tree op (`NodeNotFound`, …), or one of four sidecar
+codes: `RequestNotFound` (removing a key the sidecar never held), `RequestStillNamed` (removing a key a node
+the **same** layer placed still names), `ParameterNotFound` (§36.5, no reader) and `ParameterValueRefused`
+(§36.5, the rewritten tree does not decode). Messages are the reference's prose and are not part of the
+refusal.
+
+### 36.5 The parameter default
+
+`SetParameterDefault(name, value)` rewrites the tree's canonical encoding: every `State` binding whose `key`
+is `name` and every `Filter` binding whose `name` is `name` gets `defaultValue` = `value`, replacing any it
+held. A `Switch` that reads the key through its `stateKey` shorthand is written out in full, `on` a `State`
+binding on `name` with that default. A `Call`'s `into` target is a write, not a read, and is left alone. A
+default reaching no reader is `ParameterNotFound`; a rewritten tree the node decoder refuses is
+`ParameterValueRefused`. A request's `dependsOn` is unchanged: it names the parameter, not its value.
+
+### 36.6 The `page-layers/` family
+
+Self-enumerated (§27.7): `page-layers/manifest.json` names `page-layers-vectors.json`, so the directory is one
+family, `page-layers`, emitted by the reference host. Every vector holds `base` (a canonical page document) and
+`layers` (a canonical layers document); both decode, and `layers` re-encodes byte-identically.
+
+- **`accept`** — the fold holds nothing; the folded document's canonical bytes are `expected`, and `conflicts`
+  is empty.
+- **`conflict`** — the fold holds at least one op; the folded document is `expected` and the held ops'
+  conflicts are `conflicts`, in order, each as §36.3 writes it.
+- **`reject`** — the fold is refused with `expected`, as §36.4 writes it.
+
+### 36.7 Adoption
+
+A host folds page layers only when it renders a stored page (§32.8). Every host but the reference is not
+applicable until it does, and from then on covers this family whole.
+
+| Host | `page-layers` |
+|---|---|
+| `fuaran-dotnet` (reference) | covered — emits the family; `PageLayers` (`Fuaran.UI.OpStream.Abstractions`) is the codec and `PageDocument.foldLayers` the fold, its Fable compile held to the same vectors by the law harness |
+| `fuaran-ts` | not applicable — renders no stored page |
+| `fuaran-py` | not applicable — renders no stored page |
+| `fuaran-go` | not applicable — renders no stored page |
+| `fuaran-rs` | not applicable — renders no stored page |
+
 ---
 
 ## See also
