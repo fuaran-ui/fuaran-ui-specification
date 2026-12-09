@@ -545,7 +545,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Badge` | _Display_ | `label`, `variant?=Neutral` |  |
 | `Callout` | _Display_ | `body`, `dismissable?=false`, `heading?`, `icon?`, `tone?=Default` |  |
 | `CodeBlock` | _Display_ | `code`, `copyable?=true`, `highlightLines?=[]`, `language`, `lineNumbers?=false` | The parity-checked render is a deterministic `<pre><code>`; for an F* or F# `language` the reference renderers also emit a deterministic highlighting tier (class-only `tok-*` spans, optional for other hosts — see `render-fidelity.json`); any richer highlighting is a client-only post-hydration enhancement, outside the cross-host byte-diff. |
-| `Drawing` | _Display_ | `description?`, `shapes`, `style`, `title?`, `viewBox` |  |
+| `Drawing` | _Display_ | `description?`, `manipulation?`, `shapes`, `style`, `title?`, `viewBox` |  |
 | `Embed` | _Display_ | `aspectRatio?=Natural`, `permissions?=[]`, `src`, `title` |  |
 | `Fact` | _Display_ | `emphasis?=false`, `help?`, `icon?`, `label`, `reference?`, `tone?=Default`, `value` |  |
 | `Heading` | _Display_ | `level`, `text`, `variant?=Standard` |  |
@@ -2269,6 +2269,7 @@ read-compat):
 | `reorderable` | `bool` | `false` | `DataGridSpec` |  |
 | `repeatHeader` | `bool` | `false` | `DataGridSpec` |  |
 | `required` | `bool` | `false` | `FormField` |  |
+| `reset` | `bool` | `false` | `DrawingManipulation` |  |
 | `role` | `StyleRole` | `None` | `SemanticStyle` |  |
 | `size` | `IconSize` | `Medium` | `IconSpec` |  |
 | `srcSet` | `SrcSetEntry[]` | `[]` | `ImageSpec` |  |
@@ -5642,6 +5643,45 @@ negative domain end and knots at both ends of the domain), `nodes/form-curve-sta
 `reject/reject-curve-knot-not-pair.json` (each `WRONG_TYPE` at the value slot), `reject/reject-curve-scale-empty.json`
 (`WRONG_TYPE` at `x`) and `reject/reject-curve-missing-y.json` (`MISSING_FIELD` at `y`).
 
+### 3.6.40 `Drawing.manipulation` — declarative 2D surface manipulation (Phase 3076)
+
+`DrawingSpec` carries an optional `manipulation` object (`DrawingManipulation`), strictly omitted on the wire when absent (`None`). Every existing `Drawing` fixture without `manipulation` encodes byte-for-byte identically.
+
+#### Wire shape
+
+`DrawingManipulation` declares optional 2D surface channels, each a `DrawingAxisBinding` record, plus an optional `reset` boolean (omitted when `false`):
+
+- `x`, `y` — primary horizontal and vertical 2D drag channels.
+- `panX`, `panY` — secondary horizontal and vertical 2D pan / frame-shift channels.
+- `zoom` — bounded strictly-positive scalar zoom channel (effective bounds default to `[0.25, 4.0]`).
+- `reset` — boolean (default `false`, omitted when `false`); enables double-click and `0`/`Home` reset of all declared channels to their resolved initial values.
+
+Each `DrawingAxisBinding` declares:
+
+- `stateKey` (required string) — non-empty reactive `StateStore` key outside the host-reserved `"host."` prefix, read for the current finite numeric value and written strictly via `Action.SetState` (grouped in `Action.Chain` when one gesture frame updates multiple keys).
+- `initial` (optional finite number) — baseline used when state is unset and as the target written on reset (defaults to `0.0` for drag/pan, `1.0` for zoom, clamped to effective `[min, max]`).
+- `min`, `max` (optional finite numbers) — inclusive clamp bounds (`min <= max`; for `zoom`, both must be strictly positive `> 0` and effective `min <= max` against defaults `[0.25, 4.0]`).
+- `sensitivity` (optional finite non-zero number) — conversion factor from input movement to channel units (default `1.0`; negative values invert axis polarity).
+- `step` (optional finite strictly-positive number) — keyboard step increment per press.
+
+#### Decode refusals (all five hosts)
+
+Every conformant decoder refuses the following payloads with `WRONG_TYPE`:
+
+1. **Empty `manipulation` object (R1):** all five channels (`x`, `y`, `panX`, `panY`, `zoom`) absent, even if `reset: true` (at `$.kind.manipulation`).
+2. **Invalid `stateKey` (R2):** empty/whitespace or starting with `"host."` (at `$.kind.manipulation.<channel>.stateKey`).
+3. **Non-finite numeric fields (R3):** `NaN`, `±Infinity` sentinel strings, or non-number JSON types in `initial`, `min`, `max`, `sensitivity`, or `step` (at the field's path).
+4. **Inverted or violated bounds (R4):** `min > max` (at the channel path) or explicit `initial` outside effective `[min, max]` (at `$.kind.manipulation.<channel>.initial`).
+5. **Invalid `zoom` bounds (R5):** `zoom.min <= 0`, `zoom.max <= 0`, or effective `min > max` against `[0.25, 4.0]`.
+6. **Invalid parameters (R6):** `sensitivity == 0` or `step <= 0`.
+7. **Duplicate `stateKey` (R10):** two channels in `manipulation` binding the same `stateKey` (at the later channel's `stateKey` path).
+
+#### Interactive and SSR posture
+
+Interactive renderers own pointer capture, secondary-drag / `Shift`-drag pan, two-finger touch pan and pinch with jump-free re-anchoring, normatively focus- or modifier-gated wheel zoom (never hijacking unfocused page scroll), double-click / `0` / `Home` reset, `Escape` drag cancellation, and full keyboard accessibility, dispatching strictly through `Action.SetState` / `Action.Chain`. Static/SSR hosts render byte-identical inline SVG without fake focusable attributes, dead listeners, or `data-*` state-key disclosure.
+
+Fixtures: `nodes/drawing-manipulation.json` (full drag + pan + zoom + reset with negative `y` sensitivity), `nodes/drawing-manipulation-minimal.json` (minimal single-axis `x` omitting all optional fields and `reset: false`), and 11 refusals `reject/reject-3076-drawing-manipulation-*.json`.
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -6355,7 +6395,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->305<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->316<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7332,10 +7372,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->851<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->297<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->864<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->299<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->38<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->305<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->316<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->93<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
