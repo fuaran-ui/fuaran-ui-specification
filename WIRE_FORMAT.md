@@ -11630,7 +11630,8 @@ document re-encodes byte-identically.
 
 **`dependsOn`** names the page parameters — state keys and filter names — whose change re-resolves the
 request. Inverted (parameter → the request keys that name it) it is the map a host hands its bounded driver,
-so a selector re-resolves exactly its dependents and nothing else.
+so a selector re-resolves exactly its dependents and nothing else. A request of kind `projection` (§32.10)
+carries none: it re-resolves with its source.
 
 **`provenance`** is the writer's account: what the page was seeded from, the head of the op stream each
 layer of the document stood at when it was written, who wrote it and when. It is carried for a reader and is
@@ -11638,13 +11639,14 @@ layer of the document stood at when it was written, who wrote it and when. It is
 
 ### 32.2 Request kinds
 
-The language tier does not know what a request means. Two kinds are **declared**, and of those the tier reads
-exactly the fields named here; every other member of a payload is opaque.
+The language tier does not know what a request means. Three kinds are **declared**, and of those the tier reads
+exactly the fields named here; every other member of a `presentation` or `pipeline` payload is opaque.
 
 | Kind | Declared fields |
 |---|---|
 | `presentation` | `tableId` (non-empty string), `metrics` (one or more non-empty strings, none twice), `subjectLevel` (optional, non-empty string) |
 | `pipeline` | `tableId`, `metrics` (as above), `pipeline` (a `Transform` step array, §3, that the reference evaluator reads) |
+| `projection` | Phase 3014 — a value the language tier derives from another request's rows, which no host is asked for. Its payload is **closed** (an undeclared member is `UndeclaredMember`): `kind`, `source`, `node`, and the columns its kind reads (§32.10). It reads no table, so it adds nothing to `reads` |
 
 A request of any other kind is carried, named in the demanded document's `requestKinds`, and never read. A
 declared kind's field that is absent or ill-formed refuses the document at the field's path (`MissingField`,
@@ -11708,7 +11710,7 @@ where `treeHash` is SHA-256 over the tree's canonical encoding, `requestsHash` S
 encoding of the `requests` object, both in the `sha256:` + 64-lowercase-hex form, and `demanded` the demanded
 document's canonical bytes. The signed record is the same five members with `keyId` and `signature` beside
 them. A signer derives the demanded document itself and does not sign a document that is not valid (§32.1–32.3)
-or that breaks the page rules (§32.6).
+or that breaks the page rules (§32.6) or the projection rules (§32.10).
 
 A verifier holds the page, the record and a public key, and **recomputes before it checks**. The refusals are
 distinct, checked in this order, and the first is the answer:
@@ -11716,7 +11718,7 @@ distinct, checked in this order, and the first is the answer:
 1. **NoKey** — no key was offered. Refused, never skipped.
 2. **ForeignKey** — the record names another key than the one offered. Nothing is recomputed.
 3. **InvalidDocument** — the page is not one §32.1–32.3 accept.
-4. **PageRulesBroken** — the page breaks §32.6.
+4. **PageRulesBroken** — the page breaks §32.6 or §32.10.
 5. **Drift** — the recomputed demanded document is not the signed one (compared as documents, not bytes).
    The **excess** (reached by the page, absent from the signed read-set) and the **shortfall** (named by the
    read-set, not reached) are each a demanded document; unreadable signed bytes make the excess the whole
@@ -11749,6 +11751,12 @@ admitted, and over inline rows FUARAN167 refuses it here while the ordinary walk
 stated (`chart-derived-inline-rows`). Their codes, severities and message shapes are in the validator vocabulary
 ([`validator/defect-vocabulary.json`](validator/defect-vocabulary.json)).
 
+The page-document mode is the ordinary walk and then these rules, with one reading changed (Phase 3014): a
+`Query`'s `dependsOn` there names **page parameters** (§32.1), state keys and filter names alike, so the
+ordinary walk's FUARAN075 (a filter reference no `Filters` chip declares) is not raised for a name in it. The
+ordinary walk keeps the rule for an ordinary tree, where `dependsOn` is a filter edge, and for a `Transform`
+parameter read from a filter, in a page as everywhere (`validate` vector `depends-on-names-a-state-key`).
+
 ### 32.7 The `page-document/` family
 
 Self-enumerated (§27.7): `page-document/manifest.json` names `page-document-vectors.json`, so the directory is
@@ -11758,8 +11766,15 @@ one family, `page-document`, emitted by the reference host. Its vectors:
   and `preimage` are what §32.4–32.5 derive from it, byte for byte.
 - **`reject`** — `input` is refused with `expected`: `{refusal: "Malformed", code, path}` or
   `{refusal: "Unbound", defects}`, each defect `{defect, key, nodeId?}` in order.
-- **`rules`** — `input` decodes; the page rules give exactly `expectedDefects`, each `{code, nodeId, slot}`, in
-  walk order.
+- **`rules`** — `input` decodes; the page rules and then the projection rules give exactly `expectedDefects`: a
+  page rule's `{code, nodeId, slot}` in walk order, then a projection rule's `{code, key, nodeId, source}`
+  (FUARAN181) or `{code, key, nodeId, field}` (FUARAN182, FUARAN183) by projection key (§32.10).
+- **`validate`** — `input` decodes, and the whole page-document validator mode, the ordinary walk included,
+  finds nothing in it (§32.6).
+- **`project`** — with each of `sources` (its `rows`, and the `columns` order the source states) stored as that
+  request's resolved result, the projections of `document` are `expected`: by key, `{key, value}` — a number
+  for `sum`, an array of rows for `distinct` and `difference` — or `{key, refused}`, whose text is the
+  reference's wording; a host compares the key, the value and the fact of the refusal (§32.10).
 - **`drift`** — verifying `document` against a read-set signed over `signedDemanded` is refused as drift with
   the canonical `excess` and `shortfall` given.
 - **`applyAccept`** — applying `ops` (wire ops, §4) to `document` through the page-aware apply (§32.9) gives
@@ -11771,15 +11786,17 @@ one family, `page-document`, emitted by the reference host. Its vectors:
 ### 32.8 Adoption
 
 A host decodes a page document only when it renders one. Every host but the reference is not applicable until
-it renders a stored page, and from then on covers this family whole.
+it renders a stored page, and from then on covers this family whole. The projection (§32.10) is the family's
+newest member: a host that renders a stored page covers it with the rest, and until each host has adopted it
+the column below says so.
 
-| Host | `page-document` |
-|---|---|
-| `fuaran-dotnet` (reference) | covered — emits the family; `Fuaran.UI.PageDocument`, `DemandedPage` and `SignedPage` are the resident codec, derivation and verifier, and `PreEmitValidate.validatePage` the page rules |
-| `fuaran-ts` | not applicable — renders no stored page |
-| `fuaran-py` | not applicable — renders no stored page |
-| `fuaran-go` | not applicable — renders no stored page |
-| `fuaran-rs` | not applicable — renders no stored page |
+| Host | `page-document` | `projection` (§32.10, Phase 3014) |
+|---|---|---|
+| `fuaran-dotnet` (reference) | covered — emits the family; `Fuaran.UI.PageDocument`, `DemandedPage` and `SignedPage` are the resident codec, derivation and verifier, and `PreEmitValidate.validatePage` the page rules | covered — `PageDocument.ruleDefects` the projection rules, `PageDocument.project` and `PageDocument.reResolve` the computation |
+| `fuaran-ts` | not applicable — renders no stored page | pending (Phase 3015) |
+| `fuaran-py` | not applicable — renders no stored page | pending (Phase 3015) |
+| `fuaran-go` | not applicable — renders no stored page | pending (Phase 3015) |
+| `fuaran-rs` | not applicable — renders no stored page | pending (Phase 3015) |
 
 ### 32.9 The rules at apply (Phase 2552)
 
@@ -11798,11 +11815,72 @@ The refusals, checked in this order:
 A breach is named by its rule, one code per rule: **`PageSourceNotRequest`** (FUARAN166) and **`PageInlineRows`**
 (FUARAN167) at a node's data-bearing slot, then **`DanglingRequestKey`** and **`UnnamedRequest`** (§32.3) for the
 sidecar. Every breach is reported, the page rules in walk order and then the binding rule in its own order. The
-rules re-run are exactly these two; the validator's ordinary walk is not part of the apply path.
+rules re-run are exactly these two; the validator's ordinary walk is not part of the apply path, and nor are
+the projection rules (§32.10), which hold at signing, verifying and the layers fold (§36): an op that leaves a
+projection's chart drawing other rows is admitted here and refused there.
 
 Tree ops cannot change the sidecar, so a node that names a request cannot be removed by a tree op alone — the
 `remove-node-leaves-request-unnamed` vector. A change that removes a node and its request is one act of the layers
 fold (§36), whose every prefix is held to the same rules.
+
+### 32.10 Projections (Phase 3014)
+
+A chart card states values of the rows it draws — a headline total, a legend, a change table — and a page that
+stores the card must state them too, or a host would have to compute them in code the page does not carry. A
+**projection** is such a value, carried as a request of the declared kind `projection` (§32.2): a stored node
+reads it with a `Query` on its key like any other source, so the binding rule (§32.3), the page rules (§32.6),
+the demanded document (§32.4, which names the kind in `requestKinds`) and the signature (§32.5, through
+`requestsHash`) hold over it unchanged. No host is asked for it: the language tier computes it wherever its
+source's rows resolve, and a page without a projection is byte for byte what it was.
+
+```json
+"headline-total": { "kind": "projection",
+  "payload": { "kind": "sum", "source": "breakdown", "node": "store-breakdown", "of": { "field": "revenue" } } }
+"change": { "kind": "projection",
+  "payload": { "kind": "difference", "source": "comparison", "node": "store-comparison",
+               "from": { "series": 0 }, "to": { "series": 1 }, "relative": true } }
+```
+
+| Member | Rule |
+|---|---|
+| `kind` | `sum`, `distinct` or `difference`; another is `UnknownTag` at `kind`. |
+| `source` | The key of the request whose rows it reads (non-empty). |
+| `node` | The id of the `Chart` that draws `source`'s rows (non-empty). The chart grounds every column the projection names. |
+| `of` | `sum` and `distinct`: one column. |
+| `from`, `to` | `difference`: two columns. |
+| `relative` | `difference`, optional: `true` divides the change by `from`. Omitted when false; an explicit `false` is `OutOfRange`. |
+
+A **column** is an object with exactly one of `field` (a non-empty string: the chart's `xField` or one of its
+`yFields`) and `series` (an integer ≥ 0: the chart's series at that position, in the order it draws them —
+its `yFields`, or, when they are empty, the series it reads from its rows, §3.6.29). Neither or both is
+`OutOfRange` at the column; a negative `series` is `OutOfRange` at `series`. `series` is how a projection names a
+series its source names by its data — a comparison's two dated columns. A projection carries no `dependsOn`
+(`OutOfRange` at the request's `dependsOn`): it re-resolves with its source.
+
+**The projection rules** (validator, raised beside the page rules wherever they are — signing, verifying, the
+layers fold — by projection key; codes and message shapes in the validator vocabulary):
+
+- **FUARAN181 — a projection's source is its chart's.** `node` is a `Chart` whose `source` is a `Query` on
+  `source`, and `source` is a request of a kind other than `projection`. Else nothing further is asked of it.
+- **FUARAN182 — a column the source declares.** A `field` is the chart's `xField` or one of its `yFields`; a
+  `series` is below the number of `yFields`, when the chart states any. A position over series read from rows
+  is checked when they resolve.
+- **FUARAN183 — a number is read off a series.** A `sum`'s column, and both columns of a `difference`, are not
+  the chart's `xField` (its category or time axis). A `distinct` over it is the legend's reading, and admitted.
+
+**The computation**, over the rows the source resolved to and the column order the source states:
+
+- **`sum`** — the total of the column's numbers, empty cells skipped (an empty column totals 0).
+- **`distinct`** — rows of one member, the column: each value once, in the order the rows first hold it; empty
+  cells skipped.
+- **`difference`** — one row per source row holding a number in both columns, in source order: the chart's
+  `xField`, the two columns, and the projection's own key holding `to − from` (with `relative`, that divided by
+  `from`, and absent where `from` is 0). A row missing either number is left out.
+
+A non-number where a number is read, a `series` past the series the rows hold, and a source the host refused
+each refuse the projection, by its key, naming the cause; the refusal is stored where the value would be, so a
+slot never reads a stale value. When a parameter changes, the requests that depend on it are asked again (§32.1)
+and every projection over one of them is computed again from the fresh rows, after them, in key order.
 
 ## 33. The DomPatch frame (normative, Phase 2528)
 
@@ -12365,7 +12443,7 @@ It is what the fold records in the folded document's `provenance.opsHeads` (§32
    principals never decrease: platform, then team, then individual, any of them absent or repeated (else
    `LayerOutOfOrder`). The order is the array's; the fold never sorts.
 2. **The base** is held to the rules a page is signed under: the binding rule (§32.3, else `Invalid`) and the
-   page rules (§32.6, else `PageRulesBroken`).
+   page rules and projection rules (§32.6, §32.10, else `PageRulesBroken`).
 3. **Each layer**, in order: its ops apply in order to the document the previous layer left. An op that
    contradicts an earlier layer's act is **held** (§36.3): it does not apply, it is reported, and the fold
    continues with the next op. An op its own layer cannot apply refuses the fold (`OpRefused`). When the
