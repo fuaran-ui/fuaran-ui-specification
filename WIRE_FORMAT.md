@@ -11762,6 +11762,11 @@ one family, `page-document`, emitted by the reference host. Its vectors:
   walk order.
 - **`drift`** — verifying `document` against a read-set signed over `signedDemanded` is refused as drift with
   the canonical `excess` and `shortfall` given.
+- **`applyAccept`** — applying `ops` (wire ops, §4) to `document` through the page-aware apply (§32.9) gives
+  `expected`, byte for byte.
+- **`applyReject`** — the same apply refuses with `expected` and leaves `document` unchanged:
+  `{refusal: "PageInvalid", breaches}`, `{refusal: "OpRefused", index, code}` (the apply engine's code) or
+  `{refusal: "RulesBroken", index, breaches}`, each breach `{code, key?, nodeId?, slot?}` in §32.9's order.
 
 ### 32.8 Adoption
 
@@ -11775,6 +11780,29 @@ it renders a stored page, and from then on covers this family whole.
 | `fuaran-py` | not applicable — renders no stored page |
 | `fuaran-go` | not applicable — renders no stored page |
 | `fuaran-rs` | not applicable — renders no stored page |
+
+### 32.9 The rules at apply (Phase 2552)
+
+The binding rule (§32.3) and the page rules (§32.6) hold on every path that changes a stored page, not only at
+decode, signing and loading. **A host that applies tree ops (§4) to a page document applies them page-aware**:
+the ops in order, each through the host's apply engine, and after each op both rules re-run over the resulting
+page. The first op whose result breaks either refuses the whole application, and the document is unchanged. A
+tree that is not a page is applied exactly as before; the page rules never judge an ordinary tree.
+
+The refusals, checked in this order:
+
+1. **`PageInvalid`** — the page handed in already breaks a rule. No op is applied.
+2. **`OpRefused`** — the apply engine refused op `index` (0-based), with its own code (§4d).
+3. **`RulesBroken`** — op `index` applied, and the page it leaves breaks a rule.
+
+A breach is named by its rule, one code per rule: **`PageSourceNotRequest`** (FUARAN166) and **`PageInlineRows`**
+(FUARAN167) at a node's data-bearing slot, then **`DanglingRequestKey`** and **`UnnamedRequest`** (§32.3) for the
+sidecar. Every breach is reported, the page rules in walk order and then the binding rule in its own order. The
+rules re-run are exactly these two; the validator's ordinary walk is not part of the apply path.
+
+Tree ops cannot change the sidecar, so a node that names a request cannot be removed by a tree op alone — the
+`remove-node-leaves-request-unnamed` vector. A change that removes a node and its request is one act of the layers
+fold (§36), whose every prefix is held to the same rules.
 
 ## 33. The DomPatch frame (normative, Phase 2528)
 
