@@ -130,6 +130,32 @@
       ]
     },
     {
+      "name": "Appearance",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Auto",
+          "token": "Auto"
+        },
+        {
+          "case": "Plain",
+          "token": "Plain"
+        },
+        {
+          "case": "Subtle",
+          "token": "Subtle"
+        },
+        {
+          "case": "Outline",
+          "token": "Outline"
+        },
+        {
+          "case": "Solid",
+          "token": "Solid"
+        }
+      ]
+    },
+    {
       "name": "BadgeVariant",
       "mapped": false,
       "cases": [
@@ -832,6 +858,36 @@
         {
           "case": "Spacious",
           "token": "Spacious"
+        }
+      ]
+    },
+    {
+      "name": "SurfaceRole",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Auto",
+          "token": "Auto"
+        },
+        {
+          "case": "Canvas",
+          "token": "Canvas"
+        },
+        {
+          "case": "Region",
+          "token": "Region"
+        },
+        {
+          "case": "Sunken",
+          "token": "Sunken"
+        },
+        {
+          "case": "Chrome",
+          "token": "Chrome"
+        },
+        {
+          "case": "Overlay",
+          "token": "Overlay"
         }
       ]
     },

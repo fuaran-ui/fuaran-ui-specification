@@ -153,7 +153,7 @@ A `Node` has exactly two **required** keys – `id` and `kind`. `state`, `style`
 ```
 
 - `state` (`StateBehaviour`) is an object with optional keys `onLoading` (Node), `onEmpty` (Node), `onError` (always the `"<closure>"` sentinel when present – the `ErrorPayload -> Node` callback is unobservable). **Omitted entirely from the node when all three are `None`** (the common case); a decoder restores the empty `StateBehaviour` on absence.
-- `style` (`SemanticStyle`) is `{ "emphasis": <Emphasis>, "tone": <ToneVariant>, "weight": <StyleWeight> }`, each a bare enum string (§3.5), plus the Phase 147 `role`/`voice`. **Omitted entirely when all fields are the default** (`emphasis` = `"Normal"`, `tone` = `"Default"`, `weight` = `"Standard"`, `role`/`voice` default); a decoder restores the default on absence. Each of `emphasis`/`tone`/`weight` is **individually** omitted-when-default on both boundaries (§3.6, Phase 460), matching `role`/`voice`: an absent field restores its identity default on decode, and the encoder omits a field at its identity default even when the object is emitted for the other fields. The Phase 1472 `direction` (`TextDirection`, default `"auto"`) joins them on exactly those terms and is documented below — it is the one member of this record that is not presentational.
+- `style` (`SemanticStyle`) is `{ "appearance": <Appearance>, "direction": <TextDirection>, "emphasis": <Emphasis>, "role": <StyleRole>, "surface": <SurfaceRole>, "tone": <ToneVariant>, "voice": <FontVoice>, "weight": <StyleWeight> }`, each a bare enum string (§3.5). **Omitted entirely when all fields are the default** (`emphasis` = `"Normal"`, `tone` = `"Default"`, `weight` = `"Standard"`, `role`/`voice` default, `direction` = `"auto"`, `appearance` = `"Auto"`, `surface` = `"Auto"`); a decoder restores the default on absence. All eight members are **individually** omitted-when-default on both boundaries (§3.6, Phase 460 / Phase 1472 / Phase 3158): an absent field restores its identity default on decode, and the encoder omits a field at its identity default even when the object is emitted for the other fields. `direction` (`TextDirection`, default `"auto"`) is documented below — it is the one member of this record that is not presentational. `appearance` (`Appearance`, default `"Auto"`) and `surface` (`SurfaceRole`, default `"Auto"`, Phase 3158) carry visual surface chrome density and container/region elevation context orthogonally to `tone` and `weight`.
 - `accessibility` carries optional keys `label` (`Binding<string>`), `labelledBy` (NodeId string), `describedBy` (NodeId string), `role` (ARIA role string), `liveRegion` (`"polite"`/`"assertive"`/`"off"`), `hidden` (`Binding<bool>`), and — since Phase 1812 — `speak` (`TextSource`). Omitted entirely when `None`.
 
   **`speak` (Phase 1812) is the node's SPOKEN rendering for a voice surface**: what a speech
@@ -344,9 +344,9 @@ decision, not a decode-time prune — an author who wants the bytes gone removes
 
 #### The declared direction (Phase 1472)
 
-**It is a `SemanticStyle` member, and it is the only one that is not presentational.** `emphasis`,
-`role`, `tone`, `voice` and `weight` are all statements a host may ignore and still render a document
-that says the same thing. `direction` is a **correctness** statement: a value declared `"ltr"` inside
+**It is a `SemanticStyle` member, and it is the only one that is not presentational.** `appearance`,
+`emphasis`, `role`, `surface`, `tone`, `voice` and `weight` are all statements a host may ignore and
+still render a document that says the same thing. `direction` is a **correctness** statement: a value declared `"ltr"` inside
 right-to-left prose is reordered by the Unicode bidirectional algorithm unless the run is isolated,
 and the reader then reads its digits back in the wrong order (WCAG 1.3.2, Meaningful Sequence). A
 host that drops it renders a document that says something else.
@@ -1958,7 +1958,7 @@ or a handler, written on a wire tree as the placeholder it decodes to.
 
 `UpdateStyle` writes the WHOLE `SemanticStyle` record: under the §3.6 omitted-when-default rule an
 absent member means *the default*, so even the one-member payload `{"style":{"tone":"Brand"}}` resets
-the node's other five style fields. Applied, that record replaces the target's style, and a record
+the node's other seven style fields. Applied, that record replaces the target's style, and a record
 equal to the default is stored as the ABSENT slot (§3.1), so the target encodes with no `style` member,
 never `"style":{}` (Phase 2313; `apply/style-normalise-apply.json`). `PatchStyle` is the edit of SOME fields:
 
@@ -1967,9 +1967,9 @@ never `"style":{}` (Phase 2313; `apply/style-normalise-apply.json`). `PatchStyle
 ```
 
 **Members, in the pinned order:** `$type`, `style`, `target` – the `UpdateStyle` shape exactly. The
-`style` object is a **`StyleDelta`**: the same six members as `SemanticStyle`, with the same closed
+`style` object is a **`StyleDelta`**: the same eight members as `SemanticStyle`, with the same closed
 token sets (§3.5; `direction`'s lower-case tokens included), emitted in the same alphabetical order –
-`direction`, `emphasis`, `role`, `tone`, `voice`, `weight` – and each OPTIONAL.
+`appearance`, `direction`, `emphasis`, `role`, `surface`, `tone`, `voice`, `weight` – and each OPTIONAL.
 
 **What absence means is the one difference, and it is normative.** In a `StyleDelta` an absent member
 means *leave this field as it is*; a present member SETS the field, **a default token included**. So
@@ -2113,6 +2113,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 > [§12.2](#122-generated-tables-in-this-document).
 
 <!-- fuaran:spec-enums -->
+- `Appearance`: `"Auto"` / `"Plain"` / `"Subtle"` / `"Outline"` / `"Solid"`
 - `BadgeVariant`: `"Neutral"` / `"Brand"` / `"Success"` / `"Warning"` / `"Critical"` / `"Info"`
 - `BoxRole`: `"Dashboard"` / `"Card"` / `"Group"` / `"Separator"`
 - `ButtonVariant`: `"Primary"` / `"Secondary"` / `"Tertiary"` / `"Destructive"`
@@ -2153,6 +2154,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `SortDirection`: `"asc"` / `"desc"`
 - `StyleRole`: `"None"` / `"Eyebrow"` / `"Data"` / `"Lede"` / `"Caption"`
 - `StyleWeight`: `"Compact"` / `"Standard"` / `"Spacious"`
+- `SurfaceRole`: `"Auto"` / `"Canvas"` / `"Region"` / `"Sunken"` / `"Chrome"` / `"Overlay"`
 - `TextAnchor`: `"Start"` / `"Middle"` / `"End"`
 - `TextDirection`: `"auto"` / `"ltr"` / `"rtl"`
 - `TextFormat`: `"email"` / `"url"` / `"tel"`
@@ -2222,6 +2224,7 @@ read-compat):
 | `allowFreeText` | `bool` | `false` | `FormFieldKind.Combobox` |  |
 | `allowFreeText` | `bool` | `true` | `FormFieldKind.Tokens` |  |
 | `allowHalf` | `bool` | `false` | `FormFieldKind.Rating` |  |
+| `appearance` | `Appearance` | `Auto` | `SemanticStyle` |  |
 | `aspectRatio` | `ImageAspect` | `Natural` | `EmbedSpec`, `ImageSpec` |  |
 | `autoplay` | `bool` | `false` | `MediaKind.Video` |  |
 | `breakBefore` | `bool` | `false` | `BoxSpec` |  |
@@ -2275,6 +2278,7 @@ read-compat):
 | `size` | `IconSize` | `Medium` | `IconSpec` |  |
 | `srcSet` | `SrcSetEntry[]` | `[]` | `ImageSpec` |  |
 | `stacked` | `bool` | `false` | `ChartSpec` |  |
+| `surface` | `SurfaceRole` | `Auto` | `SemanticStyle` |  |
 | `target` | `NavigateTarget` | `Self` | `Action.Navigate` |  |
 | `tone` | `ToneVariant` | `Default` | `CalloutSpec`, `FactSpec`, `IconSpec`, `MetricSpec`, `ProgressSpec`, `SemanticStyle`, `ToastSpec` |  |
 | `tracks` | `TrackEntry[]` | `[]` | `MediaSpec` |  |
@@ -6430,7 +6434,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->332<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->337<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7407,10 +7411,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->885<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->304<!-- /fuaran:count --> `node-round-trip`,
-<!-- fuaran:count kind=op-round-trip -->38<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->332<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=total -->896<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->306<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
+<!-- fuaran:count kind=reject -->337<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->93<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
