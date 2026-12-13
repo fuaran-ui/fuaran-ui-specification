@@ -23,9 +23,11 @@ payload really does reach another origin.
 
 `url-floor` (§19) asserts `reject` / `accept` over the URL-scheme floor;
 `markdown-body`, `text-source` and `extra-attributes` (§22) cover the other
-string-to-output seams, and `theme-css` covers a theme's token values on their way into
-a raw `<style>` element; a host with no theme-to-CSS projection declares that group
-not-applicable. Counts live in `manifest.json`; do not restate them.
+string-to-output seams, `theme-css` covers a theme's token values on their way into
+a raw `<style>` element (a host with no theme-to-CSS projection declares that group
+not-applicable), and `css-value` / `paint-value` (§22) assert `reject` / `accept` over
+the shared CSS value and paint emission grammars across all five hosts. Counts live
+in `manifest.json`; do not restate them.
 
 The `inert` invariant is a **pattern**, not a substring, and that distinction is
 load-bearing rather than fussy. An escaped payload still contains the text
