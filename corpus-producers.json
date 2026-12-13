@@ -336,6 +336,10 @@
       },
       "source": "since"
     },
+    "limits": {
+      "spec": "21",
+      "authored": "adversarial §21 amplification, recursion and backtracking cases (fragment DAGs, cumulative Skeleton rows, pathological Markdown nesting/delimiters, deep Theme/Shape.Group/Binding payloads) with stated behavioural invariants across all conformant hosts"
+    },
     "lowers-to": {
       "spec": "30.3",
       "authored": "hand-authored from the section 30 table and never emitted by any host encoder"

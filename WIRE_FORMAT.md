@@ -6430,7 +6430,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->330<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->332<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7407,10 +7407,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->881<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->302<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->885<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->304<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->38<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->330<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->332<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->93<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
@@ -9026,7 +9026,8 @@ typed error.
 | **max total nodes** | **100 000** | `Node` objects in one document, summed across the whole tree. |
 | **max document bytes** | **33 554 432** | UTF-8 bytes of the whole input document — see §21.7. |
 | **max expr nodes** | **512** | `ColExpr` nodes in ONE expression — a `Binding.Expr`'s expression (§3.3.2), or an expression a `Binding.Transform` pipeline embeds — see §21.8. |
-| **max skeleton rows** | **10 000** | The value of ONE `Skeleton` node's `rows` slot (§3.2) — see §21.9. |
+| **max skeleton rows** | **10 000** | The value of ONE `Skeleton` node's `rows` slot (§3.2) — see §21.9, AND the cumulative rendered-row budget across all `Skeleton` nodes in a single tree render (§21.11). |
+| **max markdown depth** | **32** | Nesting depth of Markdown block containers (blockquotes / lists) and nested inline links/images during Markdown rendering — see §21.10. |
 
 **Why node depth and JSON depth are two numbers and not one.** They are not derivable from each
 other in either direction. One tree level costs several JSON levels — a `Box` costs three (the node
@@ -9491,6 +9492,57 @@ rule 1 says refusing a document inside the limits is non-conformance, so a limit
 is not part of the format at all. The dial that DOES exist is the pre-emit one named above, and it
 exists for a reason that does not generalise — a headless codec legitimately carries fewer authoring
 rules than an authoring tier. Decode conformance has no such dial and must not acquire one.
+
+**Self-referential non-node axes follow `MaxNodeDepth = 24`.** Beside `TreeOp.Batch` and
+`TreeItem.children`, `Shape.Group` nesting (`Drawing.shapes[]` element = depth 1, nested
+`children[]` incrementing by 1, bounded identically in decode AND SVG rendering) and nested
+`Binding` nesting (`Format.source`, `Local.initialFrom`, `I18n.args`, `Transform.params[].from`,
+`Expr.params[].from`, `Bound.binding` — bounded identically in decode AND evaluation) are held to
+the same `24`-level ceiling: decode refuses depth 25 with `LIMIT_EXCEEDED`; SVG rendering past 24
+emits `<g class="fuaran-drawing-group fuaran-depth-exceeded" data-fuaran-drawing-depth="exceeded" />`
+and stops recursing; binding evaluation past 24 surfaces an explicit resolution error rather than
+overflowing the host stack.
+
+---
+
+### 21.10 Markdown nesting depth and linear inline scanning (normative)
+
+A conformant Markdown renderer MUST enforce a container and inline nesting ceiling of
+**`MaxMarkdownDepth = 32`** (for blockquotes, nested lists, and nested inline links/images). Input
+nested deeper than `32` levels MUST NOT recurse further or overflow the host stack; excess nesting
+renders as HTML-escaped literal text.
+
+Inline tokenization, emphasis resolution (`*`, `_`, `~~`), code-span matching, bracket matching, and
+autolink/destination scanning MUST complete in linear `O(N)` time in the input length on inputs
+containing unmatched or pathological delimiter runs (no `O(N^2)` token-list rebuilding or quadratic
+forward/backward rescans).
+
+---
+
+### 21.11 Render-time amplification budgets (normative)
+
+Two cumulative budgets bound a single tree render pass (HTML, React, and server projection
+walkers):
+
+1. **Global `FragmentRef` expanded-node budget (`MaxNodes = 100 000`).** A single `FragmentRef`
+   expansion counter shared across the entire render pass caps total expanded nodes at
+   `MaxNodes = 100 000`, closing exponential DAG amplification even when branch depth stays within
+   `MaxNodeDepth = 24`. When exhausted, further expansion stops cleanly and emits an explicit
+   truncation marker (`class="fuaran-depth-exceeded" data-fuaran-fragment-budget="exceeded"`).
+   Renderers MUST also check fragment cycles (`expanding` set) and `MaxNodeDepth = 24` on every
+   expansion step.
+2. **Cumulative `Skeleton.rows` budget (`MaxSkeletonRows = 10 000`).** Every `Skeleton` node across
+   a single render pass draws its rendered `.fuaran-skeleton-row` count from ONE shared budget
+   initialized to `10 000`. Once exhausted, further rows are omitted and the `.fuaran-skeleton`
+   wrapper carries `data-fuaran-skeleton-truncated="true"`.
+
+---
+
+### 21.12 Host theme parsing (normative)
+
+Any host exposing `Theme.fromJson` (and every host's `ThemeManifest.ofJson` AST walker) MUST
+enforce `MaxJsonDepth = 256` on nesting and parse numeric literals under invariant (`.`) decimal
+culture regardless of the host process locale.
 
 ## 22. Render-time safety floor (normative renderer obligation)
 
