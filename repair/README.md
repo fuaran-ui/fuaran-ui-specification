@@ -29,11 +29,7 @@ One more real emission is a case here: `repair-wrong-type-close-eval-emission`, 
 motivated `wrong-type-close` (a `}` closing the root children array at the end of the document). It
 comes from an evaluation run rather than the stored set, so its input lives in this directory.
 
-The nine real emissions of the `stored-emissions/` family that the catalogue repairs are cases here
-too, read from that family's directory; their repaired bytes live here. One of them
-(`stored-recovery-over-close-unique-62782c6f2c99a7da`), and the authored
-`repair-over-close-after-root`, are the §20.2 row 2 input class: a surplus closer after the root
-value, refused by strict decode and returned repaired with `over-close-unique` named.
+Seven real emissions of the `stored-emissions/` family remain `repaired` here (plus the two moved to `over-close-ambiguous` when Phase 3159 / D78 made `Box.role` optional at default `Group`), read from that family's directory. `repair-over-close-after-root` is the §20.2 row 2 input class: a surplus closer after the root value, refused by strict decode and returned repaired with `over-close-unique` named.
 
 ## Hand-authored
 

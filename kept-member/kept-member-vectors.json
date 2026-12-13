@@ -47,8 +47,8 @@
     {
       "id": "kept-stays-with-its-own-node",
       "rule": "D45 q1, the object-local rule: a parent's kept member and a child's kept member each stay on their own object; neither moves",
-      "input": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":\"child\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":\"parent\"}}",
-      "canonical": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":\"child\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":\"parent\"}}"
+      "input": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":\"child\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":\"parent\"}}",
+      "canonical": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":\"child\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":\"parent\"}}"
     },
     {
       "id": "kept-dollar-key",
@@ -673,31 +673,31 @@
     {
       "id": "removenode-removes-the-node-and-its-kept-members",
       "rule": "D45 q4: RemoveNode removes the node's kept members with it; the parent's stay",
-      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}},{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}",
+      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}},{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":2}}",
       "op": "{\"$type\":\"RemoveNode\",\"target\":\"h\"}",
       "expected": {
         "verdict": "accept",
-        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":2}}"
       }
     },
     {
       "id": "insertchild-keeps-the-parent-and-brings-the-child",
       "rule": "D45 q4: a child-structure op touches no kept member of the parent, and the inserted child keeps its own",
-      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}",
+      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\"}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":2}}",
       "op": "{\"$type\":\"InsertChild\",\"child\":{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}},\"parentId\":\"card\"}",
       "expected": {
         "verdict": "accept",
-        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\"}},{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\"}},{\"id\":\"c\",\"kind\":{\"$type\":\"Heading\",\"level\":2,\"text\":\"Hi\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":2}}"
       }
     },
     {
       "id": "reorderchildren-keeps-every-kept-member",
       "rule": "D45 q1+q4: reordering moves each child with its own kept members; the parent's stay",
-      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}},{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}",
+      "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}},{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":2}}",
       "op": "{\"$type\":\"ReorderChildren\",\"newOrder\":[\"m\",\"h\"],\"parentId\":\"card\"}",
       "expected": {
         "verdict": "accept",
-        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3},{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\",\"yyy\":2}}"
+        "tree": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"Revenue\",\"value\":{\"$type\":\"Static\",\"value\":1}},\"www\":3},{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":1}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\",\"yyy\":2}}"
       }
     },
     {
@@ -1004,7 +1004,7 @@
       "id": "closed-refuses-kept-discriminated-in-a-child",
       "rule": "D45 q4 (ii): the refusal walks the whole tree; the path names the child node's member",
       "policy": "closed-no-escape-hatches",
-      "input": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":{\"$type\":\"Mount\"}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Card\"}}",
+      "input": "{\"id\":\"card\",\"kind\":{\"$type\":\"Box\",\"children\":[{\"id\":\"h\",\"kind\":{\"$type\":\"Heading\",\"level\":1,\"text\":\"Sales\",\"zzz\":{\"$type\":\"Mount\"}}}],\"layout\":{\"$type\":\"Flex\",\"direction\":\"Vertical\"},\"role\":\"Section\"}}",
       "outcome": "refuse",
       "expectedErrorCode": "KIND_NOT_ADMITTED",
       "expectedPath": "$.kind.children[0].kind.zzz"

@@ -383,13 +383,9 @@
         "code": "INVALID_JSON",
         "path": "$"
       },
-      "outcome": "repaired",
-      "applied": [
-        "over-close-unique"
-      ],
-      "expectedFile": "repair/stored-recovery-over-close-unique-62782c6f2c99a7da.expected.json",
-      "repairedDecodes": "accept",
-      "description": "a real model emission from the stored-emissions family, repaired by over-close-unique; its surplus closer falls after the root value (WIRE_FORMAT 20.2 row 2)"
+      "outcome": "not-repairable",
+      "reason": "over-close-ambiguous",
+      "description": "a real model emission from the stored-emissions family ending in '},\"role\":\"Group\"}}}': under Phase 3159 (D78) `Box.role` omits at default 'Group', so dropping either closing brace decodes clean (owning 'role' on Box vs as a kept member on Flex) and over-close-unique refuses as over-close-ambiguous (§28.2.2)"
     },
     {
       "id": "stored-recovery-over-close-unique-f0fd79a8d930022a",
@@ -398,13 +394,9 @@
         "code": "INVALID_JSON",
         "path": "$"
       },
-      "outcome": "repaired",
-      "applied": [
-        "over-close-unique"
-      ],
-      "expectedFile": "repair/stored-recovery-over-close-unique-f0fd79a8d930022a.expected.json",
-      "repairedDecodes": "accept",
-      "description": "a real model emission from the stored-emissions family, repaired by over-close-unique"
+      "outcome": "not-repairable",
+      "reason": "over-close-ambiguous",
+      "description": "a real model emission from the stored-emissions family ending in '},\"role\":\"Group\"}}}': under Phase 3159 (D78) `Box.role` omits at default 'Group', so dropping either closing brace decodes clean and over-close-unique refuses as over-close-ambiguous (§28.2.2)"
     },
     {
       "id": "stored-recovery-wrong-type-close-e2f772948e7b9420",

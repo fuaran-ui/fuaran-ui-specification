@@ -190,20 +190,32 @@
       "mapped": false,
       "cases": [
         {
-          "case": "Dashboard",
-          "token": "Dashboard"
-        },
-        {
-          "case": "Card",
-          "token": "Card"
-        },
-        {
           "case": "Group",
           "token": "Group"
         },
         {
-          "case": "Separator",
-          "token": "Separator"
+          "case": "Section",
+          "token": "Section"
+        },
+        {
+          "case": "Main",
+          "token": "Main"
+        },
+        {
+          "case": "Navigation",
+          "token": "Navigation"
+        },
+        {
+          "case": "Aside",
+          "token": "Aside"
+        },
+        {
+          "case": "Header",
+          "token": "Header"
+        },
+        {
+          "case": "Footer",
+          "token": "Footer"
         }
       ]
     },
