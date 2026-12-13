@@ -134,6 +134,7 @@
     { "code": "FUARAN195", "severity": "Error", "cases": ["DrawingHandleBoundsInvalid"], "messageShape": "drawing '<nodeId>' handles[0] ('<handleId>') <axis> has invalid bounds: <detail> — supply finite ordered bounds containing any explicit coordinate baseline (Phase 3077)" },
     { "code": "FUARAN196", "severity": "Error", "cases": ["DrawingHandleParamInvalid"], "messageShape": "drawing '<nodeId>' handles[0] ('<handleId>') has invalid parameter: <detail> — step and hitRadius must be finite and strictly positive (Phase 3077)" },
     { "code": "FUARAN197", "severity": "Error", "cases": ["DrawingHandleDuplicateStateKey"], "messageShape": "drawing '<nodeId>' binds stateKey '<stateKey>' on multiple interactive drawing slots () — every handle axis and manipulation channel on a drawing must target a distinct state key (Phase 3077)" },
-    { "code": "FUARAN198", "severity": "Error", "cases": ["DrawingHandlesViewBoxDegenerate"], "messageShape": "drawing '<nodeId>' declares handles over a degenerate viewBox (width=0, height=0) — coordinate inversion requires a finite viewBox with strictly positive width and height (Phase 3077)" }
+    { "code": "FUARAN198", "severity": "Error", "cases": ["DrawingHandlesViewBoxDegenerate"], "messageShape": "drawing '<nodeId>' declares handles over a degenerate viewBox (width=0, height=0) — coordinate inversion requires a finite viewBox with strictly positive width and height (Phase 3077)" },
+    { "code": "FUARAN199", "severity": "Error", "cases": ["MainLandmarkDuplicateOrNested"], "messageShape": "node '<nodeId>' declares BoxRole.Main which <reason> — a document/mount scope may contain at most one statically non-hidden main landmark and it must not nest inside another main landmark (Phase 3159)" }
   ]
 }

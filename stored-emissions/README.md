@@ -50,14 +50,15 @@ returns byte-identical text, identical ids and identical refusals on both hosts 
 316 emissions are repaired, and 282 of those then decode.
 
 A fixture whose `repair.applied` is non-empty is one of those documents. Its `verdict` is the strict
-answer, `INVALID_JSON` at `$`. One of the four `over-close-unique` fixtures
-(`stored-recovery-over-close-unique-62782c6f2c99a7da`) is worth reading beside 20.2 row 2: its
-surplus closer falls after the root value, so the strict parser sees **content after the root
-value** and refuses it, exactly as row 2 requires, and `repair` returns it repaired with
-`over-close-unique` named. Catalogue version 2 (Phase 1961) added `wrong-type-close`, and one
-fixture samples it: `stored-recovery-wrong-type-close-e2f772948e7b9420`, a children array that lost its `]`
-before a `}`, repaired and then refused by the strict decoder for a schema reason. The `repair/`
-family pins the repaired bytes of all nine.
+answer, `INVALID_JSON` at `$`. Four `over-close-unique` fixtures entered this sample; two
+(`0d54ea00073bcb90`, `31d910c889f944bb`) remain repaired, while `62782c6f2c99a7da` and
+`f0fd79a8d930022a` (both ending `},"role":"Group"}}}`) moved to `not-repairable` /
+`over-close-ambiguous` under D78 (Phase 3159) because omitting default `BoxRole.Group` makes both
+candidate brace deletions decode clean (assigning `role` to `Box` vs as a kept member on `Flex`).
+Catalogue version 2 (Phase 1961) added `wrong-type-close`, and one fixture samples it:
+`stored-recovery-wrong-type-close-e2f772948e7b9420`, a children array that lost its `]` before a
+`}`, repaired and then refused by the strict decoder for a schema reason. The `repair/` family pins
+the repaired bytes.
 
 ## Regenerating
 

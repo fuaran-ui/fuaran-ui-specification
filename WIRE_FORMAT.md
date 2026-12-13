@@ -534,7 +534,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 <!-- fuaran:spec-kinds -->
 | `kind.$type` | Recovered category | Fields (hoisted under `$type`) | Notes |
 |---|---|---|---|
-| `Box` | _Layout_ | `breakBefore?=false`, `children`, `heading?`, `keepTogether?=false`, `layout`, `role` | `layout` names how children arrange, `role` what the container means (element, ARIA landmark, chrome). See "The `Box` container" below. |
+| `Box` | _Layout_ | `breakBefore?=false`, `children`, `heading?`, `keepTogether?=false`, `layout`, `role?=Group` | `layout` names how children arrange, `role` what the container means (element, ARIA landmark, chrome). See "The `Box` container" below. |
 | `Disclosure` | _Layout_ | `children`, `defaultOpen`, `heading`, `onToggle?`, `open` |  |
 | `Modal` | _Layout_ | `anchor?`, `children`, `dismissable?=true`, `heading?`, `modality?=Modal`, `onDismiss?`, `open` |  |
 | `ScrollArea` | _Layout_ | `children`, `maxHeight?`, `maxWidth?`, `orientation` |  |
@@ -545,6 +545,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Badge` | _Display_ | `label`, `variant?=Neutral` |  |
 | `Callout` | _Display_ | `body`, `dismissable?=false`, `heading?`, `icon?`, `tone?=Default` |  |
 | `CodeBlock` | _Display_ | `code`, `copyable?=true`, `highlightLines?=[]`, `language`, `lineNumbers?=false` | The parity-checked render is a deterministic `<pre><code>`; for an F* or F# `language` the reference renderers also emit a deterministic highlighting tier (class-only `tok-*` spans, optional for other hosts — see `render-fidelity.json`); any richer highlighting is a client-only post-hydration enhancement, outside the cross-host byte-diff. |
+| `Divider` | _Display_ | `label?`, `orientation?=Horizontal` |  |
 | `Drawing` | _Display_ | `description?`, `handles?=[]`, `manipulation?`, `shapes`, `style`, `title?`, `viewBox` |  |
 | `Embed` | _Display_ | `aspectRatio?=Natural`, `permissions?=[]`, `src`, `title` |  |
 | `Fact` | _Display_ | `emphasis?=false`, `help?`, `icon?`, `label`, `reference?`, `tone?=Default`, `value` |  |
@@ -584,24 +585,24 @@ Every `kind.$type` is unique among the node kinds. The former `Grid` collision (
 
 A primitive's spec fields are emitted **directly under `$type`**, with no `spec` wrapper (e.g. `Markdown` → `{"$type":"Markdown","text":…}`; `Box` → `{"$type":"Box","children":[…],"layout":…,"role":…}`). `Filters` carries an `"items"` array. The corpus is the exhaustive reference for each spec's field set – read `nodes/<id>.json` for the canonical shape of each.
 
-#### The `Box` container (Phase 390 / 459)
+#### The `Box` container (Phase 390 / 459 / 3159)
 
-The four container near-synonyms (`Stack` / `GridLayout` / `Dashboard` / `Card`) are unified into a single **`Box`** kind, whose **`layout`** names how children arrange and whose **`role`** names what the container means (driving the HTML element, ARIA landmark, and `fuaran-*` chrome). `BoxSpec` carries `children` (required), `layout` (required), `role` (required), and an optional `heading` (emitted only when `Some` – the `Card` heading), plus the two Phase 1473 print-break booleans `keepTogether` / `breakBefore`, each omitted at `false` (see "Print break control" below):
+The four container near-synonyms (`Stack` / `GridLayout` / `Dashboard` / `Card`) are unified into a single **`Box`** kind, whose **`layout`** names how children arrange and whose **`role`** names the semantic HTML landmark (`Group` | `Section` | `Main` | `Navigation` | `Aside` | `Header` | `Footer`). `BoxSpec` carries `children` (required), `layout` (required), `role` (optional on wire, omitted at default `"Group"`), and an optional `heading` (emitted only when `Some`), plus the two Phase 1473 print-break booleans `keepTogether` / `breakBefore`, each omitted at `false` (see "Print break control" below):
 
 ```json
-{"$type":"Box","breakBefore":<bool?>,"children":[…],"heading":<TextSource?>,"keepTogether":<bool?>,"layout":{…},"role":"Group"|"Card"|"Dashboard"|"Separator"}
+{"$type":"Box","breakBefore":<bool?>,"children":[…],"heading":<TextSource?>,"keepTogether":<bool?>,"layout":{…},"role":"Group"|"Section"|"Main"|"Navigation"|"Aside"|"Header"|"Footer"}
 ```
 
 `layout` is a discriminated object:
 
-- `{"$type":"Flex","direction":"Vertical"|"Horizontal","gap":<int?>,"wrap":<bool>}` – `gap` omitted when `None`. (`direction` + `wrap` required.)
+- `{"$type":"Flex","direction":"Vertical"|"Horizontal","gap":<int?>,"wrap":<bool?>}` – `gap` omitted when `None`, `wrap` omitted when `false`. (`direction` required.)
 - `{"$type":"Grid","cols":<int>,"gap":<int?>,"templateColumns":<string?>}` – `gap` / `templateColumns` omitted when `None`. (`cols` required; a `Some templateColumns` supersedes `cols`.) Fills by ROW.
 - `{"$type":"Masonry","cols":<int>,"gap":<int?>}` – `gap` omitted when `None`. (`cols` required and POSITIVE; there is no `templateColumns` twin.) Fills by COLUMN — see §3.6.7, which makes the realising CSS normative.
 - `{"$type":"Auto"}` – responsive auto-tile (the retired `Dashboard`'s renderer-owned behaviour; no author column count).
 
-The four canonical corners (byte-exact): `stack` → `{layout:{$type:Flex,direction,wrap},role:"Group"}`; `gridLayout` → `{layout:{$type:Grid,cols},role:"Group"}`; `dashboard` → `{layout:{$type:Auto},role:"Dashboard"}`; `card` → `{layout:{$type:Flex,Vertical,false},heading,role:"Card"}`. See `nodes/stack-1.json`, `nodes/glayout-1.json`, `nodes/dash-empty.json`, `nodes/card-1.json`.
+Visual card chrome is orthogonal on `Node.Style` (`surface:"Region"`, `appearance:"Outline"`), and every `BoxRole` honours `BoxSpec.Layout`. `stack` / `gridLayout` emit `Group` (`role` omitted); `dashboard` emits `{"layout":{"$type":"Auto"},"role":"Section"}` (`accessibility.role:"region"`); `card` emits `{"layout":{"$type":"Flex","direction":"Vertical"},"heading":…,"role":"Section"}` with `style:{"appearance":"Outline","surface":"Region"}`. See `nodes/stack-1.json`, `nodes/glayout-1.json`, `nodes/dash-empty.json`, `nodes/card-1.json`, and `nodes/box-landmarks-1.json`.
 
-**Retired container tags are rejected, as are `Spacer` / `Divider`.** The four superseded container `$type` tags (`Stack` / `GridLayout` / `Dashboard` / `Card`) and the superseded `Table` tag are **hard-retired (Phase 673)**: a bare `"$type":"Stack"` is a decode error, not an upgrade. They briefly decode-upgraded to `Box` / `DataGrid` for permalink and op-stream compatibility; that seam was removed once measurement showed nothing depended on it (no persisted artefact carried the tags, and across 6,561 eval runs no model emitted one without being taught it). This restores §1.1's stated 0.2.0 posture — *retired vocabulary is a hard decode error, not a deprecation* — which the upgrade seam had quietly contradicted. The two leaf display primitives `Spacer` and `Divider` were **hard-retired (Phase 459) with no legacy seam**: `Spacer` → the container `gap`; `Divider` → a childless `Box` with `role:"Separator"` (`<hr>`/`role="separator"`; `DividerSpec.Orientation` → the box's `layout` axis, `DividerSpec.Label` → the box's `heading`). A bare `"$type":"Spacer"` / `"Divider"` is rejected (`UNKNOWN_DU_CASE`), and the corpus carries no Spacer/Divider fixtures.
+**Retired container tags stay rejected, while legacy `BoxRole` values lower under §16 and `Divider` is promoted (Phase 3159).** The four superseded container `$type` tags (`Stack` / `GridLayout` / `Dashboard` / `Card`) and the superseded `Table` tag remain **hard-retired (Phase 673)**: a bare `"$type":"Stack"` is a decode error, not an upgrade. `Spacer` remains retired (`BoxSpec.Layout` `gap`). Phase 3159 promotes `Divider` out of `BoxRole.Separator` back to leaf **`NodeKind.Divider`** (`{"$type":"Divider","label":<TextSource?>,"orientation"?:"Horizontal"|"Vertical"}`, `orientation` omitted at `"Horizontal"`), and replaces `BoxRole.Dashboard | Card | Separator` with semantic HTML landmarks (single-`<main>` per document/mount scope enforced by `FUARAN199`). Under §16 lenient decode, `"Box"` objects carrying legacy `"role":"Dashboard"|"Card"|"Separator"` lower to `Section+Auto`, `Section` + unset `Region`/`Outline`, and childless `Divider` respectively; strict enum positions (`BoxRole` directly, e.g. `UpdateProp`) accept only the 7 canonical landmark roles.
 
 #### Selecting a case — `match` and `when` (Phases 392, 768, 1535)
 
@@ -739,7 +740,7 @@ rendering is PAGED.** `BoxSpec` carries `keepTogether` and `breakBefore`; `DataG
 what it was before this vocabulary existed.
 
 ```json
-{"$type":"Box","children":[…],"heading":"Totals","keepTogether":true,"layout":{…},"role":"Card"}
+{"$type":"Box","children":[…],"heading":"Totals","keepTogether":true,"layout":{…},"role":"Section"}
 {"$type":"DataGrid","columns":[…],"repeatHeader":true,"rowKeyField":"line","source":{…}}
 ```
 
@@ -814,7 +815,7 @@ The Wave-43 "last-10%" primitives, canonical shapes pinned by the named fixtures
 
 - **`Image`** (Display) – `{"$type":"Image","alt":<TextSource>,"aspectRatio"?:<ImageAspect>,"caption"?:<TextSource>,"expandable"?:<bool>,"fit"?:<ImageFit>,"loading"?:<ImageLoading>,"src":<Binding>,"srcSet"?:[<SrcSetEntry>,…],"variant":"Default"|"Avatar"|"Rounded"}`. `src` is a `Binding<string>`; the renderer routes it through the §19 URL-scheme floor – sanitisation is a render-time obligation, not a wire constraint, so a URL that fails the floor is still a valid wire document. `alt` is mandatory. Phase 1077 added the three presentation slots, each omitted-when-default on both boundaries – see §3.6.2 for their rules. Phase 1078 added `caption`, which is optional content rather than a presentation token and is omitted when absent (rule 4) – see §3.6.3. Phase 1080 added `srcSet`, a list of alternate renditions omitted when EMPTY – see §3.6.4. Phase 1079 added `expandable`, a bool omitted when `false` that declares the full asset is reachable from the rendered image – see §3.6.5 for the anchor a host MUST emit for it. See `nodes/image-1.json` (none of the five, the pre-phase shape), `nodes/image-presentation-1.json` (all three presentation slots off-default), `nodes/image-caption-1.json` / `nodes/image-caption-i18n-1.json` (the caption, `Literal` and `I18n`), and `nodes/image-srcset-1.json` (three candidates), `nodes/image-expandable-1.json` (the expansion declaration) and `nodes/image-expandable-figure-1.json` (expandable + caption + srcSet on one node).
 - **`List`** (Display) – `{"$type":"List","items":[<TextSource>,…],"ordered":<bool>}`. See `nodes/list-1.json`.
-- **`Divider`** – **retired (Phase 459)** into a childless `Box` with `role:"Separator"` (see "The `Box` container" above). A bare `"$type":"Divider"` is rejected (`UNKNOWN_DU_CASE`); there is no `divider-1.json` fixture.
+- **`Divider`** (Display, promoted Phase 3159 out of `BoxRole.Separator`) – `{"$type":"Divider","label":<TextSource?>,"orientation"?:"Horizontal"|"Vertical"}`. `orientation` omits at `"Horizontal"`; `label` omits when `None`. Unlabelled horizontal renders `<hr class="fuaran-divider fuaran-divider-horizontal">`; vertical renders `<div role="separator" aria-orientation="vertical" class="fuaran-divider fuaran-divider-vertical">`; labelled renders `<div role="separator" class="fuaran-divider fuaran-divider-{horizontal|vertical} fuaran-divider-labelled">` holding `<span class="fuaran-divider-label">…</span>`. See `nodes/divider-1.json` and `nodes/divider-labelled-1.json`.
 - **`Toast`** (Display) – `{"$type":"Toast","dismissable"?:<bool>,"message":<TextSource>,"open":<Binding>,"tone"?:<ToneVariant>}`. 0.2.0: `dismissable` is omitted-when-**TRUE** (a toast is dismissable unless said otherwise – the one inverted default in §3.6's table). See `nodes/toast-1.json`.
 - **`Modal`** (Layout) – `{"$type":"Modal","anchor"?:<string>,"children":[<Node>,…],"dismissable":<bool>,"heading"?:<TextSource>,"modality"?:"Modal"|"Popover","onDismiss"?:<Action>,"open":<Binding>}`. `onDismiss` is a **wire-survivable `Action`** (like `FormSpec.onSubmit` – encoded as the action value, not a `<closure>` sentinel), OPTIONAL since Phase 426: omitted, a dismissable modal falls to the write-back default (dismiss writes `false` to a writable `open` slot). `heading` omitted when `None`. `modality` selects WHICH overlay the node is and is **omitted at `"Modal"`** (Phase 1119, §3.6.11), so every document written before that release is byte-unchanged; `anchor` is a NodeId meaningful for `"Popover"` only. See `nodes/modal-1.json`, `nodes/popover-anchored-1.json` and `nodes/popover-open-1.json`.
 - **`ScrollArea`** (Layout) – `{"$type":"ScrollArea","children":[<Node>,…],"orientation":"Vertical"|"Horizontal"|"Both","maxHeight"?:<int>,"maxWidth"?:<int>}`. The pixel bounds omit when `None`. See `nodes/scroll-1.json`.
@@ -2115,7 +2116,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 <!-- fuaran:spec-enums -->
 - `Appearance`: `"Auto"` / `"Plain"` / `"Subtle"` / `"Outline"` / `"Solid"`
 - `BadgeVariant`: `"Neutral"` / `"Brand"` / `"Success"` / `"Warning"` / `"Critical"` / `"Info"`
-- `BoxRole`: `"Dashboard"` / `"Card"` / `"Group"` / `"Separator"`
+- `BoxRole`: `"Group"` / `"Section"` / `"Main"` / `"Navigation"` / `"Aside"` / `"Header"` / `"Footer"`
 - `ButtonVariant`: `"Primary"` / `"Secondary"` / `"Tertiary"` / `"Destructive"`
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
@@ -2265,7 +2266,7 @@ read-compat):
 | `multiple` | `bool` | `false` | `FileUploadSpec`, `SelectSpec` |  |
 | `neverControllable` | `bool` | `false` | `Affordance` |  |
 | `ordered` | `bool` | `false` | `ListSpec` |  |
-| `orientation` | `Orientation` | `Horizontal` | `FormFieldKind.SegmentedChoice`, `TabsSpec` | `TabsSpec` and, since Phase 2300, `FormFieldKind.SegmentedChoice` — whose decoder restored `Horizontal` on absence since Phase 460 while the encoder still emitted it; rule 1 declares the default, so the encoder now omits it too. `Flex.direction` is NOT in this table: a flex axis has no identity (a corpus prior is not a default). |
+| `orientation` | `Orientation` | `Horizontal` | `DividerSpec`, `FormFieldKind.SegmentedChoice`, `TabsSpec` | `TabsSpec` and, since Phase 2300, `FormFieldKind.SegmentedChoice` — whose decoder restored `Horizontal` on absence since Phase 460 while the encoder still emitted it; rule 1 declares the default, so the encoder now omits it too. `Flex.direction` is NOT in this table: a flex axis has no identity (a corpus prior is not a default). |
 | `patterns` | `string[]` | `[]` | `Affordance` |  |
 | `permissions` | `EmbedPermission[]` | `[]` | `EmbedSpec` |  |
 | `polarity` | `TrendPolarity` | `HigherIsBetter` | `MetricComparison` |  |
@@ -2274,6 +2275,7 @@ read-compat):
 | `repeatHeader` | `bool` | `false` | `DataGridSpec` |  |
 | `required` | `bool` | `false` | `FormField` |  |
 | `reset` | `bool` | `false` | `DrawingManipulation` |  |
+| `role` | `BoxRole` | `Group` | `BoxSpec` |  |
 | `role` | `StyleRole` | `None` | `SemanticStyle` |  |
 | `size` | `IconSize` | `Medium` | `IconSpec` |  |
 | `srcSet` | `SrcSetEntry[]` | `[]` | `ImageSpec` |  |
@@ -2527,6 +2529,9 @@ objects). A shape is coerced only when the foreign shape can denote **exactly on
 | embedded `Transform` **source slot** carrying a `State`/`Static`/`Bound` binding **envelope** | `{"$type":"State","defaultValue":[…],"key":…}` | the wrapped data itself – the envelope unwraps to its `defaultValue` (else `value`) BEFORE the columnar decode (initial-snapshot semantics; a LIVE state-sourced Transform is deliberately future charter work, not this). **A wrapper carrying NEITHER payload member is ACCEPTED since fuaran#1085**: `{"$type":"State","key":k}` in a Transform's source slot is a LIVE source over the EMPTY initial snapshot, exactly as a `Selection` / `Query` source already was. It used to refuse downstream (`reject/reject-transform-source-empty-wrapper`, retired), which was correct while nothing else could fill the slot; under §24.4 a SIBLING reader's declaration fills it, so the refusal was rejecting the most direct spelling of "I read this key and carry no data of my own" — the spelling `FUARAN106`'s own remedy text tells an author to write, and the one the shared-data-source charter's pair was written in. A default-less source that nothing seeds and nothing writes therefore derives over an empty table; that silent zero is named at authoring time by `FUARAN105`, where the key and the remedy can be named, and not at render time where neither can. **An EMPTY array payload (`"defaultValue": []`) is the EMPTY TABLE, not a malformed one** — an initially-empty live collection ("count the requests in an empty log") is a complete intent with zero rows and no columns to infer, and it is the spelling a live source used for "I read this key and carry no data of my own" while the bare wrapper was still refused. The two spellings are ONE dialect now and decode to the same live source; each still re-encodes to its own bytes, so neither is normalised into the other. Since §24.4 that spelling is what lets a Transform derive over a slot a SIBLING reader seeds; it declares nothing itself. Read this way by the reference host since 0.23.1, unspecified until fuaran#1075 and therefore refused by a second conformant host for a year — the divergence a rule stated on one implementation and not in the format always eventually produces. Pinned by `nodes/shared-source-seeded-pair`, which keeps the `[]` spelling deliberately: the corpus is a shared gate and the bare form's polyglot adoption is later work, so respelling it here would redden a host that decodes it today. Observed cross-family in the Tier-D pilot (claude, gemini, kimi). Pinned by `lenient/lenient-transform-source-state-rows`. fuaran#815; 2026-08-13; empty-payload rule fuaran#1075, 2026-08-27 |
 | embedded `Transform` source as **row-major** rows | `[{"dept":"ops","amount":100},…]` | the canonical columnar `{"columns":{…}}` – transposed with the FIRST row's key set (sorted), absent cells null; ragged / mixed-type rows still refuse didactically downstream. Pinned by `lenient/lenient-transform-source-rowmajor`. fuaran#815; 2026-08-13 |
 | grid column `kind` tagged `{"$type":"Pill"}` **carrying** `map` / `toneMap` / `tones` | `{"$type":"Pill","field":"status","map":{…}}` | `{"$type":"TonedPill","field":"status","map":{…}}` – "pill" is the word for the thing, so the declarative tone rule arrives under the closure case's tag. Unambiguous: a closure `Pill` carries only `labelFn`/`toneFn` and can never carry a tone map. **This coercion prevents silent data loss**, not merely a parse failure: before Phase 750 the extra keys were accepted and DISCARDED, so the author's whole intent vanished with no error at any host. 2026-07-30 |
+| `Box` with legacy `"role":"Dashboard"` | `{"$type":"Box","layout":…,"role":"Dashboard",…}` | `{"$type":"Box","layout":{"$type":"Auto"},"role":"Section",…}` – never `Main` (avoids triggering `FUARAN199` on legacy multi-panel docs). 2026-12-13 (Phase 3159, D78) |
+| `Box` with legacy `"role":"Card"` | `{"$type":"Box","role":"Card",…}` | `{"$type":"Box","role":"Section",…}` with node `style` `surface:"Region"` and `appearance:"Outline"` supplied wherever absent or `"Auto"` (explicit non-Auto `surface`/`appearance` preserved). 2026-12-13 (Phase 3159, D78) |
+| childless `Box` with legacy `"role":"Separator"` | `{"$type":"Box","children":[],"role":"Separator","heading":<h?>,"layout":<l>}` | `{"$type":"Divider","label":<h?>,"orientation":"Horizontal"\|"Vertical"}` (`Vertical` when `layout` is `Flex` `Vertical`, else `Horizontal`; omitted at `"Horizontal"`). Non-empty `children` refuses with `WRONG_TYPE` at `$.kind.children`. 2026-12-13 (Phase 3159, D78) |
 
 Refused, per the law: the value→label **map** form (`"options": {"A":"Alpha"}`) – JSON object key
 order IS meaningful for a displayed option list (contrast `params`, a keyed set, where the map is
@@ -3033,8 +3038,8 @@ looser walker than its records would get wrong).
 is the one thing `Grid` structurally cannot say:
 
 ```json
-{"id":"masonry-1","kind":{"$type":"Box","children":[…],"layout":{"$type":"Masonry","cols":3},"role":"Group"}}
-{"id":"masonry-gap","kind":{"$type":"Box","children":[…],"layout":{"$type":"Masonry","cols":4,"gap":16},"role":"Group"}}
+{"id":"masonry-1","kind":{"$type":"Box","children":[…],"layout":{"$type":"Masonry","cols":3}}}
+{"id":"masonry-gap","kind":{"$type":"Box","children":[…],"layout":{"$type":"Masonry","cols":4,"gap":16}}}
 ```
 
 `cols` is REQUIRED; `gap` is an optional pixel spacing omitted at absence (rule 4), exactly as on
@@ -3054,7 +3059,7 @@ refinement of a track model.
 and the declared `gap` reaching `column-gap`. On an HTML host that is:
 
 ```html
-<div class="fuaran-layout-masonry" style="column-count:3">…</div>
+<div class="fuaran-kind-masonry fuaran-box-group fuaran-layout-masonry" style="column-count:3">…</div>
 ```
 
 Naming the mechanism rather than the intent is deliberate, and it follows §3.6.5's lesson: a slot
@@ -5986,7 +5991,7 @@ invalidates the projection is made. The prose in the third column stays authored
 membership and verdict, not wording. The four rows this repair removed (`NodeKind.Layout`,
 `.Display`, `.Input`, `.Visualisation`) were the category wrappers Phase 692 deleted, and the three
 tables that followed them were headed by `LayoutKind` / `DisplayKind` / `InputKind`, DUs that no
-longer exist; `NodeKind` is flat, and its 43 rows are below._
+longer exist; `NodeKind` is flat, and its 44 rows are below._
 
 **`NodeKind`**
 
@@ -6004,6 +6009,7 @@ longer exist; `NodeKind` is flat, and its 43 rows are below._
 | `NodeKind.Stepper` | partial | – |
 | `NodeKind.SummaryList` | survivable | – |
 | `NodeKind.Disclosure` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot |
+| `NodeKind.Divider` | survivable | – |
 | `NodeKind.Modal` | survivable | – (both Phase 1119 members are plain wire data: `modality` a bare enum, `anchor` a string) |
 | `NodeKind.ScrollArea` | survivable | – |
 | `NodeKind.Heading` | survivable | – |
@@ -6434,7 +6440,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->337<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->339<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7411,11 +7417,11 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->896<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->306<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->906<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->309<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->337<!-- /fuaran:count --> `reject`,
-<!-- fuaran:count kind=lenient-accept -->93<!-- /fuaran:count --> `lenient-accept`,
+<!-- fuaran:count kind=reject -->339<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=lenient-accept -->98<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
 <!-- fuaran:count kind=elicitation-round-trip -->7<!-- /fuaran:count --> `elicitation-round-trip`,

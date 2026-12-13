@@ -225,6 +225,27 @@
         ]
       ],
       "note": "Dead intent: the flag is not wrong, it is inert. A host that says 'invalid' would be misreporting it."
+    },
+    "FUARAN199": {
+      "mustConvey": [
+        [
+          "main"
+        ],
+        [
+          "at most one",
+          "duplicate",
+          "nest",
+          "more than one",
+          "multiple"
+        ],
+        [
+          "document",
+          "mount",
+          "scope",
+          "landmark"
+        ]
+      ],
+      "note": "Phase 3159 single-<main> landmark check: every message must identify the Main landmark, why multiple/nested Mains violate the constraint, and the document/mount/landmark scope."
     }
   }
 }

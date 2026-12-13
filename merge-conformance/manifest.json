@@ -10,7 +10,7 @@
       "aOpsFile": "fold-disjoint.a.ops.json",
       "bOpsFile": "fold-disjoint.b.ops.json",
       "expectedFile": "fold-disjoint.expected.json",
-      "outcomeHash": "8657f07ed7d2ff6428b95c64913153a3d129ce7e38648096d6c65d629b60d35d",
+      "outcomeHash": "be700946d6d85f72a3ee3a659383cc02a532edd208ee655e520acccef91f089d",
       "description": "Retones of two different panes — independent under Core's footprint, so the fold composes them"
     },
     {
@@ -20,7 +20,7 @@
       "aOpsFile": "fold-style-fields.a.ops.json",
       "bOpsFile": "fold-style-fields.b.ops.json",
       "expectedFile": "fold-style-fields.expected.json",
-      "outcomeHash": "1624e337745adbe95b61e686b89c385f3c2fd6556db8c5ed4ab1f86edb943383",
+      "outcomeHash": "08b098a7ff69e5ef9abe4bcf7e5d8121cea9d0ee9787892060fd3ef73854fbb0",
       "description": "Two style edits of one pane that change DIFFERENT fields (tone, voice): two slots, no conflict"
     },
     {
@@ -30,7 +30,7 @@
       "aOpsFile": "fold-insert-interleave.a.ops.json",
       "bOpsFile": "fold-insert-interleave.b.ops.json",
       "expectedFile": "fold-insert-interleave.expected.json",
-      "outcomeHash": "a80ded2fd16628751a7a5d3de2b65575c33fb8e460be775b03e423ffabc41937",
+      "outcomeHash": "b343bf1a89f27047ac636953c70ae721da81896657f041ccd161b831dee737f7",
       "description": "Both branches append a different node to one parent — an admitted InsertPositionClash, ordered by the declared child-order rule (NodeId ordinal)"
     },
     {
@@ -40,7 +40,7 @@
       "aOpsFile": "fold-insert-interleave-runs.a.ops.json",
       "bOpsFile": "fold-insert-interleave-runs.b.ops.json",
       "expectedFile": "fold-insert-interleave-runs.expected.json",
-      "outcomeHash": "e97f570d5722127c445064795470f1370c6389070f7c57b5578e9bcebc2bc4e5",
+      "outcomeHash": "42e3f68279d6bc5f84a57787b0adb97de33206281e3975a8d563c061099c43db",
       "description": "Each branch appends a run of two nodes under one parent — the runs keep their own order and merge by comparing heads ordinally"
     },
     {
@@ -50,7 +50,7 @@
       "aOpsFile": "fold-agreement-remove.a.ops.json",
       "bOpsFile": "fold-agreement-remove.b.ops.json",
       "expectedFile": "fold-agreement-remove.expected.json",
-      "outcomeHash": "4b7c3fdb572d3bbe80c72813b0a0622718b17e6d5a09130c1888e25f0df6d021",
+      "outcomeHash": "f4757848ce4972e59121870c2ead64d65c7124b6d8113a060901468ee164e6e0",
       "description": "Both branches remove the same pane — an agreement: the fold already holds the effect when it reaches the second removal"
     },
     {
@@ -60,7 +60,7 @@
       "aOpsFile": "fold-agreement-tone.a.ops.json",
       "bOpsFile": "fold-agreement-tone.b.ops.json",
       "expectedFile": "fold-agreement-tone.expected.json",
-      "outcomeHash": "fa7286cd3e800a2a0208acbb730e2f215102586a67c3e2f79cf7f3b18e7fd9b1",
+      "outcomeHash": "7b890bdec9eb9c41b173059b1640c589ddc51205996df500ae80793c6f6c12c4",
       "description": "Both branches set the same tone on the same pane — byte-identical ops, an agreement"
     },
     {
@@ -70,7 +70,7 @@
       "aOpsFile": "fold-move-and-source-edit.a.ops.json",
       "bOpsFile": "fold-move-and-source-edit.b.ops.json",
       "expectedFile": "fold-move-and-source-edit.expected.json",
-      "outcomeHash": "abb167ac866a53de747c8f71f7e19300d6308c4e7f923e16e8a93dbe3224fee0",
+      "outcomeHash": "063f8b6a6d87584f1708d1b081c40f62bf36ea43109bf0fc0f7564f2ed8dd7b8",
       "description": "One branch moves a node out of a container while the other retones the container itself. The move writes only the container's child list, which the base-aware footprint declares as the container's kind slot (Phase 2651) and Core's child-list slot (Phase 2691), and the retone writes its style: different slots, no conflict, so the fold composes them"
     },
     {
@@ -80,7 +80,7 @@
       "aOpsFile": "fold-insert-and-container-restyle.a.ops.json",
       "bOpsFile": "fold-insert-and-container-restyle.b.ops.json",
       "expectedFile": "fold-insert-and-container-restyle.expected.json",
-      "outcomeHash": "45e63c185e8c6b89a14e8b4bce8279d9f189e5b169d27232a1c2de2b0d811651",
+      "outcomeHash": "dc37aaecc3b314a492ff43c133cf57fb23b80effe8cb0b0ab21c90ed8839880f",
       "description": "One branch appends a child to a container while the other retones the container itself. Under Core D246 (the 0.42.0 pin, Phase 2691) the insert writes the container's child-list slot and the retone its style: different slots, no conflict, so the fold composes them. Before the pin a structure write collided with every slot write of its node and the pair was refused"
     },
     {
@@ -90,7 +90,7 @@
       "aOpsFile": "fold-move-and-target-edit.a.ops.json",
       "bOpsFile": "fold-move-and-target-edit.b.ops.json",
       "expectedFile": "fold-move-and-target-edit.expected.json",
-      "outcomeHash": "d8642a978c78c8fc6f26ff910a175074763c50b67022bf7989ee5096da94f736",
+      "outcomeHash": "877ccf11acc39ade985ee6720e1a3918cf0285ea20cad06f484c2b895c856365",
       "description": "One branch moves a node while the other retones it in place. The move writes the moved node's position, which the base-aware footprint declares as its parent slot (Phase 2670), and the retone writes its style: two slots, no conflict, so the fold composes them"
     },
     {
@@ -100,7 +100,7 @@
       "aOpsFile": "fold-reorder-and-child-edit.a.ops.json",
       "bOpsFile": "fold-reorder-and-child-edit.b.ops.json",
       "expectedFile": "fold-reorder-and-child-edit.expected.json",
-      "outcomeHash": "288050629ca86cda3de462bc4e203c5feea3e6106edf42ad4b3b9c587882b5bb",
+      "outcomeHash": "da7c7dd4cdd1b10945dd261acefc9653f41dbdfa1e1dc2d1dd5012159de7708b",
       "description": "One branch reorders a parent's children while the other retones one of them. The reorder writes the parent's child list (its kind slot and Core's child-list slot) and reads each listed child only at its parent slot (Phase 2670), so the retone commutes with it and the fold composes them"
     },
     {
@@ -110,7 +110,7 @@
       "aOpsFile": "fold-reorder-and-insert.a.ops.json",
       "bOpsFile": "fold-reorder-and-insert.b.ops.json",
       "expectedFile": "fold-reorder-and-insert.expected.json",
-      "outcomeHash": "c74f9dffbf34bffed47225c42da11570e6eb2d89fcd905582665416a31717ce0",
+      "outcomeHash": "4a709f4f241a4e0ba78a2ff7ed53f65b7bcaadf3c8f7f39efb0dd6b659b25478",
       "description": "One branch reorders a parent's children while the other appends a child to it. Core reports the pair (the reorder writes the parent's child-list slot, which the insert writes too: a SlotClash, Core D246), and the policy admits it as a rebase (Phase 2671): the reorder is applied to the children the parent holds when the fold reaches it, so the reordered run keeps its declared order and the append follows it. The tree merge refuses this pair (ReorderVsStructural); the fold's answer is accepted by the 2026-11-10 ruling"
     },
     {
@@ -120,7 +120,7 @@
       "aOpsFile": "fold-reorder-and-remove.a.ops.json",
       "bOpsFile": "fold-reorder-and-remove.b.ops.json",
       "expectedFile": "fold-reorder-and-remove.expected.json",
-      "outcomeHash": "b5ae96c00a3bbc157cc0dc0010b12839991e797ad4bedde93acc88b180d1a5a8",
+      "outcomeHash": "1bfecd8124caec0be5f9435284258438e0a8ba81e58ea37b5c7941c263ff1b9a",
       "description": "One branch reorders a parent's children while the other removes one of them. Admitted as a rebase: the removed child is dropped from the reordered run, and the rest keep the declared order"
     },
     {
@@ -130,7 +130,7 @@
       "aOpsFile": "fold-reorder-and-move-in.a.ops.json",
       "bOpsFile": "fold-reorder-and-move-in.b.ops.json",
       "expectedFile": "fold-reorder-and-move-in.expected.json",
-      "outcomeHash": "e1d3f26e2ce2468105e8a1fc093cecbaa515cf04d24f8d62420c5304e613213d",
+      "outcomeHash": "b13428a83ce3316cfd573b0541ea4b178edd13636acb069c464451bb86bb4bac",
       "description": "One branch reorders a parent's children while the other moves a node into that parent. Admitted as a rebase: the moved node is an append, placed after the reordered run"
     },
     {
@@ -140,7 +140,7 @@
       "aOpsFile": "fold-reorder-and-move-out.a.ops.json",
       "bOpsFile": "fold-reorder-and-move-out.b.ops.json",
       "expectedFile": "fold-reorder-and-move-out.expected.json",
-      "outcomeHash": "67003f2e9307e89fc7c9d27f0a267b5c0cb75fffe2d8093c159bee48083f52ed",
+      "outcomeHash": "d1dfc24735acd71dca32d17fb2e1040f4ee00862d316d7496679343c2d4dc4a3",
       "description": "One branch reorders a parent's children while the other moves one of them to another parent. Admitted as a rebase: the moved child leaves the reordered run, as a removed one does"
     },
     {
@@ -150,7 +150,7 @@
       "aOpsFile": "fold-double-move-and-appends.a.ops.json",
       "bOpsFile": "fold-double-move-and-appends.b.ops.json",
       "expectedFile": "fold-double-move-and-appends.expected.json",
-      "outcomeHash": "a50abb7b6476c41b6ac7ec2fd643367ed526843a74d29b8dc822b0b7c9d3d58e",
+      "outcomeHash": "04e99f39f82424a5ced7685d44b561f1daa0feebd80f4c8a0a3e5ea84c92ffe8",
       "description": "Both branches move the same node into one parent, each beside an append of its own there. The two moves agree; the child-order rule lists the agreed node ONCE, where the merge of the two runs first reaches it, so the recorded reorder applies (before Phase 2671 it named the node twice and the fold faulted). The tree merge refuses this (ReorderVsStructural: the two child lists share a new id); the fold's answer is accepted by the 2026-11-10 ruling"
     },
     {
@@ -160,7 +160,7 @@
       "aOpsFile": "fold-agreed-move-and-edit.a.ops.json",
       "bOpsFile": "fold-agreed-move-and-edit.b.ops.json",
       "expectedFile": "fold-agreed-move-and-edit.expected.json",
-      "outcomeHash": "d8642a978c78c8fc6f26ff910a175074763c50b67022bf7989ee5096da94f736",
+      "outcomeHash": "877ccf11acc39ade985ee6720e1a3918cf0285ea20cad06f484c2b895c856365",
       "description": "Both branches move the same node to the same parent and one also retones it. The moves agree and the retone commutes with them. The tree merge refuses this (ConcurrentEdit on the moved node, which it reads as inserted by both sides with different content); the fold's answer is accepted by the 2026-11-10 ruling"
     },
     {
@@ -170,7 +170,7 @@
       "aOpsFile": "fold-own-parent-move-and-insert.a.ops.json",
       "bOpsFile": "fold-own-parent-move-and-insert.b.ops.json",
       "expectedFile": "fold-own-parent-move-and-insert.expected.json",
-      "outcomeHash": "c74f9dffbf34bffed47225c42da11570e6eb2d89fcd905582665416a31717ce0",
+      "outcomeHash": "4a709f4f241a4e0ba78a2ff7ed53f65b7bcaadf3c8f7f39efb0dd6b659b25478",
       "description": "One branch moves a node to the parent it already sits under while the other appends a child there. Both are appends, interleaved by the child-order rule. The tree merge refuses this (ReorderVsStructural: the mover's list is not a pure addition); the fold's answer is accepted by the 2026-11-10 ruling"
     },
     {
@@ -180,7 +180,7 @@
       "aOpsFile": "fold-two-restated-orders.a.ops.json",
       "bOpsFile": "fold-two-restated-orders.b.ops.json",
       "expectedFile": "fold-two-restated-orders.expected.json",
-      "outcomeHash": "3ed1efcd7017c75a1deae4fe1e5f3d7dbabc57dae269d2d90f26d89ba42e87c7",
+      "outcomeHash": "454e36b4a5806f88e036bb5b0c37eac589332b9cbe57727a6c7885625d83e1e4",
       "description": "One branch lists a parent's children in the order it holds; the other appends a child to the parent and then lists the children in the order they then hold. Each reorder changes nothing where it applies, so each reads the parent's child-list and kind slots and writes neither (Phase 2696): the two are not reported against each other, the first is admitted beside the append as a rebase (Phase 2671), and the fold derives the append"
     },
     {
@@ -190,7 +190,7 @@
       "aOpsFile": "fold-reorder-beside-restated-order.a.ops.json",
       "bOpsFile": "fold-reorder-beside-restated-order.b.ops.json",
       "expectedFile": "fold-reorder-beside-restated-order.expected.json",
-      "outcomeHash": "60b2c3d46a40f6959f259e0d7cd975a30479d5e04b6d731d0c5dd39ecf68ff77",
+      "outcomeHash": "169ed0127ac14bf162302d73acb978ce34d759509d909cba5da731aed4d24ea5",
       "description": "One branch reorders a parent's children while the other lists them in the order the parent already holds — the pair the retired fold-refusal-two-reorders refused. The restated reorder changes nothing on its own branch, so it yields to the other branch's real reorder of the same parent and is dropped before the conflict report (Phase 2724); the fold derives the real order and the script records it for the parent, because a merge node's replay still applies the restated op"
     },
     {
@@ -200,7 +200,7 @@
       "aOpsFile": "fold-restated-order-beside-reorder.a.ops.json",
       "bOpsFile": "fold-restated-order-beside-reorder.b.ops.json",
       "expectedFile": "fold-restated-order-beside-reorder.expected.json",
-      "outcomeHash": "60b2c3d46a40f6959f259e0d7cd975a30479d5e04b6d731d0c5dd39ecf68ff77",
+      "outcomeHash": "169ed0127ac14bf162302d73acb978ce34d759509d909cba5da731aed4d24ea5",
       "description": "The mirror of fold-reorder-beside-restated-order: the restated reorder is on the first branch and the real one on the second. The restated one yields wherever it sits (Phase 2724), and the fold derives the real order"
     },
     {
@@ -210,7 +210,7 @@
       "aOpsFile": "fold-append-restated-beside-reorder.a.ops.json",
       "bOpsFile": "fold-append-restated-beside-reorder.b.ops.json",
       "expectedFile": "fold-append-restated-beside-reorder.expected.json",
-      "outcomeHash": "18f33945ac7607ab473820350cfee307da8e20dc9da20a7cec8d28622d6dc613",
+      "outcomeHash": "b2d6a587d86163ee45cf752d0a8fb76a1f96906039670be695cb5eae5223e0ea",
       "description": "One branch appends a child to a parent and then lists the children in the order the parent then holds; the other reorders the parent's two children. The list is unchanged where its own branch applies it, so it yields to the real reorder (Phase 2724); the append and the real reorder are a rebase (Phase 2671), and the fold derives the real order with the append after it"
     },
     {
@@ -220,7 +220,7 @@
       "aOpsFile": "fold-mount-input-insert.a.ops.json",
       "bOpsFile": "fold-mount-input-insert.b.ops.json",
       "expectedFile": "fold-mount-input-insert.expected.json",
-      "outcomeHash": "9b0af199c704b8d3771d2652504192a0de742b49bebf7e1555406914d172868c",
+      "outcomeHash": "297e48619f948005d088e5f5c16cbbee2a1b8aa174ee37ad851daeea4e403f7d",
       "description": "One branch appends a child to a container held only in a Mount's slot input while the other retones a pane outside the Mount. The structural ops locate their parent through every position the tree holds a node in, slot arguments included (Phase 2701), so the insert is a structure write of that container and the retone a style write elsewhere: independent, and the fold composes them"
     },
     {
@@ -230,7 +230,7 @@
       "aOpsFile": "fold-pinned-own-parent-move.a.ops.json",
       "bOpsFile": "fold-pinned-own-parent-move.b.ops.json",
       "expectedFile": "fold-pinned-own-parent-move.expected.json",
-      "outcomeHash": "b65dafc3e3ba3cd7fbbf123f3e4a1cd1596cdca1fdc6e9bff7025bbf1d0aac23",
+      "outcomeHash": "118e80bcdcafb97403158e25b35f63b21e939732ce58afed02c8fca44daeeeba",
       "description": "PINNED (operator ruling 2026-11-10): a MoveNode to the parent the node already sits under is an append, so the node goes last. One branch moves the last pane to its own parent (its own head is unchanged) while the other reorders the parent; the policy rebases the reorder and appends the moved node after it, the tree applying the move after the reorder. The tree merge sees no change on the mover's side and keeps the reorder's order, which no application of the two ops produces"
     },
     {
@@ -240,7 +240,7 @@
       "aOpsFile": "fold-pinned-append-order.a.ops.json",
       "bOpsFile": "fold-pinned-append-order.b.ops.json",
       "expectedFile": "fold-pinned-append-order.expected.json",
-      "outcomeHash": "c258434246be813fdf9272c9b99f8e94e91453e67da131bfc0c762f2c06d44ac",
+      "outcomeHash": "ca5d7416e0aa7cde55373e38b1fd174f70fde9eeb744fd5872bcf3e77423f186",
       "description": "PINNED (operator ruling 2026-11-10): a branch's appends keep the order the branch made them in, and the two runs merge by their heads (b1, a2 then c1). Where both branches append to one parent the tree merge sorts every appended id by NodeId (a2, b1, c1), which is not an order anyone authored"
     },
     {
@@ -371,7 +371,7 @@
       "aOpsFile": "fold-precedence-a-concurrent-tone.a.ops.json",
       "bOpsFile": "fold-precedence-a-concurrent-tone.b.ops.json",
       "expectedFile": "fold-precedence-a-concurrent-tone.expected.json",
-      "outcomeHash": "fa7286cd3e800a2a0208acbb730e2f215102586a67c3e2f79cf7f3b18e7fd9b1",
+      "outcomeHash": "7b890bdec9eb9c41b173059b1640c589ddc51205996df500ae80793c6f6c12c4",
       "description": "Both branches set a different tone on one pane: two writes of one slot, which apply in either order, so the named side's tone is re-asserted at the end of the script and the merge takes it"
     },
     {
@@ -382,7 +382,7 @@
       "aOpsFile": "fold-precedence-a-two-real-reorders.a.ops.json",
       "bOpsFile": "fold-precedence-a-two-real-reorders.b.ops.json",
       "expectedFile": "fold-precedence-a-two-real-reorders.expected.json",
-      "outcomeHash": "70e8ec2b7faacf5e72e69f7f207e425ab934d5ea15ec66f09fabba040d9beb51",
+      "outcomeHash": "ca1ec16e3a9989ff1a3f8e067dc4efb246a8aab12850f95b113400977f791093",
       "description": "Both branches reorder one parent's three children to different orders: a Conflict the default context refuses; each reorder applies after the other, so the named side's order is re-asserted and the merge takes it"
     },
     {
@@ -393,7 +393,7 @@
       "aOpsFile": "fold-precedence-a-restated-order.a.ops.json",
       "bOpsFile": "fold-precedence-a-restated-order.b.ops.json",
       "expectedFile": "fold-precedence-a-restated-order.expected.json",
-      "outcomeHash": "60b2c3d46a40f6959f259e0d7cd975a30479d5e04b6d731d0c5dd39ecf68ff77",
+      "outcomeHash": "169ed0127ac14bf162302d73acb978ce34d759509d909cba5da731aed4d24ea5",
       "description": "One branch reorders a parent's children while the other lists them in the order the parent already holds. The yield rule runs before precedence is consulted (Phase 2724), so the restatement is dropped from its delta whichever side is named, and the merge takes the real order, also when the named side is the one that restated it"
     },
     {
@@ -448,7 +448,7 @@
       "aOpsFile": "fold-precedence-a-sibling-insert-beside-removal.a.ops.json",
       "bOpsFile": "fold-precedence-a-sibling-insert-beside-removal.b.ops.json",
       "expectedFile": "fold-precedence-a-sibling-insert-beside-removal.expected.json",
-      "outcomeHash": "33439cd131de39b6897fcbc8ca345cce5f150b223cd2cd93cc0a0478f31c79df",
+      "outcomeHash": "12e2cae588e409fbdbefeaab8612076429494c66ef17d3214b7af03d2db6da65",
       "description": "One branch removes a pane while the other appends a new child to the same parent: a DeleteModify pair the default context refuses, whose removal is of ANOTHER node than the one the insert addresses, so both ops apply in either order and the named side settles it; the merge holds the insert and not the removed pane (Phase 2695's admitted case)"
     },
     {
@@ -481,7 +481,7 @@
       "aOpsFile": "fold-precedence-a-superseded-move.a.ops.json",
       "bOpsFile": "fold-precedence-a-superseded-move.b.ops.json",
       "expectedFile": "fold-precedence-a-superseded-move.expected.json",
-      "outcomeHash": "a9e052ff03538e6c1a4787839bb947121007db1521188f9ac527b780854f08a4",
+      "outcomeHash": "be5076786724ed5ee06aa3c98a84c62c24ae995edef43e9445e12eb065ebd103",
       "description": "One branch appends a child to a container while the other moves that container's child out and then removes it: the append and the move both change the container's child list, a Conflict. Under a the append is re-asserted, already held, and the merge derives. Under b the move is re-asserted at the end of the script, and its own branch has since removed the node it moves, so it no longer applies: the pair refuses, naming the pair the default context refuses, as StaleReassertion (Phase 2725, classed by Phase 2743; before 2725 the merge faulted)"
     },
     {
@@ -503,7 +503,7 @@
       "aOpsFile": "fold-precedence-b-concurrent-tone.a.ops.json",
       "bOpsFile": "fold-precedence-b-concurrent-tone.b.ops.json",
       "expectedFile": "fold-precedence-b-concurrent-tone.expected.json",
-      "outcomeHash": "7f8b7d84d4ae37299a8c759b5f35dc453d8ec419b4abb0d08ff98ef59603458a",
+      "outcomeHash": "f928fbf5803ade646bba686aef13fffae322b12caa7130d455637f8717b8f003",
       "description": "Both branches set a different tone on one pane: two writes of one slot, which apply in either order, so the named side's tone is re-asserted at the end of the script and the merge takes it"
     },
     {
@@ -514,7 +514,7 @@
       "aOpsFile": "fold-precedence-b-two-real-reorders.a.ops.json",
       "bOpsFile": "fold-precedence-b-two-real-reorders.b.ops.json",
       "expectedFile": "fold-precedence-b-two-real-reorders.expected.json",
-      "outcomeHash": "e2321fc4e209287bdd5de8be5df4974dc85e8b5f1c76e773bcb28e87bbe5d18a",
+      "outcomeHash": "814f1c8200166c0e75cc64b40b2603c3efc4c8d5f736c290382aa37b895770cc",
       "description": "Both branches reorder one parent's three children to different orders: a Conflict the default context refuses; each reorder applies after the other, so the named side's order is re-asserted and the merge takes it"
     },
     {
@@ -525,7 +525,7 @@
       "aOpsFile": "fold-precedence-b-restated-order.a.ops.json",
       "bOpsFile": "fold-precedence-b-restated-order.b.ops.json",
       "expectedFile": "fold-precedence-b-restated-order.expected.json",
-      "outcomeHash": "60b2c3d46a40f6959f259e0d7cd975a30479d5e04b6d731d0c5dd39ecf68ff77",
+      "outcomeHash": "169ed0127ac14bf162302d73acb978ce34d759509d909cba5da731aed4d24ea5",
       "description": "One branch reorders a parent's children while the other lists them in the order the parent already holds. The yield rule runs before precedence is consulted (Phase 2724), so the restatement is dropped from its delta whichever side is named, and the merge takes the real order, also when the named side is the one that restated it"
     },
     {
@@ -580,7 +580,7 @@
       "aOpsFile": "fold-precedence-b-sibling-insert-beside-removal.a.ops.json",
       "bOpsFile": "fold-precedence-b-sibling-insert-beside-removal.b.ops.json",
       "expectedFile": "fold-precedence-b-sibling-insert-beside-removal.expected.json",
-      "outcomeHash": "33439cd131de39b6897fcbc8ca345cce5f150b223cd2cd93cc0a0478f31c79df",
+      "outcomeHash": "12e2cae588e409fbdbefeaab8612076429494c66ef17d3214b7af03d2db6da65",
       "description": "One branch removes a pane while the other appends a new child to the same parent: a DeleteModify pair the default context refuses, whose removal is of ANOTHER node than the one the insert addresses, so both ops apply in either order and the named side settles it; the merge holds the insert and not the removed pane (Phase 2695's admitted case)"
     },
     {

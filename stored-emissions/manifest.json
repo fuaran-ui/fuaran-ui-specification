@@ -249,11 +249,8 @@
       "expectedErrorCode": "INVALID_JSON",
       "expectedPath": "$",
       "repair": {
-        "outcome": "repaired",
-        "applied": [
-          "over-close-unique"
-        ],
-        "repairedVerdict": "accept"
+        "outcome": "not-repairable",
+        "reason": "over-close-ambiguous"
       }
     },
     {
@@ -264,11 +261,8 @@
       "expectedErrorCode": "INVALID_JSON",
       "expectedPath": "$",
       "repair": {
-        "outcome": "repaired",
-        "applied": [
-          "over-close-unique"
-        ],
-        "repairedVerdict": "accept"
+        "outcome": "not-repairable",
+        "reason": "over-close-ambiguous"
       }
     },
     {

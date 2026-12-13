@@ -342,7 +342,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -387,7 +387,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -444,14 +444,14 @@
                 "layout": {
                   "$type": "Auto"
                 },
-                "role": "Dashboard"
+                "role": "Section"
               }
             }
           ],
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -499,7 +499,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -557,14 +557,14 @@
                 "layout": {
                   "$type": "Auto"
                 },
-                "role": "Dashboard"
+                "role": "Section"
               }
             }
           ],
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -618,7 +618,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -685,7 +685,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -735,7 +735,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -783,7 +783,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -834,7 +834,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -883,7 +883,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -933,7 +933,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -977,7 +977,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -1028,7 +1028,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -1055,7 +1055,7 @@
               "layout": {
                 "$type": "Auto"
               },
-              "role": "Dashboard"
+              "role": "Section"
             }
           }
         }
@@ -1092,7 +1092,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -1119,7 +1119,7 @@
               "layout": {
                 "$type": "Auto"
               },
-              "role": "Dashboard"
+              "role": "Section"
             }
           }
         }
@@ -1156,7 +1156,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -1211,7 +1211,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
@@ -1252,7 +1252,7 @@
           "layout": {
             "$type": "Auto"
           },
-          "role": "Dashboard"
+          "role": "Section"
         }
       },
       "dom": {
