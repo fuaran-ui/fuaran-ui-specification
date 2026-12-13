@@ -335,26 +335,26 @@
     {
       "id": "i18n-state-default-null-element-binding",
       "rule": "5 rule 4 (Phase 2959): a State default at a Binding.I18n argument still holding a null array element is not written: no default",
-      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
-      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}"
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"}}},\"style\":{\"tone\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}}},\"style\":{\"tone\":\"Info\"}}"
     },
     {
       "id": "i18n-state-default-null-and-string-binding",
       "rule": "5 rule 4 (Phase 2959): a State default at a Binding.I18n argument holding a null beside a string is not written: no default (never [\"a\",\"\"])",
-      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}",
-      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}},\"variant\":\"Info\"}}"
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"}}},\"style\":{\"tone\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"Bound\",\"binding\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}}},\"style\":{\"tone\":\"Info\"}}"
     },
     {
       "id": "i18n-state-default-null-element-text-source",
       "rule": "5 rule 4 (Phase 2959): a State default at a TextSource.I18n argument still holding a null array element is not written: no default",
-      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
-      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}"
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[null],\"key\":\"k\"}},\"key\":\"greet\"}},\"style\":{\"tone\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}},\"style\":{\"tone\":\"Info\"}}"
     },
     {
       "id": "i18n-state-default-null-and-string-text-source",
       "rule": "5 rule 4 (Phase 2959): a State default at a TextSource.I18n argument holding a null beside a string is not written: no default",
-      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}",
-      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"},\"variant\":\"Info\"}}"
+      "input": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"defaultValue\":[\"a\",null],\"key\":\"k\"}},\"key\":\"greet\"}},\"style\":{\"tone\":\"Info\"}}",
+      "canonical": "{\"id\":\"s\",\"kind\":{\"$type\":\"Badge\",\"label\":{\"$type\":\"I18n\",\"args\":{\"n\":{\"$type\":\"State\",\"key\":\"k\"}},\"key\":\"greet\"}},\"style\":{\"tone\":\"Info\"}}"
     }
   ],
   "ops": [

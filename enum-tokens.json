@@ -156,36 +156,6 @@
       ]
     },
     {
-      "name": "BadgeVariant",
-      "mapped": false,
-      "cases": [
-        {
-          "case": "Neutral",
-          "token": "Neutral"
-        },
-        {
-          "case": "Brand",
-          "token": "Brand"
-        },
-        {
-          "case": "Success",
-          "token": "Success"
-        },
-        {
-          "case": "Warning",
-          "token": "Warning"
-        },
-        {
-          "case": "Critical",
-          "token": "Critical"
-        },
-        {
-          "case": "Info",
-          "token": "Info"
-        }
-      ]
-    },
-    {
       "name": "BoxRole",
       "mapped": false,
       "cases": [
@@ -216,28 +186,6 @@
         {
           "case": "Footer",
           "token": "Footer"
-        }
-      ]
-    },
-    {
-      "name": "ButtonVariant",
-      "mapped": false,
-      "cases": [
-        {
-          "case": "Primary",
-          "token": "Primary"
-        },
-        {
-          "case": "Secondary",
-          "token": "Secondary"
-        },
-        {
-          "case": "Tertiary",
-          "token": "Tertiary"
-        },
-        {
-          "case": "Destructive",
-          "token": "Destructive"
         }
       ]
     },
@@ -538,28 +486,6 @@
         {
           "case": "Enforced",
           "token": "Enforced"
-        }
-      ]
-    },
-    {
-      "name": "HeadingVariant",
-      "mapped": false,
-      "cases": [
-        {
-          "case": "Standard",
-          "token": "Standard"
-        },
-        {
-          "case": "Eyebrow",
-          "token": "Eyebrow"
-        },
-        {
-          "case": "Caption",
-          "token": "Caption"
-        },
-        {
-          "case": "Lead",
-          "token": "Lead"
         }
       ]
     },

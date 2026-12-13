@@ -1303,32 +1303,31 @@
     },
     {
       "before": {
-        "id": "h",
+        "id": "i",
         "kind": {
-          "$type": "Heading",
-          "level": 2,
-          "text": "old"
+          "$type": "Icon",
+          "icon": "star"
         }
       },
       "dom": {
-        "after": "<div data-fuaran-node-id=\"h\"><h2 class=\"fuaran-heading fuaran-heading-lead\">old</h2><span class=\"fuaran-tooltip-hint\">More</span></div>",
-        "before": "<div data-fuaran-node-id=\"h\"><h2>old</h2><span class=\"fuaran-tooltip-hint\">More</span></div>"
+        "after": "<div data-fuaran-node-id=\"i\"><span class=\"fuaran-icon fuaran-icon--large fuaran-icon-default\" data-icon=\"star\"></span></div>",
+        "before": "<div data-fuaran-node-id=\"i\"><span class=\"fuaran-icon fuaran-icon--medium fuaran-icon-default\" data-icon=\"star\"></span></div>"
       },
-      "name": "UpdateProp on a Heading's variant lowers to SetAttr class",
+      "name": "UpdateProp on an Icon's size lowers to SetAttr class",
       "ops": [
         {
           "$type": "UpdateProp",
-          "path": "Variant",
-          "target": "h",
-          "value": "Lead"
+          "path": "Size",
+          "target": "i",
+          "value": "Large"
         }
       ],
       "patches": [
         {
           "kind": "SetAttr",
           "name": "class",
-          "nodeId": "h",
-          "value": "fuaran-heading fuaran-heading-lead"
+          "nodeId": "i",
+          "value": "fuaran-icon fuaran-icon--large fuaran-icon-default"
         }
       ]
     },
@@ -1367,8 +1366,10 @@
         "id": "b",
         "kind": {
           "$type": "Badge",
-          "label": "old",
-          "variant": "Info"
+          "label": "old"
+        },
+        "style": {
+          "tone": "Info"
         }
       },
       "dom": {
@@ -1389,37 +1390,6 @@
           "kind": "SetText",
           "nodeId": "b",
           "text": "new"
-        }
-      ]
-    },
-    {
-      "before": {
-        "id": "b",
-        "kind": {
-          "$type": "Badge",
-          "label": "old",
-          "variant": "Info"
-        }
-      },
-      "dom": {
-        "after": "<div data-fuaran-node-id=\"b\"><span class=\"fuaran-badge fuaran-badge-success\">old</span></div>",
-        "before": "<div data-fuaran-node-id=\"b\"><span class=\"badge\">old</span></div>"
-      },
-      "name": "UpdateProp on a Badge's variant lowers to SetAttr class",
-      "ops": [
-        {
-          "$type": "UpdateProp",
-          "path": "Variant",
-          "target": "b",
-          "value": "Success"
-        }
-      ],
-      "patches": [
-        {
-          "kind": "SetAttr",
-          "name": "class",
-          "nodeId": "b",
-          "value": "fuaran-badge fuaran-badge-success"
         }
       ]
     },
@@ -1792,9 +1762,8 @@
           "$type": "EditNode",
           "newKind": {
             "$type": "Heading",
-            "level": 2,
-            "text": "old",
-            "variant": "Lead"
+            "level": 3,
+            "text": "old"
           },
           "target": "h"
         }

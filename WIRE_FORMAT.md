@@ -353,7 +353,7 @@ host that drops it renders a document that says something else.
 
 ```json
 { "id": "reference",
-  "kind": { "$type": "Badge", "label": "RR123456789IL", "variant": "Neutral" },
+  "kind": { "$type": "Badge", "label": "RR123456789IL" },
   "style": { "direction": "ltr" } }
 ```
 
@@ -519,7 +519,7 @@ unknown keys are tolerated.
 
 ### 3.2 `NodeKind` discriminators (`kind.$type`)
 
-The `kind` object's `$type` is the node's primitive discriminator **directly** – the wire is **flat**, with no behavioural-category envelope and no `spec` wrapper. A node carrying a label/value row is `{"$type":"LabelValueRow","emphasis":…,"label":…,"value":…}` – the spec's fields hoisted directly under `$type`, exactly as `Custom`/`ErrorBoundary` and every nested DU carry their fields. The four behavioural categories – Layout / Display / Input / Visualisation – are a **host-side classification recovered on decode** (each primitive belongs to exactly one category), not a level of wire nesting. A fifth category, **Meta**, holds the structural cases: they are node kinds with no behavioural role of their own.
+The `kind` object's `$type` is the node's primitive discriminator **directly** – the wire is **flat**, with no behavioural-category envelope and no `spec` wrapper. A node carrying a label/value row is `{"$type":"LabelValueRow","label":…,"value":…}` – the spec's fields hoisted directly under `$type`, exactly as `Custom`/`ErrorBoundary` and every nested DU carry their fields. The four behavioural categories – Layout / Display / Input / Visualisation – are a **host-side classification recovered on decode** (each primitive belongs to exactly one category), not a level of wire nesting. A fifth category, **Meta**, holds the structural cases: they are node kinds with no behavioural role of their own.
 
 The `kind.$type` is one of – and **only** one of – the following primitives or structural cases. Anything else is `WRONG_NODE_KIND` (a dedicated code distinct from `UNKNOWN_DU_CASE`, because the AI-emission eval surface pattern-matches specifically on "AI emitted something other than a valid node kind"):
 
@@ -542,30 +542,30 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Stepper` | _Layout_ | `activeStep?=Static{value=0}`, `children`, `onSelect?` |  |
 | `SummaryList` | _Layout_ | `children`, `heading?` |  |
 | `Tabs` | _Layout_ | `activeIndex?=Static{value=0}`, `activeTag?`, `children`, `onSelect?`, `onSelectTag?`, `orientation?=Horizontal`, `tabHeaders?`, `tabTags?` |  |
-| `Badge` | _Display_ | `label`, `variant?=Neutral` |  |
-| `Callout` | _Display_ | `body`, `dismissable?=false`, `heading?`, `icon?`, `tone?=Default` |  |
+| `Badge` | _Display_ | `label` |  |
+| `Callout` | _Display_ | `body`, `dismissable?=false`, `heading?`, `icon?` |  |
 | `CodeBlock` | _Display_ | `code`, `copyable?=true`, `highlightLines?=[]`, `language`, `lineNumbers?=false` | The parity-checked render is a deterministic `<pre><code>`; for an F* or F# `language` the reference renderers also emit a deterministic highlighting tier (class-only `tok-*` spans, optional for other hosts — see `render-fidelity.json`); any richer highlighting is a client-only post-hydration enhancement, outside the cross-host byte-diff. |
 | `Divider` | _Display_ | `label?`, `orientation?=Horizontal` |  |
 | `Drawing` | _Display_ | `description?`, `handles?=[]`, `manipulation?`, `shapes`, `style`, `title?`, `viewBox` |  |
 | `Embed` | _Display_ | `aspectRatio?=Natural`, `permissions?=[]`, `src`, `title` |  |
-| `Fact` | _Display_ | `emphasis?=false`, `help?`, `icon?`, `label`, `reference?`, `tone?=Default`, `value` |  |
-| `Heading` | _Display_ | `level`, `text`, `variant?=Standard` |  |
-| `Icon` | _Display_ | `icon`, `label?`, `size?=Medium`, `tone?=Default` |  |
+| `Fact` | _Display_ | `help?`, `icon?`, `label`, `reference?`, `value` |  |
+| `Heading` | _Display_ | `level`, `text` |  |
+| `Icon` | _Display_ | `icon`, `label?`, `size?=Medium` |  |
 | `Image` | _Display_ | `alt`, `aspectRatio?=Natural`, `caption?`, `expandable?=false`, `fit?=Natural`, `loading?=Eager`, `src`, `srcSet?=[]`, `variant?=Default` | `src` is a `Binding<string>` the renderer routes through the §19 URL-scheme floor: sanitisation is a render-time obligation, so a URL that fails the floor is still a valid wire document. `alt` is mandatory. |
-| `LabelValueRow` | _Display_ | `emphasis?=false`, `format?=None`, `help?`, `label`, `value` |  |
+| `LabelValueRow` | _Display_ | `format?=None`, `help?`, `label`, `value` |  |
 | `Link` | _Display_ | `download?=false`, `href`, `label`, `protection?`, `rel?`, `target?` | `protection` names an anti-scraper render STRATEGY, never a content constraint — the wire carries the real `mailto:` href and a decoder MUST NOT alter it. See "Link protection" below. |
 | `List` | _Display_ | `items`, `ordered?=false` |  |
 | `Markdown` | _Display_ | `citations?=[]`, `text` |  |
 | `Math` | _Display_ | `display`, `source` | The parity-checked render is a deterministic escaped-source fallback; KaTeX is a client-only post-hydration enhancement, outside the byte-diff. |
 | `Media` | _Display_ | `controls?=true`, `kind`, `label`, `loop?=false`, `src`, `tracks?=[]`, `transcript?` | One kind, two variants: `kind` selects `Video` (carrying `autoplay` and an optional `poster`) or `Audio` (carrying neither). `src` and `poster` are both routed through the §19 URL-scheme floor at render time, and `label` is mandatory — a transport is never decorative. `autoplay` is a wire DECLARATION whose rendering is constrained: see §3.6.6 for the obligations, none of which the bytes can carry. `tracks` carries the timed-text tracks and `transcript` the text alternative (Phase 1110); a track's `src` is routed through the same §19 floor, and both slots are render-obligation-bearing in the way `autoplay` is — authored track order preserved, at most one `default` per kind, and the transcript rendered as a disclosure BESIDE the transport, none of which the bytes can carry. |
-| `Metric` | _Display_ | `comparisons?=[]`, `emphasis?=Normal`, `format?=None`, `icon?`, `label`, `subtext?`, `tone?=Default`, `trend?`, `trendFormat?`, `trendPolarity?=HigherIsBetter`, `value`, `weight?=Standard` |  |
-| `Progress` | _Display_ | `caveat?`, `fraction`, `indeterminate?=false`, `label?`, `tone?=Default` |  |
+| `Metric` | _Display_ | `comparisons?=[]`, `format?=None`, `icon?`, `label`, `subtext?`, `trend?`, `trendFormat?`, `trendPolarity?=HigherIsBetter`, `value` |  |
+| `Progress` | _Display_ | `caveat?`, `fraction`, `indeterminate?=false`, `label?` |  |
 | `Skeleton` | _Display_ | `rows` |  |
 | `Sparkline` | _Display_ | `source` |  |
 | `Text` | _Display_ | `text` | Running text with no parse: the parity-checked render is the resolved words, HTML-escaped, in one inline `<span>` (§3.6.38). The tag also names the text-input form field, read in a `Form`'s `fields[]` (§11.4). |
-| `Toast` | _Display_ | `dismissable?=true`, `message`, `open`, `tone?=Default` |  |
+| `Toast` | _Display_ | `dismissable?=true`, `message`, `open` |  |
 | `Tree` | _Display_ | `expandedStateKey?`, `items`, `onSelect?`, `selectionStateKey?` | Rows are `TreeItem` records, not `Node`s, and `children` is a list of the SAME record — the format's first self-referential shape. `items` is required; a leaf omits `children` entirely. Both reader-driven behaviours are named State keys and there is no `expandable` boolean: the key IS the affordance. The slot shapes are fixed — `expandedStateKey` holds an array of row ids, `selectionStateKey` a bare row id — see §3.6.12, which also carries the render obligations (the full ARIA tree pattern, the roving tabindex and the six key bindings), none of which the bytes can carry. Item nesting is bounded on its own axis, per §21.5. |
-| `Button` | _Input_ | `affordance?`, `disabled?`, `icon?`, `label`, `onClick`, `variant?=Secondary` |  |
+| `Button` | _Input_ | `affordance?`, `disabled?`, `icon?`, `label`, `onClick` |  |
 | `FileUpload` | _Input_ | `accept`, `acceptPaste?=false`, `capture?`, `destination?`, `disabled?`, `dropTarget?=false`, `label`, `maxBytes?`, `maxFiles?`, `multiple?=false`, `onSelect?` |  |
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
@@ -2115,9 +2115,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 
 <!-- fuaran:spec-enums -->
 - `Appearance`: `"Auto"` / `"Plain"` / `"Subtle"` / `"Outline"` / `"Solid"`
-- `BadgeVariant`: `"Neutral"` / `"Brand"` / `"Success"` / `"Warning"` / `"Critical"` / `"Info"`
 - `BoxRole`: `"Group"` / `"Section"` / `"Main"` / `"Navigation"` / `"Aside"` / `"Header"` / `"Footer"`
-- `ButtonVariant`: `"Primary"` / `"Secondary"` / `"Tertiary"` / `"Destructive"`
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
 - `ChartDataLabels`: `"Off"` / `"Ends"`
@@ -2136,7 +2134,6 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `FileReadEncoding` (inside `Action.ReadFileBody.encoding`): `"Text"` / `"Base64"` / `"DataUrl"`
 - `FontVoice`: `"Default"` / `"Display"` / `"Structural"`
 - `HashStrictness` (inside `Custom.contentHash.strictness`): `"StrictReplay"` / `"AdvisoryWarning"` / `"Enforced"`
-- `HeadingVariant`: `"Standard"` / `"Eyebrow"` / `"Caption"` / `"Lead"`
 - `HostEffect`: `"Pure"` / `"ReadsHost"` / `"WritesHost"`
 - `IconSize`: `"Small"` / `"Medium"` / `"Large"`
 - `ImageAspect`: `"Natural"` / `"Square"` / `"FourThree"` / `"ThreeTwo"` / `"SixteenNine"`
@@ -2171,14 +2168,9 @@ vocabulary and the IDL does not model it as one: **`AriaRole`** encodes the raw 
 (`"button"`, `"link"`, `"dialog"`, …; `AriaRole.Custom raw` emits `raw`), so no enumeration of it
 could be exhaustive and none is attempted here.
 
-### 3.6 Stylistic fields – omitted-when-default + lenient-ingest (Phase 460)
+### 3.6 Stylistic fields – omitted-when-default + lenient-ingest (Phase 460; consolidated onto `SemanticStyle` in Phase 3160, D79)
 
-The stylistic slots on the spec decoders – `format` (`CellFormat`), `tone` (`ToneVariant`),
-`weight` (`StyleWeight`), `emphasis` (`Emphasis`), and `width` (`ColumnWidth`) – are
-**omitted-when-default on the decode boundary**: an absent field restores its identity default,
-exactly as `role`/`voice` do inside `SemanticStyle` (Phase 147). This is the required-vs-omittable
-seam of the Phase 426/430 declarative-floor doctrine, applied to *style* instead of behaviour: an
-emission carrying only the semantic fields (`label`, `value`, `kind`) is a complete, valid tree.
+The stylistic slots on `SemanticStyle` (`style`) and the remaining spec formatting slots (`format` (`CellFormat`), `width` (`ColumnWidth`)) are **omitted-when-default on the decode boundary**: an absent field restores its identity default, matching `SemanticStyle` (Phase 147 / Phase 3158 / Phase 3160). This is the required-vs-omittable seam of the Phase 426/430 declarative-floor doctrine, applied to *style* instead of behaviour: an emission carrying only the semantic fields (`label`, `value`, `kind`) is a complete, valid tree. In Phase 3160 (`DECISIONS.md` D79), the 11 duplicate per-spec visual fields (`Callout.tone`, `Toast.tone`, `Progress.tone`, `Icon.tone`, `Fact.{tone, emphasis}`, `Metric.{tone, weight, emphasis}`, `LabelValueRow.emphasis`, `Badge.variant`, `Button.variant`, `Heading.variant`) and the three closed enums (`BadgeVariant`, `ButtonVariant`, `HeadingVariant`) were retired onto `Node.style`, remaining accepted on `lenient` decode only (§16).
 
 **The declared-default rule (Phase 2300, rule 1; the operator ruling of 2026-10-01 recorded under
 Phase 1963).** The canonical form is a rule the generator and the reference encoder apply to every row
@@ -2187,13 +2179,10 @@ declared default is ABSENT from the canonical form when it holds that default, o
 union case and op; a present explicit default decodes to the same value and re-encodes without the
 member.** The declaration is the field's `omitDefault` class in [`idl.json`](idl.json) (§13), the
 table below is rendered from it, and every host's generated encoder and decoder apply it without a
-hand site. Fifteen fields that were `required` until Phase 2300 now declare their default — the Phase
-1963 list: `Flex.wrap`, `Link.download`, `List.ordered`, `CodeBlock.lineNumbers`,
+hand site. Fifteen fields that were `required` until Phase 2300 initially declared their default (`Flex.wrap`, `Link.download`, `List.ordered`, `CodeBlock.lineNumbers`,
 `CodeBlock.highlightLines`, `FormField.required`, `FileUpload.multiple` (`false` / `[]`),
-`CodeBlock.copyable` and `Modal.dismissable` (`true`), `Heading.variant` (`Standard`), `Image.variant`
-(`Default`), `Badge.variant` (`Neutral`), `Button.variant` (`Secondary`), `SegmentedChoice.orientation`
-(`Horizontal`) and `Stepper.activeStep` (`Static{value=0}`). **The declared default is the authoring
-default** — the value the reference host's `Defaults` record carries — so a default-authored node and
+`CodeBlock.copyable` and `Modal.dismissable` (`true`), `Image.variant`
+(`Default`), `SegmentedChoice.orientation` (`Horizontal`), `Stepper.activeStep` (`Static{value=0}`), plus the three retired `Heading.variant` / `Badge.variant` / `Button.variant` slots removed onto `Node.style` in Phase 3160). **The declared default is the authoring default** — the value the reference host's `Defaults` record carries — so a default-authored node and
 an absent member mean the same thing, and the lenient half of the rule (an explicit default decodes to
 that same value) repairs nothing a reader could observe. That is also why the two booleans that omit
 when TRUE do: a code block is copyable unless it says otherwise and an overlay is dismissable unless it
@@ -2245,8 +2234,7 @@ read-compat):
 | `dropTarget` | `bool` | `false` | `FileUploadSpec` |  |
 | `editable` | `bool` | `false` | `DataGridSpec` |  |
 | `effect` | `EffectClass` | `{determinism=Deterministic, hostEffect=Pure}` | `FragmentDeclSpec` |  |
-| `emphasis` | `Emphasis` | `Normal` | `MetricSpec`, `SemanticStyle` |  |
-| `emphasis` | `bool` | `false` | `FactSpec`, `LabelValueRowSpec` | The behavioural bool, not the `Emphasis` style DU — a different field that shares a name. |
+| `emphasis` | `Emphasis` | `Normal` | `SemanticStyle` |  |
 | `expandable` | `bool` | `false` | `ImageSpec` |  |
 | `exportable` | `bool` | `false` | `DataGridSpec` |  |
 | `fit` | `ImageFit` | `Natural` | `ImageSpec` |  |
@@ -2266,7 +2254,7 @@ read-compat):
 | `multiple` | `bool` | `false` | `FileUploadSpec`, `SelectSpec` |  |
 | `neverControllable` | `bool` | `false` | `Affordance` |  |
 | `ordered` | `bool` | `false` | `ListSpec` |  |
-| `orientation` | `Orientation` | `Horizontal` | `DividerSpec`, `FormFieldKind.SegmentedChoice`, `TabsSpec` | `TabsSpec` and, since Phase 2300, `FormFieldKind.SegmentedChoice` — whose decoder restored `Horizontal` on absence since Phase 460 while the encoder still emitted it; rule 1 declares the default, so the encoder now omits it too. `Flex.direction` is NOT in this table: a flex axis has no identity (a corpus prior is not a default). |
+| `orientation` | `Orientation` | `Horizontal` | `DividerSpec`, `FormFieldKind.SegmentedChoice`, `TabsSpec` | `DividerSpec`, `TabsSpec`, and, since Phase 2300, `FormFieldKind.SegmentedChoice` — whose decoder restored `Horizontal` on absence since Phase 460 while the encoder still emitted it; rule 1 declares the default, so the encoder now omits it too. `Flex.direction` is NOT in this table: a flex axis has no identity (a corpus prior is not a default). |
 | `patterns` | `string[]` | `[]` | `Affordance` |  |
 | `permissions` | `EmbedPermission[]` | `[]` | `EmbedSpec` |  |
 | `polarity` | `TrendPolarity` | `HigherIsBetter` | `MetricComparison` |  |
@@ -2282,15 +2270,12 @@ read-compat):
 | `stacked` | `bool` | `false` | `ChartSpec` |  |
 | `surface` | `SurfaceRole` | `Auto` | `SemanticStyle` |  |
 | `target` | `NavigateTarget` | `Self` | `Action.Navigate` |  |
-| `tone` | `ToneVariant` | `Default` | `CalloutSpec`, `FactSpec`, `IconSpec`, `MetricSpec`, `ProgressSpec`, `SemanticStyle`, `ToastSpec` |  |
+| `tone` | `ToneVariant` | `Default` | `SemanticStyle` |  |
 | `tracks` | `TrackEntry[]` | `[]` | `MediaSpec` |  |
 | `trendPolarity` | `TrendPolarity` | `HigherIsBetter` | `MetricSpec` |  |
 | `variant` | `ImageVariant` | `Default` | `ImageSpec` |  |
-| `variant` | `BadgeVariant` | `Neutral` | `BadgeSpec` | The authoring default (`Defaults.badge`), declared under §3.6 rule 1: a default-authored badge and an absent `variant` mean the same thing. Corpus frequency is a prior, not a default. |
-| `variant` | `ButtonVariant` | `Secondary` | `ButtonSpec` | The authoring default (`Defaults.button`), declared under §3.6 rule 1 for the same reason as `Badge.variant`. |
-| `variant` | `HeadingVariant` | `Standard` | `HeadingSpec` |  |
 | `voice` | `FontVoice` | `Default` | `SemanticStyle` |  |
-| `weight` | `StyleWeight` | `Standard` | `MetricSpec`, `SemanticStyle` |  |
+| `weight` | `StyleWeight` | `Standard` | `SemanticStyle` |  |
 | `width` | `ColumnWidth` | `Auto` | `ColumnErased` |  |
 | `wrap` | `bool` | `false` | `BoxLayout.Flex` |  |
 <!-- /fuaran:spec-omit-defaults -->
@@ -2350,11 +2335,10 @@ it replaces a `Binding.Format` text slot's. A `staticRows` table's cells are aut
 never formatted.
 
 `CellFormat`'s own per-case payloads (`Currency.code`, `DateTime.format`, `SignificantDigits.digits`)
-stay **required** – only the parent *field* is omittable, never a DU payload. Note the table carries
-`emphasis` **twice**, at two different types: the `Emphasis` style DU (`MetricSpec`, `SemanticStyle`)
-and a behavioural **bool** on `FactSpec` / `LabelValueRowSpec`. Both are omitted-when-default; they are
-different fields that share a name, which is why the generated table keys on the field *and* its
-default rather than on the name alone.
+stay **required** – only the parent *field* is omittable, never a DU payload. Historically the table carried
+`emphasis` **twice** (`Emphasis` on `MetricSpec`/`SemanticStyle` and `bool` on `FactSpec`/`LabelValueRowSpec`);
+in Phase 3160 (`DECISIONS.md` D79), all visual `tone`, `weight`, and `emphasis` fields moved exclusively onto
+`SemanticStyle` (`style`), with the legacy per-spec fields lowered onto `style` under lenient decode (§16).
 
 > **Scope note (symmetric omit-when-default).** The seam is symmetric on both boundaries: a
 > conformant **decoder** restores the identity default when the field is absent, and a conformant
@@ -2382,19 +2366,21 @@ author. With `weight` omitted-when-default and the vocabulary documented, a mode
 the cases simply omits the field (the correct outcome); an unknown case still fails loudly with the
 `UNKNOWN_DU_CASE` expected-case list.
 
-**2026-07-17 additions** (same law; observed authoring data from the Kimi/GPT smokes):
+**Retired 2026-07-17 variant enum aliases → Phase 3160 (`DECISIONS.md` D79) lenient lowering.** `HeadingVariant`,
+`BadgeVariant`, and `ButtonVariant` were retired onto `Node.style` in Phase 3160 (`StyleRole`, `ToneVariant`,
+and `(ToneVariant, Appearance)`). Their canonical names and 2026-07-17 lenient synonyms (`Default` → `Standard`
+on `Heading.variant`, `Default`/`Danger` → `Subdued`/`Critical` on `Badge.variant`, `Danger` → `Critical`+`Solid`
+on `Button.variant`) plus `Orientation` aliases remain decode-accepted under §16 lenient decode as tabulated below:
 
-| DU | Alias in | Canonical |
+| Field / Legacy Enum | Alias / Legacy value in | Canonical target |
 |---|---|---|
-| `HeadingVariant` | `Default` | `Standard` |
-| `BadgeVariant` | `Default` | `Neutral` |
-| `BadgeVariant` | `Danger` | `Critical` |
-| `ButtonVariant` | `Danger` | `Destructive` |
 | `Orientation` | `Row`, `row` | `Horizontal` |
 | `Orientation` | `Column`, `column` | `Vertical` |
+| Legacy `Badge.variant` | `Neutral`, `Default` | `node.style.tone = Subdued` (other `Brand`/`Success`/`Warning`/`Critical`/`Danger`/`Info` map to `ToneVariant`) |
+| Legacy `Button.variant` | `Primary` / `Secondary` / `Tertiary` / `Destructive` (`Danger`) | `node.style.{tone,appearance}` (see §16 table below) |
+| Legacy `Heading.variant` | `Standard` (`Default`) / `Eyebrow` / `Caption` / `Lead` | `node.style.role` (`None` / `Eyebrow` / `Caption` / `Lede`) |
 
-`HeadingVariant`'s other observed guesses (`Title`, `Page`, `Section`) stay rejects – their mapping
-is ambiguous (`Standard`? `Lead`?), so an alias would guess the author's intent.
+Other guesses on legacy `Heading.variant` (`Title`, `Page`, `Section`, `Hero`) stay rejects (`UNKNOWN_DU_CASE`).
 
 **Lenient-ingest FIELD-NAME aliases (decode-only; 2026-07-17).** The same law extended from enum
 values to field names, driven by observed authoring data (a model emitting `Navigate` wrote the
@@ -2532,6 +2518,10 @@ objects). A shape is coerced only when the foreign shape can denote **exactly on
 | `Box` with legacy `"role":"Dashboard"` | `{"$type":"Box","layout":…,"role":"Dashboard",…}` | `{"$type":"Box","layout":{"$type":"Auto"},"role":"Section",…}` – never `Main` (avoids triggering `FUARAN199` on legacy multi-panel docs). 2026-12-13 (Phase 3159, D78) |
 | `Box` with legacy `"role":"Card"` | `{"$type":"Box","role":"Card",…}` | `{"$type":"Box","role":"Section",…}` with node `style` `surface:"Region"` and `appearance:"Outline"` supplied wherever absent or `"Auto"` (explicit non-Auto `surface`/`appearance` preserved). 2026-12-13 (Phase 3159, D78) |
 | childless `Box` with legacy `"role":"Separator"` | `{"$type":"Box","children":[],"role":"Separator","heading":<h?>,"layout":<l>}` | `{"$type":"Divider","label":<h?>,"orientation":"Horizontal"\|"Vertical"}` (`Vertical` when `layout` is `Flex` `Vertical`, else `Horizontal`; omitted at `"Horizontal"`). Non-empty `children` refuses with `WRONG_TYPE` at `$.kind.children`. 2026-12-13 (Phase 3159, D78) |
+| `Badge` with legacy `"variant"` | `{"$type":"Badge","label":…,"variant":"Neutral"\|"Default"\|"Brand"\|"Success"\|"Warning"\|"Critical"\|"Danger"\|"Info"}` | `{"$type":"Badge","label":…}` with `node.style.tone` (`Neutral`/`Default` → `"Subdued"`, others → matching `ToneVariant`, `"Danger"` → `"Critical"`) whenever `style.tone` is `"Default"` (explicit non-default `style.tone` wins). Unknown string rejects `UNKNOWN_DU_CASE` at `$.kind.variant`. 2026-12-13 (Phase 3160, D79) |
+| `Button` with legacy `"variant"` | `{"$type":"Button",…,"variant":"Primary"\|"Secondary"\|"Tertiary"\|"Destructive"\|"Danger"}` | `{"$type":"Button",…}` with `(style.tone, style.appearance)` filled per axis where default (`Default` / `Auto`): `Primary` → `(Brand, Solid)`, `Secondary` → `(Default, Outline)`, `Tertiary` → `(Brand, Plain)`, `Destructive`/`Danger` → `(Critical, Solid)`. Explicit non-default `style.tone` or `style.appearance` wins per axis. Unknown string rejects `UNKNOWN_DU_CASE` at `$.kind.variant`. 2026-12-13 (Phase 3160, D79) |
+| `Heading` with legacy `"variant"` | `{"$type":"Heading",…,"variant":"Standard"\|"Default"\|"Eyebrow"\|"Caption"\|"Lead"}` | `{"$type":"Heading",…}` with `style.role` filled where `"None"`: `Standard`/`Default` → `"None"`, `Eyebrow` → `"Eyebrow"`, `Caption` → `"Caption"`, `Lead` → `"Lede"`. Explicit non-None `style.role` wins. Unknown string rejects `UNKNOWN_DU_CASE` at `$.kind.variant`. 2026-12-13 (Phase 3160, D79) |
+| Per-spec legacy `tone`, `weight`, `emphasis` (`Callout`/`Toast`/`Progress`/`Icon` `tone`; `Metric` `tone`/`weight`/`emphasis`; `Fact` `tone`/`emphasis`; `LabelValueRow` `emphasis`) | `"tone":<ToneVariant>`, `"weight":<StyleWeight>`, `"emphasis":<Emphasis\|bool>` inside `kind` | Canonical `kind` without those fields, lowered into `node.style.{tone,weight,emphasis}` whenever the target `style` axis is at its identity default (explicit non-default `style` axis wins; invalid legacy tokens/types refuse at `$.kind.<field>`). For boolean `Fact`/`LabelValueRow` `emphasis`, `true`/`"Loud"`/`"Strong"`/`"Bold"` → `"Loud"`, `false`/`"Normal"` → `"Normal"`, `"Quiet"`/`"Subtle"`/`"Muted"` → `"Quiet"`; non-bool/string refuses `WRONG_TYPE` at `$.kind.emphasis`. 2026-12-13 (Phase 3160, D79) |
 
 Refused, per the law: the value→label **map** form (`"options": {"A":"Alpha"}`) – JSON object key
 order IS meaningful for a displayed option list (contrast `params`, a keyed set, where the map is
@@ -2546,8 +2536,7 @@ of these forms an *author* should emit, see §16.1 (Emitter preference).
 TEXT fact (`{"$type":"Fact","label":…,"value":…}` – "Patient: Alice Smith"). `Metric` stays
 numeric-only by design (widening it would leave `trend`/`format` semantically dead for text);
 `Fact.value` is a `TextSource`, so static / `Bound` / `I18n` values ride the label vocabulary.
-New-kind wire posture: only `label` + `value` required; `tone`/`emphasis` omitted-when-default on
-BOTH boundaries; optional `help`/`icon`. Pinned by `nodes/fact-1` + `lenient-fact-explicit-defaults`.
+New-kind wire posture: only `label` + `value` required; optional `help`/`icon` (with `tone`/`emphasis` consolidated onto `Node.style` in Phase 3160, D79). Pinned by `nodes/fact-1` + `lenient/lenient-3160-spec-tone-weight-emphasis`.
 
 **Didactic type errors (same date).** A decode error at a type boundary models systematically
 cross now NAMES the right kind: a text value in `Metric.value` appends "a labeled TEXT fact
@@ -2574,10 +2563,10 @@ horizontal layouts are both common, and a corpus prior is not a default).
 `Metric` carries two slots that both look like judgements about a number, and the whole reason
 `trendPolarity` exists is that they are not the same judgement. Stated once, normatively:
 
-> **`tone` says how the reading STANDS. `trendPolarity` says which way the quantity IMPROVES. They
+> **`style.tone` says how the reading STANDS. `trendPolarity` says which way the quantity IMPROVES. They
 > are never the same statement, and a host never derives one from the other.**
 >
-> 1. `tone` colours the **metric tile**, exactly as it did before this field existed. Nothing about
+> 1. `style.tone` (formerly `MetricSpec.tone`, moved onto `Node.style` in Phase 3160 / D79) colours the **metric tile**, exactly as it did before this field existed. Nothing about
 >    `trendPolarity` reaches it.
 > 2. A host computes the trend's **sentiment** from the resolved trend and the declared polarity
 >    alone: `sentiment = sign(trend) × polarity`, where `HigherIsBetter` is `+1` and `LowerIsBetter`
@@ -2606,7 +2595,7 @@ and the format would be manufacturing it.
 **It never writes to `tone`.** A host that inferred "trend is an improvement ⇒ tile is `Success`"
 would re-create in the render the exact conflation the slot was added to remove, and would override
 an emitter's deliberate `Critical` on a metric improving from a bad place. `nodes/metric-inverted-polarity.json`
-pins that pair on one node: `"tone":"Warning"` with a falling trend under `"trendPolarity":"LowerIsBetter"`,
+pins that pair on one node: `"style":{"tone":"Warning"}` with a falling trend under `"trendPolarity":"LowerIsBetter"`,
 which is the case a single `tone` slot could never express.
 
 **It is total and it is local.** Sentiment is a function of two things the host already has at render
@@ -6440,7 +6429,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->339<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->344<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7417,11 +7406,11 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->906<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=total -->916<!-- /fuaran:count --> fixtures in all —
 <!-- fuaran:count kind=node-round-trip -->309<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->339<!-- /fuaran:count --> `reject`,
-<!-- fuaran:count kind=lenient-accept -->98<!-- /fuaran:count --> `lenient-accept`,
+<!-- fuaran:count kind=reject -->344<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
 <!-- fuaran:count kind=elicitation-round-trip -->7<!-- /fuaran:count --> `elicitation-round-trip`,
