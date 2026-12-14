@@ -534,10 +534,10 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 <!-- fuaran:spec-kinds -->
 | `kind.$type` | Recovered category | Fields (hoisted under `$type`) | Notes |
 |---|---|---|---|
-| `Box` | _Layout_ | `breakBefore?=false`, `children`, `heading?`, `keepTogether?=false`, `layout`, `role?=Group`, `themeScope?` | `layout` names how children arrange, `role` what the container means (element, ARIA landmark, chrome). See "The `Box` container" below. |
+| `Box` | _Layout_ | `breakBefore?=false`, `children`, `heading?`, `keepTogether?=false`, `keyBindings?=[]`, `layout`, `role?=Group`, `themeScope?` | `layout` names how children arrange, `role` what the container means (element, ARIA landmark, chrome). See "The `Box` container" below. |
 | `Disclosure` | _Layout_ | `children`, `defaultOpen`, `heading`, `onToggle?`, `open` |  |
 | `Modal` | _Layout_ | `anchor?`, `children`, `dismissable?=true`, `heading?`, `modality?=Modal`, `onDismiss?`, `open` |  |
-| `ScrollArea` | _Layout_ | `children`, `maxHeight?`, `maxWidth?`, `orientation` |  |
+| `ScrollArea` | _Layout_ | `children`, `followEnd?=false`, `maxHeight?`, `maxWidth?`, `orientation` |  |
 | `SplitPanel` | _Layout_ | `children`, `weight` |  |
 | `Stepper` | _Layout_ | `activeStep?=Static{value=0}`, `children`, `onSelect?` |  |
 | `SummaryList` | _Layout_ | `children`, `heading?` |  |
@@ -590,10 +590,12 @@ A primitive's spec fields are emitted **directly under `$type`**, with no `spec`
 The four container near-synonyms (`Stack` / `GridLayout` / `Dashboard` / `Card`) are unified into a single **`Box`** kind, whose **`layout`** names how children arrange and whose **`role`** names the semantic HTML landmark (`Group` | `Section` | `Main` | `Navigation` | `Aside` | `Header` | `Footer`). `BoxSpec` carries `children` (required), `layout` (required), `role` (optional on wire, omitted at default `"Group"`), an optional `heading` (emitted only when `Some`), optional container-scoped CSS custom-property overrides `themeScope` (`Map<string, string>` omitted when `None`, Phase 3179 D80), plus the two Phase 1473 print-break booleans `keepTogether` / `breakBefore`, each omitted at `false` (see "Print break control" below):
 
 ```json
-{"$type":"Box","breakBefore":<bool?>,"children":[…],"heading":<TextSource?>,"keepTogether":<bool?>,"layout":{…},"role":"Group"|"Section"|"Main"|"Navigation"|"Aside"|"Header"|"Footer","themeScope":{"--fuaran-…":"…"}?}
+{"$type":"Box","breakBefore":<bool?>,"children":[…],"heading":<TextSource?>,"keepTogether":<bool?>,"keyBindings":[{"action":<Action>,"key":<BoxKey>},…]?,"layout":{…},"role":"Group"|"Section"|"Main"|"Navigation"|"Aside"|"Header"|"Footer","themeScope":{"--fuaran-…":"…"}?}
 ```
 
 `themeScope` accepts only closed custom-property names matching `^--fuaran-[a-z0-9-]+$` and non-blank safe CSS values passing the stylesheet-content floor (`isSafeStyleContentValue` — no `;`, `{`, `}`, `\`, `<`, `>`, `/*`, C0/DEL, unbalanced brackets, or `url(` / `expression(` / `image-set(` / `src(` / `cross-fade(`); any non-conforming key or value is a decode `WRONG_TYPE` at `$.kind.themeScope.<key>`. Renderers emit valid entries as inline custom properties (or strict-CSP collected rules) scoped to that `Box` container element (the outer landmark element when `heading` is set) without leaking to ancestors or siblings.
+
+`keyBindings` (Phase 3180, D81; omitted at `[]`) maps closed `BoxKey` values (`ArrowUp | ArrowDown | ArrowLeft | ArrowRight | Enter | Escape | Home | End`) to typed `Action`s on a focusable container. Duplicate keys in the same `Box` are refused (`WRONG_TYPE` at `$.kind.keyBindings[i].key`; pre-emit `FUARAN204`). When non-empty, hosts emit `tabindex="0"` and `data-fuaran-key-bindings` (comma-joined declared keys in order); interactive hosts route `keydown` through default-deny `CanDispatch` and suppress non-`Escape` keys inside native editable controls. When empty, zero new attributes are emitted.
 
 `layout` is a discriminated object:
 
@@ -820,7 +822,7 @@ The Wave-43 "last-10%" primitives, canonical shapes pinned by the named fixtures
 - **`Divider`** (Display, promoted Phase 3159 out of `BoxRole.Separator`) – `{"$type":"Divider","label":<TextSource?>,"orientation"?:"Horizontal"|"Vertical"}`. `orientation` omits at `"Horizontal"`; `label` omits when `None`. Unlabelled horizontal renders `<hr class="fuaran-divider fuaran-divider-horizontal">`; vertical renders `<div role="separator" aria-orientation="vertical" class="fuaran-divider fuaran-divider-vertical">`; labelled renders `<div role="separator" class="fuaran-divider fuaran-divider-{horizontal|vertical} fuaran-divider-labelled">` holding `<span class="fuaran-divider-label">…</span>`. See `nodes/divider-1.json` and `nodes/divider-labelled-1.json`.
 - **`Toast`** (Display) – `{"$type":"Toast","dismissable"?:<bool>,"message":<TextSource>,"open":<Binding>,"tone"?:<ToneVariant>}`. 0.2.0: `dismissable` is omitted-when-**TRUE** (a toast is dismissable unless said otherwise – the one inverted default in §3.6's table). See `nodes/toast-1.json`.
 - **`Modal`** (Layout) – `{"$type":"Modal","anchor"?:<string>,"children":[<Node>,…],"dismissable":<bool>,"heading"?:<TextSource>,"modality"?:"Modal"|"Popover","onDismiss"?:<Action>,"open":<Binding>}`. `onDismiss` is a **wire-survivable `Action`** (like `FormSpec.onSubmit` – encoded as the action value, not a `<closure>` sentinel), OPTIONAL since Phase 426: omitted, a dismissable modal falls to the write-back default (dismiss writes `false` to a writable `open` slot). `heading` omitted when `None`. `modality` selects WHICH overlay the node is and is **omitted at `"Modal"`** (Phase 1119, §3.6.11), so every document written before that release is byte-unchanged; `anchor` is a NodeId meaningful for `"Popover"` only. See `nodes/modal-1.json`, `nodes/popover-anchored-1.json` and `nodes/popover-open-1.json`.
-- **`ScrollArea`** (Layout) – `{"$type":"ScrollArea","children":[<Node>,…],"orientation":"Vertical"|"Horizontal"|"Both","maxHeight"?:<int>,"maxWidth"?:<int>}`. The pixel bounds omit when `None`. See `nodes/scroll-1.json`.
+- **`ScrollArea`** (Layout) – `{"$type":"ScrollArea","children":[<Node>,…],"followEnd"?:<bool>,"orientation":"Vertical"|"Horizontal"|"Both","maxHeight"?:<int>,"maxWidth"?:<int>}`. The pixel bounds omit when `None`; `followEnd` omits at `false` (when `true`, emits `data-fuaran-follow-end="true"` and pins client scrolling to end while within threshold). See `nodes/scroll-1.json` and `nodes/scroll-follow-end-1.json`.
 - **`CodeBlock`** (Display, Phase 290) – `{"$type":"CodeBlock","code":<string>,"copyable":<bool>,"highlightLines":[<int>,…],"language":<string>,"lineNumbers":<bool>}`. All five always present (`highlightLines` is an int array, possibly empty). The parity-checked render is a **deterministic `<pre><code>`** (HTML-escaped, no markdown library) identical across all hosts + SSR. **Phase 1854:** for a `language` with a grammar (F*: `fstar` / `fst`; F#: `fsharp` / `fs` / `f#`) the reference renderers emit a **deterministic highlighting tier** inside that `<code>` — class-only `tok-kw` / `tok-com` / `tok-str` / `tok-num` / `tok-op` / `tok-ty` spans around the escaped text, no span crossing a line break, the `<code>` marked `data-highlighted="deterministic"` — byte-exact per the reference implementation's fixture table, and inside the parity output. The tier is **optional** for every other host: one that implements it matches the fixture table byte for byte, and one that does not keeps the plain escaped `<code>` and is conformant (the `CodeBlock` row of `render-fidelity.json` says so). **Any richer syntax highlighting is a client-only post-hydration enhancement** that targets the `language-{x}` class – explicitly OUTSIDE the cross-host / SSR↔CSR byte-diff – and may skip or replace a `data-highlighted` element. See `nodes/code-1.json`.
 - **`Text`** (Display, Phase 2536) – `{"$type":"Text","text":<TextSource>}`. Running text with no parse: the parity-checked render is the resolved words, HTML-escaped, in one inline `<span>` inside the node wrapper, identical across all hosts + SSR, and no host reads `*`, `_`, `[`, `<` or `&` in them as markup. `Markdown` is the kind for text that carries formatting. See `nodes/text-1.json`, and §3.6.38.
 - **`Math`** (Display, Phase 293) – `{"$type":"Math","display":"Inline"|"Block","source":<string>}`. `source` is the LaTeX string. The parity-checked render is a **deterministic escaped-source fallback** in a known container; **KaTeX is a client-only post-hydration enhancement** (targets `.fuaran-math-source`), OUTSIDE the byte-diff – the no-JS / SSR reader sees the source, the JS reader sees rendered math. Inline `$…$` math in prose is a separate client-only pass over rendered markdown (soft-coordinated with the deterministic GFM markdown renderer), same pattern. **Mermaid is NOT a node** – a host registers it via the existing `Custom` escape (heavy JS-only library, non-deterministic SVG); promote to a first-class `Diagram` node only if demand warrants. See `nodes/math-1.json`.
@@ -2117,6 +2119,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 
 <!-- fuaran:spec-enums -->
 - `Appearance`: `"Auto"` / `"Plain"` / `"Subtle"` / `"Outline"` / `"Solid"`
+- `BoxKey`: `"ArrowUp"` / `"ArrowDown"` / `"ArrowLeft"` / `"ArrowRight"` / `"Enter"` / `"Escape"` / `"Home"` / `"End"`
 - `BoxRole`: `"Group"` / `"Section"` / `"Main"` / `"Navigation"` / `"Aside"` / `"Header"` / `"Footer"`
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
@@ -2157,7 +2160,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `SurfaceRole`: `"Auto"` / `"Canvas"` / `"Region"` / `"Sunken"` / `"Chrome"` / `"Overlay"`
 - `TextAnchor`: `"Start"` / `"Middle"` / `"End"`
 - `TextDirection`: `"auto"` / `"ltr"` / `"rtl"`
-- `TextFormat`: `"email"` / `"url"` / `"tel"`
+- `TextFormat`: `"email"` / `"url"` / `"tel"` / `"password"`
 - `TimeGrain` (inside `Binding.Now.grain`, §3.3.1 — a strict SUBSET of `RelativeTimeUnit`, because a calendar instant has no truncation to a week, a month or a year that every host agrees on): `"Second"` / `"Minute"` / `"Hour"` / `"Day"`
 - `TimeStyle` (inside `Format.DateTime.timeStyle` (Phase 1810) — alone, a time of day; with `dateStyle`, a date-time): `"Short"` / `"Medium"` / `"Long"` / `"Full"`
 - `ToneVariant`: `"Default"` / `"Subdued"` / `"Brand"` / `"Success"` / `"Warning"` / `"Critical"` / `"Info"`
@@ -2240,6 +2243,7 @@ read-compat):
 | `expandable` | `bool` | `false` | `ImageSpec` |  |
 | `exportable` | `bool` | `false` | `DataGridSpec` |  |
 | `fit` | `ImageFit` | `Natural` | `ImageSpec` |  |
+| `followEnd` | `bool` | `false` | `ScrollAreaSpec` |  |
 | `format` | `CellFormat` | `None` | `ColumnErased`, `LabelValueRowSpec`, `MetricComparison`, `MetricSpec` |  |
 | `groups` | `SelectOptionGroup[]` | `[]` | `SelectSpec` |  |
 | `handles` | `DrawingHandle[]` | `[]` | `DrawingSpec` |  |
@@ -2248,6 +2252,7 @@ read-compat):
 | `indeterminate` | `bool` | `false` | `ProgressSpec` |  |
 | `keepRowsTogether` | `bool` | `false` | `DataGridSpec` |  |
 | `keepTogether` | `bool` | `false` | `BoxSpec` |  |
+| `keyBindings` | `KeyBinding[]` | `[]` | `BoxSpec` |  |
 | `lineNumbers` | `bool` | `false` | `CodeBlockSpec` |  |
 | `loading` | `ImageLoading` | `Eager` | `ImageSpec` |  |
 | `loop` | `bool` | `false` | `MediaSpec` |  |
@@ -6060,6 +6065,7 @@ longer exist; `NodeKind` is flat, and its 44 rows are below._
 | `FormFieldKind.Tokens` | partial | omit the handler – the renderer's write-back default rewrites the WHOLE token list into the control's writable Binding.State / Binding.Filter value slot on every add and remove, which is what preserves the reader's own chip order on a decoded tree. `allowFreeText` and the suggestion source are DATA and survive intact; the erasure here is the handler alone |
 | `FormFieldKind.Curve` | partial | omit the handler – the renderer's write-back default rewrites the WHOLE knot list into the control's writable Binding.State / Binding.Filter value slot on every move. The method and both scales are DATA and survive intact; the erasure here is the handler alone |
 | `FormFieldKind.Range` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot |
+| `FormFieldKind.Slider` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot. `min`, `max`, optional `step`, and optional `unit` are DATA and survive intact; the erasure here is the handler alone |
 
 **`CellKindErased`**
 
@@ -6437,7 +6443,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->354<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->361<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7414,10 +7420,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->930<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->313<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->941<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->317<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->354<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->361<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
@@ -7673,7 +7679,7 @@ The manifest's `enumTokens` pointer names [`wire-format-fixtures/enum-tokens.jso
 | `LiveRegionKind` | `Polite`→`"polite"`, `Assertive`→`"assertive"`, `Off`→`"off"` |
 | `SortDirection` | `Asc`→`"asc"`, `Desc`→`"desc"` |
 | `TextDirection` | `Auto`→`"auto"`, `Ltr`→`"ltr"`, `Rtl`→`"rtl"` |
-| `TextFormat` | `Email`→`"email"`, `Url`→`"url"`, `Tel`→`"tel"` |
+| `TextFormat` | `Email`→`"email"`, `Url`→`"url"`, `Tel`→`"tel"`, `Password`→`"password"` |
 
 **The failure this addresses is silent in the direction that still builds.** An emitter that derives the token from the case name compiles, passes its own type checks, and writes `"Polite"` where every conformant host expects `"polite"`. It was found in a reference-host projection leg by deliberately reverting one enum's mapping and re-running the corpus — not by any gate — which is precisely the shape of defect a published artefact is for.
 
@@ -11605,7 +11611,7 @@ the `set`, `click` or `navigate`.
 |---|---|
 | `Select` with a `Static` option list; field `Choice`, `SegmentedChoice`, `Combobox` with a `Static` list | `enumeration` — each option's `label` and `value`, and the aliases whose `value` names it. An option label that is not a `Literal` (§5) contributes the option's `value` as its label, as a node's `id` stands in for a non-literal node label |
 | field `Number` | `number`, unbounded, not integral |
-| field `RangedNumber`, `Range` | `number` with the field's `min` / `max`; integral when its `step` is a whole number |
+| field `RangedNumber`, `Range`, `Slider` | `number` with the field's `min` / `max`; integral when its `step` is a whole number |
 | field `Rating` | `number` from `0` to `max`; integral unless `allowHalf` |
 | field `Checkbox`, `Toggle` | `boolean` |
 | field `Text`, `TextArea`, `DateTime`, `DateTimeRange`, `Color`, `Tokens`; a `Select` whose options are not `Static` | none: FREE TEXT |

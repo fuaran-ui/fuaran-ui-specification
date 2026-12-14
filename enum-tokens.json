@@ -126,6 +126,10 @@
         {
           "case": "Tel",
           "token": "tel"
+        },
+        {
+          "case": "Password",
+          "token": "password"
         }
       ]
     },
@@ -152,6 +156,44 @@
         {
           "case": "Solid",
           "token": "Solid"
+        }
+      ]
+    },
+    {
+      "name": "BoxKey",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "ArrowUp",
+          "token": "ArrowUp"
+        },
+        {
+          "case": "ArrowDown",
+          "token": "ArrowDown"
+        },
+        {
+          "case": "ArrowLeft",
+          "token": "ArrowLeft"
+        },
+        {
+          "case": "ArrowRight",
+          "token": "ArrowRight"
+        },
+        {
+          "case": "Enter",
+          "token": "Enter"
+        },
+        {
+          "case": "Escape",
+          "token": "Escape"
+        },
+        {
+          "case": "Home",
+          "token": "Home"
+        },
+        {
+          "case": "End",
+          "token": "End"
         }
       ]
     },
