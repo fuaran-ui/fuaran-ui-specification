@@ -534,7 +534,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 <!-- fuaran:spec-kinds -->
 | `kind.$type` | Recovered category | Fields (hoisted under `$type`) | Notes |
 |---|---|---|---|
-| `Box` | _Layout_ | `breakBefore?=false`, `children`, `heading?`, `keepTogether?=false`, `layout`, `role?=Group` | `layout` names how children arrange, `role` what the container means (element, ARIA landmark, chrome). See "The `Box` container" below. |
+| `Box` | _Layout_ | `breakBefore?=false`, `children`, `heading?`, `keepTogether?=false`, `layout`, `role?=Group`, `themeScope?` | `layout` names how children arrange, `role` what the container means (element, ARIA landmark, chrome). See "The `Box` container" below. |
 | `Disclosure` | _Layout_ | `children`, `defaultOpen`, `heading`, `onToggle?`, `open` |  |
 | `Modal` | _Layout_ | `anchor?`, `children`, `dismissable?=true`, `heading?`, `modality?=Modal`, `onDismiss?`, `open` |  |
 | `ScrollArea` | _Layout_ | `children`, `maxHeight?`, `maxWidth?`, `orientation` |  |
@@ -547,7 +547,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `CodeBlock` | _Display_ | `code`, `copyable?=true`, `highlightLines?=[]`, `language`, `lineNumbers?=false` | The parity-checked render is a deterministic `<pre><code>`; for an F* or F# `language` the reference renderers also emit a deterministic highlighting tier (class-only `tok-*` spans, optional for other hosts — see `render-fidelity.json`); any richer highlighting is a client-only post-hydration enhancement, outside the cross-host byte-diff. |
 | `Divider` | _Display_ | `label?`, `orientation?=Horizontal` |  |
 | `Drawing` | _Display_ | `description?`, `handles?=[]`, `manipulation?`, `shapes`, `style`, `title?`, `viewBox` |  |
-| `Embed` | _Display_ | `aspectRatio?=Natural`, `permissions?=[]`, `src`, `title` |  |
+| `Embed` | _Display_ | `aspectRatio?=Natural`, `permissions?=[]`, `src?`, `srcDoc?`, `title` |  |
 | `Fact` | _Display_ | `help?`, `icon?`, `label`, `reference?`, `value` |  |
 | `Heading` | _Display_ | `level`, `text` |  |
 | `Icon` | _Display_ | `icon`, `label?`, `size?=Medium` |  |
@@ -587,11 +587,13 @@ A primitive's spec fields are emitted **directly under `$type`**, with no `spec`
 
 #### The `Box` container (Phase 390 / 459 / 3159)
 
-The four container near-synonyms (`Stack` / `GridLayout` / `Dashboard` / `Card`) are unified into a single **`Box`** kind, whose **`layout`** names how children arrange and whose **`role`** names the semantic HTML landmark (`Group` | `Section` | `Main` | `Navigation` | `Aside` | `Header` | `Footer`). `BoxSpec` carries `children` (required), `layout` (required), `role` (optional on wire, omitted at default `"Group"`), and an optional `heading` (emitted only when `Some`), plus the two Phase 1473 print-break booleans `keepTogether` / `breakBefore`, each omitted at `false` (see "Print break control" below):
+The four container near-synonyms (`Stack` / `GridLayout` / `Dashboard` / `Card`) are unified into a single **`Box`** kind, whose **`layout`** names how children arrange and whose **`role`** names the semantic HTML landmark (`Group` | `Section` | `Main` | `Navigation` | `Aside` | `Header` | `Footer`). `BoxSpec` carries `children` (required), `layout` (required), `role` (optional on wire, omitted at default `"Group"`), an optional `heading` (emitted only when `Some`), optional container-scoped CSS custom-property overrides `themeScope` (`Map<string, string>` omitted when `None`, Phase 3179 D80), plus the two Phase 1473 print-break booleans `keepTogether` / `breakBefore`, each omitted at `false` (see "Print break control" below):
 
 ```json
-{"$type":"Box","breakBefore":<bool?>,"children":[…],"heading":<TextSource?>,"keepTogether":<bool?>,"layout":{…},"role":"Group"|"Section"|"Main"|"Navigation"|"Aside"|"Header"|"Footer"}
+{"$type":"Box","breakBefore":<bool?>,"children":[…],"heading":<TextSource?>,"keepTogether":<bool?>,"layout":{…},"role":"Group"|"Section"|"Main"|"Navigation"|"Aside"|"Header"|"Footer","themeScope":{"--fuaran-…":"…"}?}
 ```
+
+`themeScope` accepts only closed custom-property names matching `^--fuaran-[a-z0-9-]+$` and non-blank safe CSS values passing the stylesheet-content floor (`isSafeStyleContentValue` — no `;`, `{`, `}`, `\`, `<`, `>`, `/*`, C0/DEL, unbalanced brackets, or `url(` / `expression(` / `image-set(` / `src(` / `cross-fade(`); any non-conforming key or value is a decode `WRONG_TYPE` at `$.kind.themeScope.<key>`. Renderers emit valid entries as inline custom properties (or strict-CSP collected rules) scoped to that `Box` container element (the outer landmark element when `heading` is set) without leaking to ancestors or siblings.
 
 `layout` is a discriminated object:
 
@@ -3109,15 +3111,21 @@ column count refused rather than canonicalised).
 
 ---
 
-### 3.6.8 `Embed` — the sandboxed third-party embed (Phase 1111)
+### 3.6.8 `Embed` — the sandboxed third-party or inline-document embed (Phase 1111; inline `srcDoc` Phase 3179)
 
-`Embed` is a Display kind carrying a document URL, a mandatory accessible title, an optional declared
-aspect ratio, and a closed list of sandbox relaxations that is EMPTY by default:
+`Embed` is a Display kind carrying EITHER a document URL (`src`) OR a static inline HTML document (`srcDoc`) — mutually exclusive on the wire — plus a mandatory accessible title, an optional declared aspect ratio, and a closed list of sandbox relaxations that is EMPTY by default:
 
 ```json
 {"id":"embed-1","kind":{"$type":"Embed","src":{"$type":"Static","value":"https://player.example/embed/harbour"},"title":"Harbour restoration, part two"}}
 {"id":"embed-permissions-1","kind":{"$type":"Embed","permissions":["AllowFullscreen"],"src":{"$type":"Static","value":"https://player.example/embed/harbour"},"title":"Harbour restoration, part two"}}
+{"id":"embed-srcdoc-1","kind":{"$type":"Embed","srcDoc":"<p>Static preview</p>","title":"Preview"}}
 ```
+
+**`src` XOR `srcDoc` (Phase 3179, D80).** Exactly one of `src` (a `Binding<string>`) and `srcDoc` (a static HTML `string`) MUST be present:
+- Carrying both `src` and `srcDoc` is refused at decode with `WRONG_TYPE` at `$.kind.srcDoc`.
+- Carrying neither `src` nor `srcDoc` is refused at decode with `MISSING_FIELD` at `$.kind.src`.
+- `srcDoc` is subject to §21.1 `MaxStringLength` (`1 048 576` Unicode code points, refused with `LIMIT_EXCEEDED`).
+- When rendering an inline `srcDoc` embed, every host emits **`sandbox=""`** unconditionally (never granting `allow-scripts`, `allow-same-origin`, `allow-forms`, or `allow="fullscreen"`), omits `src`, passes `srcDoc` through defence-in-depth HTML sanitization (`sanitizeMarkdownHtml` / `sanitizeEmbedSrcDoc` stripping `<script>`, active `on*=` handlers, and tag-interior `javascript:`/`vbscript:` URLs), and emits `srcdoc="..."`. Pre-emit validation additionally refuses inline `Permissions` (`FUARAN201`) and executable markup in `srcDoc` (`FUARAN202`).
 
 **A KIND, not a `Mount` variant — and the vocabulary charter's row for it said otherwise until this
 phase.** `Mount` (§4o) composes a COOPERATING guest: a scope id, a declared message channel, a
@@ -6429,7 +6437,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->344<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->354<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7406,10 +7414,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->916<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->309<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->930<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->313<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->344<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->354<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
