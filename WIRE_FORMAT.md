@@ -5728,6 +5728,68 @@ Interactive renderers paint handles inside an aligned `<g class="fuaran-drawing-
 
 Fixtures: `nodes/drawing-handles.json` (two 2D handles with bounds, step, hitRadius, literal and bound labels), `nodes/drawing-handles-1d.json` (horizontal and vertical 1D handles), `nodes/drawing-manipulation-and-handles.json` (combined surface manipulation and draggable handle), and 14 refusals `reject/reject-3077-drawing-handles-*.json`.
 
+### 3.6.42 `Chart.dataLabels: "Ends"` — the rooms a data label is measured against (Phase 3194)
+
+`dataLabels: "Ends"` writes a value at each bar's cap (a stacked bar's total, once per category) and at the last
+point of each line or area series. A label either fits the room the picture already has or it is SUPPRESSED; no
+label moves a margin, clips, or is relocated. This section states the rooms, so every host that lowers a chart
+measures the same one. Nothing here changes the wire: the member, its two values and every pre-3194 golden are
+unchanged.
+
+**The lowering (normative for every host that lowers `chart-lowering/`).** Widths are the lowering's text
+metrics (12 px, `Normal`), a line is `r2(12 · 1.2) = 14.4`, and the padding is `2`.
+
+1. **The top band.** The room above a positive cap (`capY − 5 − ceiling`) and above a series-end label
+   (`baseline − ceiling`) runs to the CEILING:
+   `ceiling = r2(min(bandBottom, plotTop) + padding)`, where `bandBottom` is the largest of `0` and the bottom
+   edge of each element the frame draws above the plot. Those edges are the title's baseline (`22`) when there
+   is a title, the subtitle's baseline (`38`) when there is a subtitle, and, when the legend resolves to `Top`,
+   `max(34 + s + 10, 43 + s)`, with `s` the subtitle band (`0` without a subtitle). The display-unit slot's
+   baseline (`plotTop − 12`) counts when that slot is drawn. A text's bottom edge is its baseline. The room
+   below a negative cap is unchanged (`plotBottom − capY − 5 − padding`).
+2. **The end label's side, once per chart.** The end labels the vertical gates admit are measured, and the widest
+   decides. The vertical gates are separation from the labels already admitted, in series order, and a line
+   within the height to the ceiling. Where `widest <= plotRight − (px + 6) − padding`, every end label is
+   `Start`-anchored at `px + 6` with that width budget. Otherwise every end label is `End`-anchored at
+   `px − 6` with the budget `max(0, px − 6 − plotLeft − padding)`. Here `px` is the last point's x. The full
+   separation and fit pass then runs on the chosen side.
+3. **One width decision for grouped caps.** A grouped bar's cap labels are drawn only when the widest cap label
+   text of the chart is no wider than `max(0, slotPitch − 2 · padding)`. If it is wider, none is drawn. The height
+   test stays per label. A stacked bar's totals keep their own pitch, the band.
+4. **A data label yields to an annotation label.** Every admitted annotation label occupies the box
+   `[x, x + w] × [baseline − 14.4, baseline]`, at its drawn (rounded) `x` and baseline. `w` is its measured width
+   for a `Literal`. For a `Bound` or `I18n` arm, whose text the lowering does not know, `w` is the whole width
+   budget the label was admitted against. A data label is suppressed when its own box, grown by the padding on
+   every side, strictly overlaps any of them. The data label's box is its measured width placed by its anchor at
+   its rounded `x`, from `baseline − 14.4` down to its rounded baseline. The annotation labels are computed first
+   and are still emitted last; the emission order of every shape is unchanged.
+
+**Vectors.** Nine cases in `chart-lowering/`, on one six-month, three-series data set, each pinning one side of a
+boundary:
+
+| Case | Pins |
+|---|---|
+| `bar-labels-stacked-peak` | Rule 1. A stacked total 7 px under the axis top is drawn, up into the band above the plot. |
+| `bar-labels-stacked-peak-legend-top` | Rule 1 under a top legend, which ends 20 px above the plot. |
+| `bar-labels-top-band-full` | Rule 1's other side. A total at the axis top under a top legend is suppressed. |
+| `line-labels-peak` | Rule 1 for an end label. Rule 2 keeps the right side. |
+| `line-labels-temporal` | Rule 2. On a date axis every end label is written left of the last point. |
+| `area-labels-temporal` | Rule 2 on a stacked area. The cumulative edges are labelled. |
+| `bar-labels-grouped-width-over` | Rule 3. One cap label wider than its pitch suppresses every grouped cap. |
+| `bar-labels-grouped-width-fits` | Rule 3's other side. Every grouped cap is drawn. |
+| `line-labels-event-marker` | Rule 4. An end label meeting an event marker's label yields. |
+
+**Host adoption.** Recorded here on the §11.0 convention:
+
+| Host | Status |
+|---|---|
+| `fuaran` (F#) | adopted (reference; the goldens are its output) |
+| `fuaran-ts` | adopted |
+| `fuaran-py` | adopted |
+| `fuaran-rs` | adopted |
+| `fuaran-go` | n/a. It does not lower a chart; it requires a chart pre-lowered. |
+| `fuaran-swift`, `fuaran-kt` | inherited. They render the lowered `Drawing` and do not lower. |
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
