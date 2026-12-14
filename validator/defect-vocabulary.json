@@ -139,6 +139,9 @@
     { "code": "FUARAN200", "severity": "Error", "cases": ["EmbedSourceShape"], "messageShape": "embed '<nodeId>' has an invalid source shape (<reason>) — an Embed must declare either 'src' or 'srcDoc', never neither and never both (Phase 3179)" },
     { "code": "FUARAN201", "severity": "Error", "cases": ["EmbedInlinePermissionsDisallowed"], "messageShape": "embed '<nodeId>' declares both inline 'srcDoc' and non-empty sandbox permissions — inline-document embeds are strictly locked to sandbox=\"\" and cannot relax permissions (Phase 3179)" },
     { "code": "FUARAN202", "severity": "Error", "cases": ["EmbedUnsafeSrcDoc"], "messageShape": "embed '<nodeId>' has unsafe inline 'srcDoc' HTML (<reason>) — script elements, inline event handlers, and scriptable URI schemes are disallowed (Phase 3179)" },
-    { "code": "FUARAN203", "severity": "Error", "cases": ["UnsafeBoxThemeScope"], "messageShape": "box '<nodeId>' declares an unsafe themeScope entry '<property>' (<reason>) (Phase 3179)" }
+    { "code": "FUARAN203", "severity": "Error", "cases": ["UnsafeBoxThemeScope"], "messageShape": "box '<nodeId>' declares an unsafe themeScope entry '<property>' (<reason>) (Phase 3179)" },
+    { "code": "FUARAN204", "severity": "Error", "cases": ["DuplicateBoxKeyBinding"], "messageShape": "box '<nodeId>' declares duplicate keyBindings entries for key '<key>' (Phase 3180)" },
+    { "code": "FUARAN205", "severity": "Error", "cases": ["SliderInvalidBounds"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has invalid bounds (<reason>) (Phase 3180)" },
+    { "code": "FUARAN206", "severity": "Warning", "cases": ["SliderValueOutOfRange"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has static value 0 outside [0, 0] (Phase 3180)" }
   ]
 }
