@@ -1,0 +1,9 @@
+{
+  "kind": "gateReads",
+  "landingAnnouncements": false,
+  "_": "Public Fuaran-UI wire-format specification and conformance corpus. Landing announcements stay on the private workspace channel; corpus self-checks read the fixture families, JSON manifests, and WIRE_FORMAT.md.",
+  "reads": [
+    "**"
+  ],
+  "notRead": []
+}
