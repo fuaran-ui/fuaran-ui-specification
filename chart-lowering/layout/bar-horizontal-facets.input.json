@@ -1,0 +1,1 @@
+{"kind":"Bar","xField":"product","yFields":["units"],"title":"bar-horizontal-facets","stacked":false,"orientation":"Horizontal","facetField":"store","data":[{"product":"Kettle","units":14,"store":"Leeds"},{"product":"Toaster","units":9,"store":"Leeds"},{"product":"Kettle","units":6,"store":"York"},{"product":"Toaster","units":11,"store":"York"}]}

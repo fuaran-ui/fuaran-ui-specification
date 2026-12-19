@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `facetField?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2262,6 +2262,7 @@ read-compat):
 | `neverControllable` | `bool` | `false` | `Affordance` |  |
 | `ordered` | `bool` | `false` | `ListSpec` |  |
 | `orientation` | `Orientation` | `Horizontal` | `DividerSpec`, `FormFieldKind.SegmentedChoice`, `TabsSpec` | `DividerSpec`, `TabsSpec`, and, since Phase 2300, `FormFieldKind.SegmentedChoice` — whose decoder restored `Horizontal` on absence since Phase 460 while the encoder still emitted it; rule 1 declares the default, so the encoder now omits it too. `Flex.direction` is NOT in this table: a flex axis has no identity (a corpus prior is not a default). |
+| `orientation` | `Orientation` | `Vertical` | `ChartSpec` |  |
 | `patterns` | `string[]` | `[]` | `Affordance` |  |
 | `permissions` | `EmbedPermission[]` | `[]` | `EmbedSpec` |  |
 | `polarity` | `TrendPolarity` | `HigherIsBetter` | `MetricComparison` |  |
@@ -5521,8 +5522,8 @@ NEUTRALISED: the chart lowers byte-identically to the same chart without it. Eve
 `area-interval`, `scatter-interval`, `scatter-size`, `scatter-path`, `bar-sort-desc`, `pie-sort-asc`,
 `scatter-reference-x` and `scatter-all-channels`, and three NEUTRALISED cases that must lower as their channel-free
 twins: `bar-channels-neutralised`, `line-interval-two-series-neutralised` and `line-sort-temporal-neutralised`. No
-other golden moved. Horizontal orientation and facets are not channels of this section (D39). Adoption is
-recorded per host in §11.0.
+other golden moved. Horizontal orientation and facets are not channels of this section (D39): they are §3.6.43's
+layout members. Adoption is recorded per host in §11.0.
 
 ### 3.6.38 `Text` — running text with no parse (Phase 2536)
 
@@ -5789,6 +5790,103 @@ boundary:
 | `fuaran-rs` | adopted |
 | `fuaran-go` | n/a. It does not lower a chart; it requires a chart pre-lowered. |
 | `fuaran-swift`, `fuaran-kt` | inherited. They render the lowered `Drawing` and do not lower. |
+
+### 3.6.43 The layout members — `orientation` and `facetField` (Phase 2843)
+
+Two optional members of the one `Chart` kind that own the whole FRAME rather than a mark (D39 ruling 2). Each omits
+when absent — `orientation` at its default `Vertical` — so every pre-2843 document is byte-unchanged.
+
+```json
+"orientation": "Horizontal",
+"facetField": "region"
+```
+
+- **`orientation`** (the existing `Orientation` enum, `Vertical` | `Horizontal`, default `Vertical`) — `Horizontal`
+  lays a `Bar` chart's categories down the left with the bars extending right. Read by `Bar` only.
+- **`facetField`** (string, a column name) — one PANEL per distinct value of the column, in a grid under shared
+  scales. Read by `Bar`, `Line`, `Area` and `Scatter`.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** `Horizontal` on a kind other than `Bar`,
+and `facetField` on a `Pie` or a `Heatmap`, are `FUARAN172` (`ChartChannelKindUnsupported`), whose channel is then
+`a Horizontal orientation` or `facetField`. A horizontal `Bar` that declares an `EventMarker` annotation, a
+`RangeBand` annotation or `xScale: "Temporal"` is `FUARAN207` (`ChartHorizontalUnsupported`, naming which). The
+facet column is grounded like every chart field (`FUARAN086`), and is read as the text a category is read as
+(`projectRowFieldString`), so any column type is admitted.
+
+**The lowering (normative for every host that lowers the series arms).** A member the kind does not read is
+NEUTRALISED, as §3.6.37 neutralises a channel: the chart lowers byte-identically to the same chart without it. A
+horizontal `Bar` on a temporal x is drawn vertical; on a horizontal `Bar` the `EventMarker` and `RangeBand`
+annotations are dropped before any stage reads them.
+
+1. **The horizontal frame.** The data, the value axis, the category axis and the frame are the vertical lowering's
+   stages, unchanged, and the frame is then re-laid as follows (`r2` rounds to two places, as everywhere):
+   - *Left margin.* `leftCeiling = MarginLeftMaxShare · Width`; `titleBand = lineHeight + AxisLabelPadding` when
+     the frame has an x title, else 0. Each category label is truncated (§4l) to `max(0, leftCeiling −
+     TickLabelGap − AxisLabelPadding − titleBand)`; `plotX0 = r2(max(MarginLeft, min(leftCeiling, TickLabelGap +
+     widest truncated label + AxisLabelPadding + titleBand)))`. The legend is laid out against that `plotX0`.
+   - *Plot.* `plotX1 = Width − MarginRight − legendColumnW`; `marginBottom = r2(legendBandH + max(MarginBottom,
+     min(MarginBottomMaxShare · Height, CategoryLabelOffsetY + AxisLabelPadding + lineHeight +
+     AxisTitleBottomOffset)))`; `plotY0` is the vertical frame's top margin and `plotY1 = Height − marginBottom`.
+     Category `i` of `n` is centred at `r2(plotY0 + bandH · (i + 0.5))` with `bandH = (plotY1 − plotY0) / n`, its
+     boundaries at `r2(plotY0 + bandH · i)`; a value `v` sits at `r2(plotX0 + (v − lo) / (hi − lo) · (plotX1 −
+     plotX0))` on the value axis's nice domain `[lo, hi]`.
+   - *Marks.* The vertical marks stage runs over a TRANSPOSED plot — its category centres, band width and
+     boundaries are the vertical positions above, its value scale the horizontal one, and its slot origin `plotY0`
+     — and every shape it emits is then mirrored across the diagonal: `x` and `y` swap, as do a `Rectangle`'s
+     width and height, a `Line`'s two coordinates at each end, every point of a `Polyline`, `Polygon` and
+     `Curve`, and an `Ellipse`'s radii. No coordinate is recomputed, so the grouped and stacked bars, the stack
+     gaps, the error bars and their caps, and the withheld placeholders (§3.6.36) are the vertical rules exactly.
+   - *Chrome.* A grid line at each value tick across the plot's height; a zero line where `lo < 0 < hi`; the two
+     axes (left, then bottom); when `TickMarkLength > 0`, a tick below the bottom axis at each value tick, then one
+     left of the left axis at each category boundary `0..n`; the value tick labels at `(x(t), r2(plotY1 +
+     CategoryLabelOffsetY))`, anchored middle; the category labels at `(r2(plotX0 − TickLabelGap), r2(centre +
+     TickLabelBaselineDy))`, anchored end. The value-axis title (the vertical y title) is centred under the plot at
+     `r2(Height − legendBandH − AxisTitleBottomOffset)`, bounded by the plot's width; the category title (the
+     vertical x title) is rotated `−YAxisTitleDegrees` at `(YAxisTitleOffsetX, plot middle)`, bounded by its height;
+     the display-unit slot is the vertical one.
+   - *Reference lines.* A `ReferenceLine` addresses the value axis, which now runs across: it is drawn and labelled
+     by §3.6.37 rule 5's x-line rule at its value, and keeps its own mark `annotation|reference|<n>`.
+   - *Data labels* (`dataLabels: "Ends"`). A grouped bar is labelled with its value, a stack with its total, at the
+     bar's centre line, baseline `centre + TickLabelBaselineDy`: beyond a non-negative end at `end +
+     DataLabelOffsetY`, anchored start, with room to `Width − legendColumnW` (the bottom of the frame's right-hand
+     band, §3.6.42 rule 1 turned); beyond a negative end at `end − DataLabelOffsetY`, anchored end, with room to
+     `plotX0`. A label is drawn when it fits that room less `DataLabelPadding` by the bar's thickness less twice the
+     padding (`fitsBox`), and its box, grown by the padding, meets no annotation label.
+   - *Order.* Grid lines, zero line, axes, tick marks, value tick labels, category labels, axis titles, the
+     transposed marks, data labels, reference lines, legend, title, subtitle, annotation labels.
+2. **The facet grid.** The rows are sorted (§3.6.37 rule 1); the FACET KEYS are each row's facet cell read as a
+   category, distinct, in first-appearance order. No keys (no rows) lowers the chart unfaceted. More keys than the
+   facet cap (12 by default, `ChartLimits.MaxFacets`) is REFUSED as the other cost caps refuse (§4l), with the
+   reason `Chart not rendered: <k> facets exceeds the limit of <cap>.` — never truncated.
+   - *Shared scales.* The whole chart's data, value axis, category axis, frame and legend are computed over every
+     row. Each panel lowers with the whole chart's value domain (its `dataMin` / `dataMax`), so every panel draws
+     the same value ticks; on a continuous x (a `Scatter`, a temporal axis) with the whole chart's nice x domain,
+     ticks and tick texts; on a category x with EVERY category of the chart in the chart's order — the panel's own
+     first row for each category, or a row holding only that x cell, which draws the gap a missing value draws.
+   - *Grid.* `columns` is the smallest `c` with `c · c ≥ k`, `rows = ⌈k / columns⌉`. The grid starts at `gridY0 =
+     r2(subtitleBand + LegendLabelBaselineY + AxisLabelPadding)` when a title, a subtitle or a top legend is drawn,
+     else 0; `cellW = r2((Width − legendColumnW) / columns)`, `cellH = r2((Height − legendBandH − gridY0) /
+     rows)`. Panel `i` occupies column `i mod columns`, row `⌊i / columns⌋`.
+   - *A panel* is this lowering on a `cellW × cellH` canvas, with `MarginTop = r2(t + TickLabelGap)`,
+     `TitleBaselineY = t`, `TitleFontSize = TickFontSize` and the title centred, where `t = r2(TickFontSize +
+     AxisLabelPadding)`; its spec is the chart's with the facet key as a literal title, no subtitle, no legend, no
+     `sortBy` and no `facetField`. A panel whose rows are all withheld still draws, with its placeholders.
+   - *Placement.* Every panel shape is moved by `(r2(column · cellW), r2(gridY0 + row · cellH))`, each moved
+     coordinate rounded by `r2`, and every mark id that contains `|` gains the facet key after its first part:
+     `<series>|<facet>|<category>`, `annotation|<facet>|reference|<n>`. The shapes are the panels in order, then the
+     whole chart's legend, title and subtitle.
+3. **Mark identity.** On a faceted chart the x-key a row contributes to a mark id is `<facet>|<key>`, `<key>` being
+   the unfaceted rule's, so a mark resolves to the row of the panel it was drawn in.
+4. **The data table** of a faceted chart has the facet column immediately after the x column.
+5. **The summary** gains, after the channel clauses, `Bars drawn horizontally` on a horizontal `Bar`, and `In <k>
+   panels by <facetField>` on a faceted chart. A faceted chart's summary is otherwise the whole chart's.
+
+**Vectors.** `chart-lowering/layout/`, in the `channels/` input shape plus `orientation` and `facetField`:
+`bar-horizontal-ranked`, `bar-horizontal-grouped`, `bar-horizontal-stacked`, `bar-horizontal-interval`,
+`scatter-facets`, `bar-facets`, `line-facets-withheld`, `bar-horizontal-facets`, `scatter-facets-refused` (the cap's
+refusal), and two NEUTRALISED cases that must lower as their member-free twins: `line-horizontal-neutralised` and
+`pie-facets-neutralised`. No other golden moved. A subfamily for the channels' reason: a host that lowers every
+top-level vector would redden before it adopts the members. Adoption is recorded per host in §11.0.
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -6936,6 +7034,20 @@ that lowers a chart in-host owes the `chart-lowering/channels/` subfamily.
 | `fuaran-py` | **adopted** — as `fuaran-ts` |
 | `fuaran-rs` | **pending** — owes the codec members and the lowering |
 | `fuaran-go` | **pending** — owes the codec members; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Layout adoption (`orientation` and `facetField`, Phase 2843, §3.6.43).** A codec bar and a lowering bar. Every
+codec host owes the two optional members, and a host that lowers a chart in-host owes the `chart-lowering/layout/`
+subfamily.
+
+| Host | Layout adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the members, `FUARAN172`'s layout arms and `FUARAN207`, the lowering, the facet cap, and the AG adapter's native horizontal bar (its facets are a declared gap); generates the goldens |
+| `fuaran-ts` | **adopted** — the codec members and the lowering, byte-identical on every `layout` golden |
+| `fuaran-py` | **adopted** — as `fuaran-ts` |
+| `fuaran-rs` | **codec adopted** — the two members decode, re-encode and project; owes the lowering (Phase 2844) |
+| `fuaran-go` | **codec adopted** — the two members decode and re-encode; lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 

@@ -1,0 +1,1 @@
+{"kind":"Pie","xField":"channel","yFields":["share"],"title":"pie-facets-neutralised","stacked":false,"facetField":"year","data":[{"channel":"Search","share":45,"year":"2025"},{"channel":"Social","share":30,"year":"2026"},{"channel":"Direct","share":25,"year":"2026"}]}

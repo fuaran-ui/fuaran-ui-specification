@@ -1,0 +1,1 @@
+{"kind":"Bar","xField":"quarter","yFields":["online","store"],"title":"bar-horizontal-stacked","stacked":true,"dataLabels":"Ends","orientation":"Horizontal","data":[{"quarter":"Q1","online":30,"store":20},{"quarter":"Q2","online":45,"store":25},{"quarter":"Q3","online":40}]}

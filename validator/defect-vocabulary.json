@@ -142,6 +142,7 @@
     { "code": "FUARAN203", "severity": "Error", "cases": ["UnsafeBoxThemeScope"], "messageShape": "box '<nodeId>' declares an unsafe themeScope entry '<property>' (<reason>) (Phase 3179)" },
     { "code": "FUARAN204", "severity": "Error", "cases": ["DuplicateBoxKeyBinding"], "messageShape": "box '<nodeId>' declares duplicate keyBindings entries for key '<key>' (Phase 3180)" },
     { "code": "FUARAN205", "severity": "Error", "cases": ["SliderInvalidBounds"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has invalid bounds (<reason>) (Phase 3180)" },
-    { "code": "FUARAN206", "severity": "Warning", "cases": ["SliderValueOutOfRange"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has static value 0 outside [0, 0] (Phase 3180)" }
+    { "code": "FUARAN206", "severity": "Warning", "cases": ["SliderValueOutOfRange"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has static value 0 outside [0, 0] (Phase 3180)" },
+    { "code": "FUARAN207", "severity": "Error", "cases": ["ChartHorizontalUnsupported"], "messageShape": "horizontal bar chart '<nodeId>' declares <declared> — a horizontal bar lays its categories down the left and draws no date axis, event marker or range band there, so this chart would draw without it; drop it, or drop the Horizontal orientation (Phase 2843)" }
   ]
 }

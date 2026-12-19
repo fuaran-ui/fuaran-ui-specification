@@ -1,0 +1,1 @@
+{"kind":"Bar","xField":"region","yFields":["plan","actual"],"title":"bar-horizontal-grouped","stacked":false,"dataLabels":"Ends","orientation":"Horizontal","data":[{"region":"North","plan":120,"actual":135},{"region":"South","plan":90,"actual":-20},{"region":"East","plan":60,"actual":75}]}
