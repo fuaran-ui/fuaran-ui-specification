@@ -5888,6 +5888,42 @@ refusal), and two NEUTRALISED cases that must lower as their member-free twins: 
 `pie-facets-neutralised`. No other golden moved. A subfamily for the channels' reason: a host that lowers every
 top-level vector would redden before it adopts the members. Adoption is recorded per host in §11.0.
 
+### 3.6.44 The compact chart layout — a lowering parameter, not a member (Phase 2777)
+
+The wire did not move. A chart is lowered for the width of the column it is read in, and the choice is the host's,
+never the document's: the same `Chart` is drawn on the shipped 640 by 400 canvas (`Wide`) or on a 320 by 320 one
+(`Compact`). The compact layout is the shipped style with these values replaced, and every other value (palette, ink,
+opacities, ramps, mark geometry) kept:
+
+| Style value | Compact | Style value | Compact |
+|---|---|---|---|
+| `width` / `height` | 320 / 320 | `targetTickCount` | 3 |
+| margins top / right / bottom / left | 79 / 12 / 48 / 48 | `tickLabelGap` | 8 |
+| `tickFontSize`, `subtitleFontSize`, `dataLabelFontSize`, `annotationLabelFontSize` | 12 | `axisUnitMode` | `CompactPerTick` |
+| `titleFontSize` / `titleBaselineY` | 16 / 18 | `legendPosition` | `Top` |
+| `titleMaxLines` | 2 | `legendEntryGap` / `legendColumnGap` | 16 / 12 |
+| `subtitleBaselineY` | 53 | `legendSwatchY` / `legendLabelBaselineY` | 49 / 58 |
+| `pieRadius` | 88 | | |
+
+**The title wrap.** `titleMaxLines` is new, and is 1 in the shipped style, where the title is drawn as before: one
+line, never bounded. Above 1, a `Literal` title is packed greedily at spaces into lines no wider than the plot, the
+words past the last line join it, and each line is truncated to the plot's width by the text metrics' ellipsis rule;
+line `i` sits `i` title line heights below `titleBaselineY`. A non-`Literal` title is one line (its text is not known
+at lowering time). The further lines are reserved by the style, never measured: the data labels' room above the plot
+treats a present title as `titleMaxLines` lines tall.
+
+**The threshold** is 480 CSS pixels: a container narrower than that is drawn `Compact`. Where a host cannot measure
+(a server render), it emits both drawings, wide first, each in a `fuaran-chart-layout-<name>` element inside a
+`fuaran-chart-layouts` container, and the reference stylesheet shows the one that fits by a container query, the wide
+one where container queries are unsupported; above 32,768 characters of wide drawing the wide one is emitted alone.
+At a 320-pixel column one compact unit is one pixel, so no chart text renders below 12 pixels there.
+
+**Vectors.** `chart-lowering/compact/`, in the top-level input shape plus `"layout": "compact"`: `bar-multi`,
+`line-multi`, `bar-stacked`, `area-stacked`, `scatter-multi`, `pie-quarters`, `bar-thousands`, `bar-subtitle-units`,
+`bar-axis-titles`, `bar-labels-grouped`, `bar-vertical-twenty`, `bar-legend-eight-series`, `line-temporal-daily`,
+`line-reference-labelled`, and `bar-multi-long-title` (the two-line wrap). No other golden moved. A subfamily for the
+channels' reason: a host that lowers every top-level vector enumerates past it until it adopts the layout (§11.0).
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -7048,6 +7084,20 @@ subfamily.
 | `fuaran-py` | **adopted** — as `fuaran-ts` |
 | `fuaran-rs` | **codec adopted** — the two members decode, re-encode and project; owes the lowering (Phase 2844) |
 | `fuaran-go` | **codec adopted** — the two members decode and re-encode; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Compact-layout adoption (Phase 2777, §3.6.44).** A lowering bar; the wire did not move. A host that lowers a chart
+in-host owes the `chart-lowering/compact/` subfamily, and a host that renders one owes the two-drawing markup or a
+measured choice between them.
+
+| Host | Compact-layout adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: `ChartStyle.compact`, `ChartLayout`, the client's measured re-lowering and the server's two drawings; generates the goldens |
+| `fuaran-ts` | **pending** — owes the lowering and the renderer (Phase 2805) |
+| `fuaran-py` | **pending** — as `fuaran-ts` (Phase 2805) |
+| `fuaran-rs` | **pending** — as `fuaran-ts` (Phase 2805) |
+| `fuaran-go` | lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
