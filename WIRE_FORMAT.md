@@ -5898,7 +5898,7 @@ opacities, ramps, mark geometry) kept:
 | Style value | Compact | Style value | Compact |
 |---|---|---|---|
 | `width` / `height` | 320 / 320 | `targetTickCount` | 3 |
-| margins top / right / bottom / left | 79 / 12 / 48 / 48 | `tickLabelGap` | 8 |
+| margins top / right / bottom / left | 79 / 28 / 48 / 48 | `tickLabelGap` | 8 |
 | `tickFontSize`, `subtitleFontSize`, `dataLabelFontSize`, `annotationLabelFontSize` | 12 | `axisUnitMode` | `CompactPerTick` |
 | `titleFontSize` / `titleBaselineY` | 16 / 18 | `legendPosition` | `Top` |
 | `titleMaxLines` | 2 | `legendEntryGap` / `legendColumnGap` | 16 / 12 |
