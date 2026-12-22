@@ -1518,6 +1518,16 @@ edge resolving.
 
 A pending host is **unchanged, not broken**: a tree carrying no list param behaves exactly as before, and a tree carrying one reports an unbound param loudly. What such a host cannot say is that it has adopted. An **inherited** host makes a claim about the host it inherits from: it obtains resolved rows from that host and drives no pipeline of its own, so its conformance is that host's. Were it ever to drive one, the obligation would become its own.
 
+**One member of a source's value – `field` (Phase 3255).** An entry of `params` gains an OPTIONAL `field`: `{"field":"from","from":{"$type":"State","key":"days"},"name":"since"}`. It names the one MEMBER of the source's value the param takes, so a value of several parts kept under one key (a `DateTimeRange` control's `{from, to}`, a `Range` control's `{min, max}`, a chart's selection, §3.6.49) filters by any of them. **Omitted when absent**, and then a param is what it always was, byte for byte and row for row; `Expr.params` is the same slot and shares the member. A present `field` is a non-empty string, `WRONG_TYPE` at `params[i].field` otherwise. It is one name and never a path: a dot in it is a letter of the name. The map form of `params` has no place for it.
+
+A host resolves the source as it does without one, its declared default included, and then reads the member:
+
+- a source that resolves to nothing, or to `null`, and an object that has no such member or holds `null` there, leave the param **UNBOUND** – a `filter` step reading it is pruned, so a range control nobody has used, or one emptied again, shows every row; an `Expr` that reads it has its strict unbound-param error;
+- a member that is a scalar or an array is the param's value under the rules above, an empty array unbound as ever;
+- a value that is not an object is an ERROR whose words contain `param '<name>' field '<field>' reads a value that is not an object`, and a member that is itself an object is one whose words contain `param '<name>' field '<field>' resolved to a non-scalar value`.
+
+The entry's EDGE is its source's: a dependency walk, a cycle check, a write gate and a re-render name the key, the filter or the node `from` names, never a member of it. Because the text `""` is a value and no date, a host's range controls keep it out of the pair they store: an end the reader has not given, or has emptied, is ABSENT from the object, and a pair that has lost both is `{}`. The corpus family `transform-params/` (self-enumerated, §27.7) is the executable form: each vector is a node document, a store, and the rows, the number or the error the binding there resolves to. All five codec hosts resolve `field` and certify the family; `fuaran-swift` and `fuaran-kt` inherit it from the Rust core.
+
 **`Binding.Query` dependency edge (Phase 421).** The Query binding gains an OPTIONAL `dependsOn` field: `"dependsOn":["status","date-range"]`, a string array naming the **filters** that scope this host-computed consumer. **Omitted when empty**; the degenerate canonical `Query` is `{"$type":"Query","name":…}` (0.2.0 – the `accessor` sentinel is off the wire, §4). The tree owns the dependency *edge* (so the AI can author it, the validator sees it, the op-stream replays it – restoring symmetry with `Binding.Selection`); the host accessor closure still owns *how* it filters – **no predicate language enters the tree** (that is `Transform.params`, Phase 424, for declarative data). On a filter-store change, a renderer re-resolves every `Query` whose `dependsOn` names the changed filter. Note the paired **decoded-accessor fix**: a decoded `Query` accessor is now an identity projection (F# `unbox`, TS `(raw) => raw`), so a host-populated `queryResults.<name>` value flows through decoded trees (previously it was discarded). See `nodes/query-dependson.json`.
 
 **`Action.Call` result target (Phase 428).** The `Call` action's `onResult` closure is OPTIONAL on the wire (present → the `"<closure>"` sentinel, byte-identical to before; the closure wins at run time), and the case gains an optional declarative **result target**: `"into":{"$type":"State","key":…}` (the response lands in the reactive `$state.<key>` slot – `Binding.State` readers re-render) or `{"$type":"Query","name":…}` (the response lands in the `queryResults` slot `<name>` – `Binding.Query` readers re-render, data-preserving per the Phase 421 identity accessor). Both omitted is a fire-and-forget command call (FUARAN073 warns). A failed / undecodable call never reaches the target – the host's `Call` implementation surfaces it (the default browser host warns) and the slot stays unwritten, so readers keep their `onLoading` surface. The endpoint set + the default-deny dispatch gate are unchanged – `into` adds no new capability, only a destination. Canonical shape: `{"$type":"Call","endpoint":…,"into"?:…,"onResult"?:"<closure>"}`. See `nodes/call-into.json` (closure / into-State / into-Query side by side).
@@ -6331,19 +6341,34 @@ drawing moves for any of them.
 - **`brushStateKey`** (string) — where the stretch a reader selects is held, for other nodes to filter by.
 - **`showNavigator`** (bool, omitted at `false`) — the whole axis, small, under the plot, with the window on it.
 
-**What is held in state.** A declared key is a PREFIX. A window under `k` is `k.from` and `k.to`, each a scalar, both ends
-inside it, in the data's own terms: the cell of `xField` at that end, which is a number, a day or an instant as the column
-writes it, or a category; for a `Histogram`, `from` is the first bin's `xField` and `to` the last bin's `binEndField`. On a
-category axis `k.values` is the array of the categories inside, in the axis's order. A selection on a `Scatter` has
-`k.yFrom` and `k.yTo` beside them, the least and the greatest value selected. A host writes these keys together, when a
-gesture ends, and REMOVES them, never writes null, when the window or the selection is cleared. It writes no pixel and no
-row number, and no other key. A `Transform` whose parameters are `State` bindings on these keys therefore filters by a
-selection, and shows every row when there is none (an unset parameter prunes its filter, §3.3).
+**What is held in state.** ONE value under the declared key, an object, the pair a range control keeps (§3.3). Its two ends are
+both inside the window, in the data's own terms:
 
-**What a host reads.** A window is drawn when both ends are a number or a non-empty string, name places on the axis, are in
-order (and apart, on a continuous axis), and hold at least one row's place between them. A day or an instant is placed as
+| The x axis | Members | Each end |
+|---|---|---|
+| `Temporal`, `Instant` | `from`, `to` | the cell of `xField` there, as the column writes it |
+| a category axis | `from`, `to`, `values` | the category's cell; `values` is the array of the cells inside, in the axis's order |
+| `Scatter` | `min`, `max` | the number; a SELECTION made over both axes has `yMin` and `yMax` beside them, the least and the greatest value selected |
+| `Histogram` | `min`, `max` | the first bin's `xField` and the last bin's `binEndField` |
+
+A host writes the object in one write, when a gesture ends, and REMOVES the key, never writes null, when the window or the
+selection is cleared. It writes no pixel, no row number and no other key. A `Transform` whose parameters read the key by
+their `field` therefore filters by a selection, and shows every row when there is none.
+
+**One key, a control and a chart.** Because the object is the control's own, a `DateTimeRange` control over a key moves a chart
+on days that names it, and the chart moves the control; a `Range` control and a `Scatter` or a `Histogram` do the same. A
+control writes the pair it holds and keeps no other member. On a `Temporal` axis a day is a day at both ends, so
+a control of variant `Date` and the chart agree on every day between them, the last included. **An `Instant` axis reads a time
+without a zone as UTC, and a control of variant `DateTime` holds a time without a zone, so the two share a key where the
+column writes its times that way too (`2026-03-01T14:30`).** Where the column writes `Z` or an offset they do not: the chart
+holds the column's text, which the control shows as blank and does not write back. An application then keeps a key for each. A
+control's `min`, `max` and `step` are its own: a value a chart wrote between two steps, or past a bound, is shown as it stands.
+
+**What a host reads.** The two ends its axis names, and nothing else the object holds. A window is drawn when both are a
+number or a non-empty string, name places on the axis, are in order (and apart, on a continuous axis), and hold at least one
+row's place between them. A day or an instant is placed as
 `xField`'s own cells are; a number on a category axis names the category its text is. Anything else is NO WINDOW, and the
-whole axis is drawn: an end that is absent, null or of another shape, a reversed pair, a category the axis has not got, a
+whole axis is drawn: a value that is no object, an end that is absent, null or of another shape, a reversed pair, a category the axis has not got, a
 stretch between two rows. A window that reaches past the data is drawn as it stands.
 
 **The combination rules (pre-emit, `validator/defect-vocabulary.json`).** A key that is empty or under `host.`, one key for
@@ -6380,7 +6405,7 @@ other view is lowered from the same rows by the same rules, with these differenc
 axis (`category`, `number`, `time`); the width of a stop's band, or 0; the STOPS in order; the series in order with name,
 colour and whether each is shown; the box of each legend entry; whether values are shares; and whether the chart is points in
 a plane. A stop is one place on the axis that holds a row of the window, with the x it is drawn at, its words as the tips
-write them, the two scalars it is written to state as, and its rows. Its ENTRIES are, for each of its rows and each shown
+write them, the two scalars its ends are held as, and its rows. Its ENTRIES are, for each of its rows and each shown
 series in order, the mark's id, the y the mark is read at, and its words: the value as its tip writes it, interval and size
 included, else `no value`, else `withheld`, with no y for either. A chart with no x axis across its plot has a readout of no
 stops, by which its series are muted; a pie, a donut, a heatmap and a refused chart have none. A client reads the readout. It
@@ -6388,15 +6413,15 @@ never recovers a scale from drawn shapes.
 
 **The browser's bar.** A host with a client gives the plot one tab stop, a rule at the stop nearest the pointer with a card
 of its entries, and the same by the arrow keys with a polite live sentence for each; each legend entry a button with
-`aria-pressed`, the last shown one refusing to be muted; and, where a key is declared, the gestures that move its window. A
-wheel over a chart that has not got focus, with no modifier held, scrolls the page and is not cancelled. The controls appear
-once the page is live. Static output holds none, and with no window in state is byte for byte what it is without the
-members.
+`aria-pressed`, the last shown one refusing to be muted; and, where a key is declared, the gestures that move its window. The
+navigator joins the rows in the order the chart's own line does. A wheel over a chart that has not got focus, with no modifier
+held, scrolls the page and is not cancelled. The controls appear once the page is live. Static output holds none, and with no
+window in state is byte for byte what it is without the members.
 
 **Vectors.** `chart-lowering/exploration/`, each case two files. `<name>.input.json` is `{data, node, views}`, a view being
 `{name, muted, window?: {from, to}}`. `<name>.expected.json` maps each view's name to its `readout`, or null, and, for any but
 `whole`, its `drawing`. A readout there is the above as JSON, with `writes`: the state that holding the stops from the second
-to the last but one is written as, under the key `w`.
+to the last but one is held as, the one object under the key `w`.
 
 | Cases | Pin |
 |---|---|
@@ -7121,7 +7146,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->373<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->375<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8184,10 +8209,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->962<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->326<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->965<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->327<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->373<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->375<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

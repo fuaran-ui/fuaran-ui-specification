@@ -1,0 +1,367 @@
+{
+  "description": "What one parameter of a `Transform` or an `Expr` takes from its source under a `field` (WIRE_FORMAT.md 3.3, Phase 3255). SELF-ENUMERATED (27.7): transform-params/manifest.json names this file, so the directory is one corpus family, transform-params, demanded of every host that resolves a parameter. `input` is a node document's canonical bytes. Decode it, take the binding at the DataGrid's `source` or the Metric's `value`, and resolve it with `state` as the State store and `filters`, where present, as the filter store, nothing seeded. `expected` is one of: `days`, the `day` cell of each row that is left, in order; `value`, the number; `error`, words the host's error contains exactly. `rule` names the sentence each vector pins.",
+  "version": 1,
+  "vectors": [
+    {
+      "id": "from-end",
+      "rule": "a parameter with a `field` takes that member of its source's value",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": "2026-01-03",
+          "to": "2026-01-09"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "to-end",
+      "rule": "the other end of the same pair, under the same key",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": "2026-01-01",
+          "to": "2026-01-03"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03"
+        ]
+      }
+    },
+    {
+      "id": "both-ends",
+      "rule": "two parameters over one source, one step an end",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"},{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": "2026-01-02",
+          "to": "2026-01-08"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-03"
+        ]
+      }
+    },
+    {
+      "id": "one-end",
+      "rule": "an end the pair lacks is unset, and prunes its own step only",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"},{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": "2026-01-03"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "number-ends",
+      "rule": "the members of a numeric pair",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"min\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"low\"},{\"field\":\"max\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"high\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"amount\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"low\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"amount\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"high\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "max": 25,
+          "min": 15
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-03"
+        ]
+      }
+    },
+    {
+      "id": "list-member",
+      "rule": "a member that is a list is a list parameter",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"values\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"names\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"in\",\"expr\":{\"$type\":\"col\",\"name\":\"day\"},\"param\":\"names\"}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": "2026-01-01",
+          "to": "2026-01-09",
+          "values": [
+            "2026-01-01",
+            "2026-01-09"
+          ]
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "empty-list-member",
+      "rule": "an empty list is unset, as an empty list parameter is",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"values\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"names\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"in\",\"expr\":{\"$type\":\"col\",\"name\":\"day\"},\"param\":\"names\"}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "values": []
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "absent-key",
+      "rule": "an unset source leaves the parameter unset, and its step is pruned",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"},{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {},
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "empty-pair",
+      "rule": "a pair with neither end filters nothing",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"},{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {}
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "null-member",
+      "rule": "a null member is unset",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"},{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": null,
+          "to": "2026-01-03"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03"
+        ]
+      }
+    },
+    {
+      "id": "null-value",
+      "rule": "a null value is unset",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"},{\"field\":\"to\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"until\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}},{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"le\",\"right\":{\"$type\":\"param\",\"name\":\"until\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": null
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "other-members",
+      "rule": "members the parameter does not name are not read",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": "2026-01-04",
+          "note": {
+            "a": [
+              1
+            ]
+          },
+          "to": 7
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "default-value",
+      "rule": "the source's own default passes through `field`",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"defaultValue\":{\"from\":\"2026-01-03\",\"to\":\"2026-01-09\"},\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {},
+      "expected": {
+        "days": [
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "filter-pair",
+      "rule": "any source binding: a range chip holds one pair under its name",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"Filter\",\"name\":\"days\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {},
+      "filters": {
+        "days": {
+          "from": "2026-01-05",
+          "to": "2026-01-09"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "dotted-name",
+      "rule": "a dot is a letter of the name, never a path",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"a.from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "a": {
+            "from": "2026-01-01"
+          },
+          "a.from": "2026-01-04"
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "no-path",
+      "rule": "so a member inside a member is not reached",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"a.from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "a": {
+            "from": "2026-01-04"
+          }
+        }
+      },
+      "expected": {
+        "days": [
+          "2026-01-01",
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      }
+    },
+    {
+      "id": "text-value",
+      "rule": "a value that is not an object is an error naming both",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": "2026-01-03"
+      },
+      "expected": {
+        "error": "param 'since' field 'from' reads a value that is not an object"
+      }
+    },
+    {
+      "id": "list-value",
+      "rule": "a list has no members",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": [
+          "2026-01-03",
+          "2026-01-09"
+        ]
+      },
+      "expected": {
+        "error": "param 'since' field 'from' reads a value that is not an object"
+      }
+    },
+    {
+      "id": "object-member",
+      "rule": "a member that is itself an object is an error naming both",
+      "input": "{\"id\":\"g\",\"kind\":{\"$type\":\"DataGrid\",\"columns\":[],\"rowKey\":\"<closure>\",\"source\":{\"$type\":\"Transform\",\"params\":[{\"field\":\"from\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"since\"}],\"pipeline\":[{\"$type\":\"filter\",\"pred\":{\"$type\":\"binary\",\"left\":{\"$type\":\"col\",\"name\":\"day\"},\"op\":\"ge\",\"right\":{\"$type\":\"param\",\"name\":\"since\"}}}],\"source\":{\"columns\":{\"amount\":{\"validity\":[true,true,true],\"values\":[10,20,30]},\"day\":{\"validity\":[true,true,true],\"values\":[\"2026-01-01\",\"2026-01-03\",\"2026-01-09\"]}},\"schema\":[{\"name\":\"day\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"int\"}]}}}}",
+      "state": {
+        "range": {
+          "from": {
+            "day": "2026-01-03"
+          }
+        }
+      },
+      "expected": {
+        "error": "param 'since' field 'from' resolved to a non-scalar value"
+      }
+    },
+    {
+      "id": "expr-ends",
+      "rule": "an `Expr` shares the rule",
+      "input": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"Expr\",\"expr\":{\"$type\":\"binary\",\"left\":{\"$type\":\"param\",\"name\":\"high\"},\"op\":\"sub\",\"right\":{\"$type\":\"param\",\"name\":\"low\"}},\"params\":[{\"field\":\"max\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"high\"},{\"field\":\"min\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"low\"}]}}}",
+      "state": {
+        "range": {
+          "max": 9,
+          "min": 2
+        }
+      },
+      "expected": {
+        "value": 7
+      }
+    },
+    {
+      "id": "expr-absent-member",
+      "rule": "an `Expr` has no step to prune, so an unset parameter it reads is its strict unbound-parameter error",
+      "input": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"Expr\",\"expr\":{\"$type\":\"binary\",\"left\":{\"$type\":\"param\",\"name\":\"high\"},\"op\":\"sub\",\"right\":{\"$type\":\"param\",\"name\":\"low\"}},\"params\":[{\"field\":\"max\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"high\"},{\"field\":\"min\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"low\"}]}}}",
+      "state": {
+        "range": {
+          "min": 2
+        }
+      },
+      "expected": {
+        "error": "high"
+      }
+    },
+    {
+      "id": "expr-number-value",
+      "rule": "and refuses a value with no members in the same words",
+      "input": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"Expr\",\"expr\":{\"$type\":\"binary\",\"left\":{\"$type\":\"param\",\"name\":\"high\"},\"op\":\"sub\",\"right\":{\"$type\":\"param\",\"name\":\"low\"}},\"params\":[{\"field\":\"max\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"high\"},{\"field\":\"min\",\"from\":{\"$type\":\"State\",\"defaultValue\":{\"min\":1},\"key\":\"low\"},\"name\":\"low\"}]}}}",
+      "state": {
+        "range": 4
+      },
+      "expected": {
+        "error": "param 'high' field 'max' reads a value that is not an object"
+      }
+    },
+    {
+      "id": "expr-object-member",
+      "rule": "and a member that is an object",
+      "input": "{\"id\":\"m\",\"kind\":{\"$type\":\"Metric\",\"label\":\"M\",\"value\":{\"$type\":\"Expr\",\"expr\":{\"$type\":\"binary\",\"left\":{\"$type\":\"param\",\"name\":\"high\"},\"op\":\"sub\",\"right\":{\"$type\":\"param\",\"name\":\"low\"}},\"params\":[{\"field\":\"max\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"high\"},{\"field\":\"min\",\"from\":{\"$type\":\"State\",\"key\":\"range\"},\"name\":\"low\"}]}}}",
+      "state": {
+        "range": {
+          "max": {
+            "a": 1
+          },
+          "min": 2
+        }
+      },
+      "expected": {
+        "error": "param 'high' field 'max' resolved to a non-scalar value"
+      }
+    }
+  ]
+}

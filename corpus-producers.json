@@ -451,6 +451,11 @@
       "spec": "17.6",
       "authored": "each vector is the reference bundle with one stated defect (a character outside the alphabet, a member added or removed, a value rewritten, the envelope re-stamped teleport@2 with its digest recomputed, a deflate bomb, a limit below its size), and the defect is the specification of the refusal it pins (17.4); the perturbed payloads were deflated by a dynamic-Huffman compressor the reference never runs, so re-deflated by the reference every inflatable payload but the unperturbed one changes bytes, and an emit would drop the family's foreign-stream inflate coverage; preserved verbatim by the root emitter"
     },
+    "transform-params": {
+      "spec": "3.3",
+      "tier": "ui",
+      "authored": "the vectors are authored from section 3.3 (Phase 3255): each pins one sentence of what a parameter's `field` takes, so the inputs are the specification; every codec host certifies every vector, and no program emits the file"
+    },
     "validate": {
       "spec": "27.8.2",
       "producer": {

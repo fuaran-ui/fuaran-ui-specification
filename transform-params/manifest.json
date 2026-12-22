@@ -1,0 +1,7 @@
+{
+  "description": "What one parameter of a `Transform` or an `Expr` takes from its source under a `field` (WIRE_FORMAT.md 3.3, Phase 3255). SELF-ENUMERATED, so the directory is one corpus family (27.7): `transform-params`. The vectors are authored by hand from section 3.3, one a sentence: each end of a pair, a list member, what is unset, what is an error and in which words, for both bindings that carry `params`.",
+  "files": [
+    "transform-params-vectors.json"
+  ],
+  "version": 1
+}
