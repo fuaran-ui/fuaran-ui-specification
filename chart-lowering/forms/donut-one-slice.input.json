@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","spend":45},{"channel":"Social","spend":0}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-donut-one-slice","kind":{"$type":"Chart","centreLabel":"Spend","kind":"Donut","source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["spend"]}}}

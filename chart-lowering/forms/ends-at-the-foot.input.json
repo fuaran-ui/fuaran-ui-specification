@@ -1,0 +1,1 @@
+{"data":[{"Hull":22,"Leeds":30,"York":20,"day":"Mon"},{"Hull":50,"Leeds":0,"York":0,"day":"Tue"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-ends-at-the-foot","kind":{"$type":"Chart","kind":"Line","legendPosition":"EndsWithSeries","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["Leeds","York","Hull"]}}}

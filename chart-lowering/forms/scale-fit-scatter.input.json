@@ -1,0 +1,1 @@
+{"data":[{"age":10,"height":138},{"age":12,"height":149},{"age":14,"height":163},{"age":16,"height":171}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-fit-scatter","kind":{"$type":"Chart","kind":"Scatter","source":{"$type":"Query","name":"rows"},"xField":"age","yFields":["height"],"yScale":{"$type":"FitData"}}}}

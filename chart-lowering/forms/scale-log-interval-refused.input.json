@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","hi":90,"lo":30,"load":50},{"day":"Tue","hi":150,"lo":0,"load":40}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-log-interval-refused","kind":{"$type":"Chart","interval":{"high":"hi","low":"lo"},"kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"],"yScale":{"$type":"Log10"}}}}

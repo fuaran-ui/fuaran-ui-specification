@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":3},{"day":"Tue","load":9},{"day":"Wed","load":9},{"day":"Thu","load":2},{"day":"Fri","load":4}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-curve-step","kind":{"$type":"Chart","curve":"step","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"]}}}

@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":3},{"day":"Tue","load":8},{"day":"Wed","load":45},{"day":"Thu","load":70}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-log-under-two-decades","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"],"yScale":{"$type":"Log10"}}}}

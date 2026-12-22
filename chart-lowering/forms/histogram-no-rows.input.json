@@ -1,0 +1,1 @@
+{"data":[],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-histogram-no-rows","kind":{"$type":"Chart","binEndField":"to","kind":"Histogram","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["people"]}}}

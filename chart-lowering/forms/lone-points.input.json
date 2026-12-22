@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":3},{"day":"Tue"},{"day":"Wed","load":9},{"day":"Thu"},{"day":"Fri","load":4},{"day":"Sat","load":6}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-lone-points","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"]}}}

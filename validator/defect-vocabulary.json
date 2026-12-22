@@ -147,6 +147,9 @@
     { "code": "FUARAN208", "severity": "Error", "cases": ["ChartSeriesShape"], "messageShape": "chart '<nodeId>' <problem> (Phase 3126)" },
     { "code": "FUARAN209", "severity": "Error", "cases": ["ChartSecondaryAxisShape"], "messageShape": "chart '<nodeId>' <problem> (Phase 3126)" },
     { "code": "FUARAN210", "severity": "Error", "cases": ["ChartNormalizedShape"], "messageShape": "normalized chart '<nodeId>' <problem> (Phase 3126)" },
-    { "code": "FUARAN211", "severity": "Error", "cases": ["DrawingStrokeDashInvalid"], "messageShape": "drawing '<nodeId>' has a strokeDash that <problem> — a dash is one to eight finite, positive lengths in drawing units; fix it, or drop it for a solid stroke (Phase 3126)" }
+    { "code": "FUARAN211", "severity": "Error", "cases": ["DrawingStrokeDashInvalid"], "messageShape": "drawing '<nodeId>' has a strokeDash that <problem> — a dash is one to eight finite, positive lengths in drawing units; fix it, or drop it for a solid stroke (Phase 3126)" },
+    { "code": "FUARAN212", "severity": "Error", "cases": ["ChartValueScale"], "messageShape": "chart '<nodeId>' <problem> (Phase 3127)" },
+    { "code": "FUARAN213", "severity": "Error", "cases": ["ChartHistogramShape"], "messageShape": "histogram '<nodeId>' <problem> (Phase 3127)" },
+    { "code": "FUARAN214", "severity": "Error", "cases": ["ChartDonutShape"], "messageShape": "donut chart '<nodeId>' <problem> (Phase 3127)" }
   ]
 }

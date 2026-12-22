@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":3}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-lone-row","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"]}}}

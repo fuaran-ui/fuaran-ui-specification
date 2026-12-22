@@ -300,6 +300,14 @@
         {
           "case": "Heatmap",
           "token": "Heatmap"
+        },
+        {
+          "case": "Donut",
+          "token": "Donut"
+        },
+        {
+          "case": "Histogram",
+          "token": "Histogram"
         }
       ]
     },
@@ -322,6 +330,10 @@
         {
           "case": "None",
           "token": "None"
+        },
+        {
+          "case": "EndsWithSeries",
+          "token": "EndsWithSeries"
         }
       ]
     },
@@ -386,6 +398,10 @@
         {
           "case": "Temporal",
           "token": "Temporal"
+        },
+        {
+          "case": "Instant",
+          "token": "Instant"
         }
       ]
     },

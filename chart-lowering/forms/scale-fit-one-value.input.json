@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":40},{"day":"Tue","load":40},{"day":"Wed","load":40}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-fit-one-value","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"],"yScale":{"$type":"FitData"}}}}

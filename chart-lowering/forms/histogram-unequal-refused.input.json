@@ -1,0 +1,1 @@
+{"data":[{"from":0,"people":4,"to":10},{"from":10,"people":9,"to":65}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-histogram-unequal-refused","kind":{"$type":"Chart","binEndField":"to","kind":"Histogram","source":{"$type":"Query","name":"rows"},"title":"Ages","xField":"from","yFields":["people"]}}}

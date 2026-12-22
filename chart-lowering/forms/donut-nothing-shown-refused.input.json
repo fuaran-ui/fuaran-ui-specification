@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","off":true,"spend":45},{"channel":"Social","off":false,"spend":0}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-donut-nothing-shown-refused","kind":{"$type":"Chart","centreLabel":"Total","kind":"Donut","source":{"$type":"Query","name":"rows"},"withheldField":"off","xField":"channel","yFields":["spend"]}}}

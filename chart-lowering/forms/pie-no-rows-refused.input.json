@@ -1,0 +1,1 @@
+{"data":[],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-pie-no-rows-refused","kind":{"$type":"Chart","kind":"Pie","source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["spend"]}}}

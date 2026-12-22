@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","spend":45},{"channel":"Social","spend":30},{"channel":"Direct","spend":25}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-donut-thin","kind":{"$type":"Chart","centreLabel":"Spend","innerRadius":0.85,"kind":"Donut","source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["spend"]}}}

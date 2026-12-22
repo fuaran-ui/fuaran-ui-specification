@@ -1,0 +1,1 @@
+{"data":[{"at":"1969-12-31T23:59:58Z","load":4},{"at":"1969-12-31T23:59:59.500Z","load":9},{"at":"1970-01-01T00:00:01Z","load":5}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-before-1970","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}

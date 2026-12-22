@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","north":12,"south":20},{"day":"Tue","south":18},{"day":"Wed","north":30},{"day":"Thu","south":11}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-lone-points-area","kind":{"$type":"Chart","kind":"Area","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["north","south"]}}}

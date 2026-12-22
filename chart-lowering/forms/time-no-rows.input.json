@@ -1,0 +1,1 @@
+{"data":[],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-no-rows","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}

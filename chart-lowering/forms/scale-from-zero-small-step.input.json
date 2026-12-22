@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":0.001},{"day":"Tue","load":0.0042},{"day":"Wed","load":0.0031}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-from-zero-small-step","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"]}}}

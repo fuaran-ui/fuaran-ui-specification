@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","spend":45},{"channel":"Social","spend":30},{"channel":"Direct","spend":25}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-donut-sorted","kind":{"$type":"Chart","kind":"Donut","sortBy":{"direction":"asc","field":"spend"},"source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["spend"]}}}

@@ -1,0 +1,1 @@
+{"data":[{"at":"2028-02-28T21:00Z","load":4},{"at":"2028-02-29T09:00Z","load":7},{"at":"2028-02-29T23:59:59Z","load":5},{"at":"2028-03-01T03:00Z","load":6}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-leap-day","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}

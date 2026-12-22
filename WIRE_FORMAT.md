@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `interval?`, `kind`, `legendPosition?`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Title?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2131,12 +2131,12 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
 - `ChartDataLabels`: `"Off"` / `"Ends"`
-- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"`
-- `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"`
+- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"`
+- `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"` / `"EndsWithSeries"`
 - `ChartSeriesAxis`: `"Primary"` / `"Secondary"`
 - `ChartSeriesKind`: `"Bar"` / `"Line"` / `"Area"`
 - `ChartSeriesRole`: `"Actual"` / `"Forecast"` / `"Comparison"`
-- `ChartXScale`: `"Category"` / `"Temporal"`
+- `ChartXScale`: `"Category"` / `"Temporal"` / `"Instant"`
 - `CompareOp`: `"eq"` / `"neq"` / `"lt"` / `"lte"` / `"gt"` / `"gte"`
 - `CurveMethod`: `"linear"` / `"step"` / `"monotoneCubic"`
 - `DateStyle` (inside `Format.DateTime.dateStyle` — OPTIONAL since Phase 1810, so that `timeStyle` can stand alone; the case was `Format.Date` until Phase 1811, and `DateStyle` itself did NOT move — it still styles only the date part): `"Short"` / `"Medium"` / `"Long"` / `"Full"`
@@ -2266,6 +2266,7 @@ read-compat):
 | `lineNumbers` | `bool` | `false` | `CodeBlockSpec` |  |
 | `loading` | `ImageLoading` | `Eager` | `ImageSpec` |  |
 | `loop` | `bool` | `false` | `MediaSpec` |  |
+| `markers` | `bool` | `false` | `ChartSpec` |  |
 | `method` | `CurveMethod` | `linear` | `FormFieldKind.Curve` |  |
 | `modality` | `ModalityKind` | `Modal` | `ModalSpec` |  |
 | `multiple` | `bool` | `false` | `FileUploadSpec`, `SelectSpec` |  |
@@ -5420,7 +5421,8 @@ own spec, never by a sentinel in a value column.
 2. **A missing value is a gap, never a zero.** No bar, no stack segment, no point, no wedge. A Line, an Area and a
    stacked Area draw each maximal run of consecutive present points (row order) exactly as a whole series is drawn:
    one polyline; one baseline-closed band and its edge; one band between its boundaries and its upper edge. Each
-   carries the series mark and readout. A series with no gap is one run and is byte-unchanged.
+   carries the series mark and readout. A series with no gap is one run and is byte-unchanged. A run of ONE point is a
+   circle instead (§3.6.48 rule 10).
 3. **Present values only.** A missing value adds nothing to a stack's running sum, to the value domain, to a pie's
    total, to the peak clause or to a data label. A stack segment's gap is taken only where another DRAWN segment
    follows. A stacked bar with no present segment has no cap label; a Line or Area series whose last value is
@@ -6015,11 +6017,14 @@ on each panel's own canvas), and the whole chart's legend.
 | `category-labels-truncated`, `tick-labels-truncated`, `legend-labels-truncated`, `data-labels-suppressed`, `annotation-labels-suppressed` | the count is above 0 |
 | `legend-band-overflowed` | the width the entries pack to (the value) is above the band's (the threshold) |
 | `legend-entries-hidden` | the count is above 0 |
+| `series-labels-unplaced` | names asked for at their lines' ends are in the legend instead; the value is how many (§3.6.48 rule 13) |
 | `plot-area-starved` | `plotAreaFraction` is below 0.2 |
 | `scatter-overplotted` | `overplotRatio` is above 0.25 |
 
 A chart the cost caps refuse has no layout, and answers `{"refusal":{"code","limit","observed"}}` with the code
-`too-many-series`, `too-many-points`, `too-many-facets` or `negative-shares` (§3.6.47 rule 8).
+`too-many-series`, `too-many-points`, `too-many-facets`, `negative-shares` (§3.6.47 rule 8), or one of §3.6.48's:
+`non-positive-on-log`, `not-an-instant`, `bin-unbounded`, `bin-empty`, `bin-out-of-order`, `bin-overlapping` and
+`bin-unequal`.
 
 **Vectors.** `chart-lowering/diagnostics/`, each input in the shape of the family it comes from and each expected file
 the answer above as canonical JSON: `clean`, `tilted-labels`, `vertical-labels`, `thinned-dates`, `truncated-labels`,
@@ -6167,6 +6172,149 @@ chart's canonical node, whose `source` is a query over them; `<name>.expected.js
 The nodes are `nodes/chart-series.json`, `nodes/chart-normalized.json` and `nodes/drawing-dash-and-fact.json`. No earlier
 golden moved. A subfamily, so a host that lowers every top-level vector enumerates past it until it adopts the members
 (§11.0); a host that does not lower a case's kind lists that case, and its suite fails when the list is stale.
+
+### 3.6.48 A chart's value scales, instants, curves, line-end names, donuts and histograms (Phase 3127)
+
+Seven optional members of the one `Chart` kind, two more kinds, one more `xScale` and one more `legendPosition`. Each omits
+when absent, so every earlier document is byte-unchanged.
+
+```json
+{"id":"chart-1","kind":{"$type":"Chart","curve":"monotoneCubic","kind":"Line","legendPosition":"EndsWithSeries","markers":true,"source":{"$type":"Query","name":"latency"},"xField":"at","xScale":"Instant","yFields":["p50","p99"],"yScale":{"$type":"Log10"}}}
+```
+
+- **`yScale`** and **`y2Scale`** (`ChartYScale`, a `$type` union) — the scale of the left axis and of the right:
+  `IncludeZero` (linear from zero, and what an absent member means), `FitData` (linear over the data), `Log10`, or `SymLog`
+  with its required `linearThreshold` (number).
+- **`xScale: "Instant"`** — `xField` holds timestamps, placed to the millisecond on a UTC axis. `Temporal` stays an axis of
+  whole days.
+- **`curve`** (`CurveMethod`, §3.6's own tokens) — how lines and area edges run between their points; straight when absent.
+- **`markers`** (bool, omitted at `false`) — a circle at every point of a line or an area.
+- **`legendPosition: "EndsWithSeries"`** — each series' name beside the last point it draws, in place of a legend.
+- **`Donut`** — a `Pie` with a hole. **`innerRadius`** (number) is the hole's share of the radius. **`centreLabel`**
+  (`TextSource`) writes its words, and the total of the slices, in the hole.
+- **`Histogram`** — each row is one BIN, from `xField` up to **`binEndField`** (string, a column name), with one value
+  column. The rows are bins already: a host never sorts raw values into bins.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** A scale other than `IncludeZero` on an axis that
+carries a bar, an area, a stack or a share, a `linearThreshold` that is not finite and above zero, and a static value or an
+annotation at or below zero on a `Log10` axis, are `FUARAN212` (`ChartValueScale`). A histogram with no `binEndField`, with
+other than one value column, with an `xScale`, or with static bins rule 11 refuses, is `FUARAN213` (`ChartHistogramShape`).
+An `innerRadius` that is not above 0 and below 1, and a `centreLabel` over static rows holding a withheld one, are
+`FUARAN214` (`ChartDonutShape`). A member on a kind that does not read it is `FUARAN172`: `yScale` off a value axis; `curve`
+and `markers` where no mark is a line or an area; `EndsWithSeries` where any mark is not one, or in a facet grid;
+`innerRadius` and `centreLabel` off a `Donut`; `binEndField` off a `Histogram`. `y2Scale` with no right-hand series is
+`FUARAN209`. `Donut` and `Histogram` are grounded as `Pie` and `Bar` are, and `binEndField` is a number (`FUARAN087`).
+
+**The lowering (normative for every host that lowers these arms).** `r2` rounds to two places. The style values this
+section adds are `DonutInnerRatio` 0.6, `CentreValueFontSize` 24 (18 compact), `HistogramBarGap` 1 and
+`SeriesEndLeaderOpacity` 0.6.
+
+1. **Settling the members.** A member the rules above refuse on its kind, a scale refused on its axis, a threshold that is
+   none and an `innerRadius` that is none are dropped, and the chart lowers as if it had not stated them. `IncludeZero` is
+   dropped too: it is what an absent member means.
+2. **The logarithm.** `pow10(k)` is 1 multiplied by 10 `|k|` times, and its reciprocal for `k < 0`. `decade(x)`, for `x >
+   0`, is the greatest `k` with `10^k ≤ x`, found by multiplying from 1: for `x ≥ 1` while `p · 10 ≤ x`, else down while
+   `1 / p > x`. `log10(x)` takes `m = x / pow10(decade)`, halves it while it is at least 2 (`h` times), sets `t = (m − 1) /
+   (m + 1)`, and is `decade + (h · 0.6931471805599453 + 2 · t · S) / 2.302585092994046`, where `S` is `Σ t^(2n) / (2n + 1)`
+   for `n` from 0 to 18, evaluated from `n = 18` down as `S ← S · t² + 1 / (2n + 1)`. No host uses its library's logarithm
+   or power for a tick or a place, the nice-number step included.
+3. **Ticks are whole steps.** A linear axis's ticks are `(first + i) · step`, with `first = round(niceLo / step)`, and are
+   not rounded further. This is so on every chart, and moves only an axis whose step is under 0.01.
+4. **Domains.** `FitData` is the nice domain of the present values, interval ends and annotations, with no zero added; where
+   they are one value it is padded by a tenth of its size each way, or by 0.5 at zero. `Log10` over values `[lo, hi]`: with
+   `hi < 100 · lo` the ticks are the numbers 1, 2 and 5 times a power of ten from the greatest at or below `lo` to the least
+   at or above `hi`, and where that is one number, the one before it and the one after are added; otherwise they are
+   `10^(first + i · s)` from `first = decade(lo)` to the first that reaches the least whole decade at or above `hi`, with `s
+   = max(1, ceil(decades / (2 · TargetTickCount)))`. `SymLog` with threshold `T` ticks 0 and, on each side that holds a
+   value, `±T · 10^(i · s)` out to the first at or above the largest (within 1 part in 10^12), `s` as above over both sides'
+   decades; with no value but zero, 0 and `T`. The domain of both is the first tick to the last. An axis with no value spans
+   1 to 10 on `Log10` and 0 to 1 on `FitData`.
+5. **Places.** A value's height is linear between `place(niceLo)` and `place(niceHi)`. `place` is `log10` on a `Log10` axis.
+   On a `SymLog` one it is `v / T` where `|v| ≤ T`, else `±(1 + log10(|v| / T))`. On the others it is the value.
+6. **Tick text.** A logarithmic axis has no display unit in its corner. Each tick is written alone to three significant
+   figures without trailing zeros, a format's own decimals being the fewest; where the axis would have had a unit, each
+   value of 1,000 or more takes its own letter; under a millionth the value is its mantissa, `e` and its exponent. A
+   `FitData` axis drops the unit where the unit would need more than two decimals to tell its ticks apart.
+7. **A zero that is not shared.** Where there is a right axis and either axis is scaled other than from zero, the two are
+   not levelled (§3.6.47 rule 4): each keeps its own domain and ticks, and no zero line is drawn. The gridlines are the left
+   axis's. A mark with no value of its own stands at the axis's zero, or at the plot's foot where the axis holds none.
+8. **What a logarithm cannot place.** A chart whose released rows hold a value or an interval end at or below zero, for a
+   series on a `Log10` axis, is REFUSED: `Chart not rendered: '<series>' holds <value> at '<category>', and a logarithmic
+   axis has no place for a value at or below zero (<k> such values).`, the count left out where it is one. The first is
+   first by series, then by row. Its diagnostics answer `non-positive-on-log`, `observed: k`, `limit: 0`. A reference line
+   or a band at or below zero is dropped.
+9. **Instants.** An x value is `YYYY-MM-DD`, or that, `T` and `HH:MM`, then optionally `:SS`, a fraction (cut to the
+   millisecond), and `Z` or `±HH:MM`. An offset is taken off; without one the time is UTC; a bare date is its midnight. The
+   domain is exactly the instants on the axis, the event markers' and bands' included, and one instant is given the hour
+   after it. The ticks are the whole multiples of the first step that gives at most `TargetTickCount + 1` of them, of: 1, 2,
+   5, 10, 20, 50, 100, 200, 500 ms; 1, 2, 5, 10, 15, 30 s; the same of minutes; 1, 2, 3, 6, 12 h; then the date ladder of
+   the `Temporal` axis, over the whole UTC days whose midnights the domain holds. Clock ticks are labelled in two rows: `HH:MM`,
+   with `:SS` under a minute's step and `.mmm` under a second's; and a line below, at the first labelled tick of each day,
+   the day as a daily `Temporal` tick writes it. A day's label is centred at its tick and held inside the canvas. Neither row
+   turns or is cut: the labels are every `k`-th tick's, for the least `k` that leaves `AxisLabelPadding` between neighbours in
+   both rows. The second row adds a line to the bottom margin. The title is `UTC` when none is stated, and ends in ` (UTC)`
+   when one is. An x value that is no instant refuses the chart: `Chart not rendered: '<text>' is not a timestamp the time
+   axis can place (<k> such values); write one as 2026-03-01T09:30Z.`, code `not-an-instant`, `observed: k`, `limit: 0`.
+10. **Curves, markers and lone points.** Every run of two or more present points is traced over the points as drawn. `step`
+    adds a corner at each next point's x and this one's y. `monotoneCubic`, over three or more points whose x grows, takes
+    the slopes §3.6's curve control takes and draws a `Curve`: each piece's handles are a third of its width in from its
+    ends, along its slope, `r2`-rounded. A band is one shape, its lower edge run back along its own trace; over a level
+    baseline it is a `Polygon` or, smooth, a `Curve` that starts and ends on it. Both edges of a stacked area and of an
+    interval's band take the chart's `curve`. A run of ONE point is no line and no area. It is a `Circle` of
+    `ScatterPointRadius` in the series' fill, on every line and area chart, and with `markers` there is one at every point.
+    Each has the datum's mark id and tip and is painted after the lines.
+11. **Histograms.** Rows are drawn in the order given. The first bin that is wrong refuses the chart, tested in this order:
+    a bound missing or not finite (`bin-unbounded`), an end at or before its start (`bin-empty`), a start before the start
+    of the bin ahead (`bin-out-of-order`) or before its end (`bin-overlapping`), a width that is not the first sound bin's
+    (`bin-unequal`); the last two with a slack of a millionth of that width. The words are `Chart not rendered: bin <i> of
+    <n> <problem>; a histogram's bins are in order, do not overlap and are all one width.`, and the diagnostics have
+    `observed: i`, `limit: n`, counted from one. Other than one value column is `too-many-series` with a limit of 1. The x
+    axis is a `Scatter`'s numeric one over every bound, and takes an x reference line. A bar runs from its bin's start to its
+    end less `HistogramBarGap`, half of it on each side; a withheld bin's placeholder has that width too. A bin is called
+    `<start>–<end>` in its tip and in the summary's peak; the summary's extent is `<n> bins: <first start> to <last end>`;
+    the data table and the download have `binEndField`'s column second.
+12. **Donuts.** The slices, their order, padding, colours, labels, legend, tips and refusals are a `Pie`'s. The hole's radius
+    is `PieRadius` times `innerRadius`, or `DonutInnerRatio`. A slice is its outer arc, a line to the hole, the hole's arc
+    back, and a close; a whole ring is two closed outlines in opposite senses. With a `centreLabel` the hole holds the label
+    at `TickFontSize` and `LabelOpacity` on the row `cy − 0.6 · TickFontSize`, and the total at `CentreValueFontSize` on `cy
+    + 0.8 · CentreValueFontSize`. Each is as wide as the hole is at its own height less `AxisLabelPadding` each side. A label
+    too wide is cut and keeps its words in its tip. The total, rounded to six places, is written in full; else to three
+    figures; else at the largest whole size that fits, not under `TickFontSize`; else as `…`; any but the first with the full
+    total as its tip. Where a slice is withheld the text is `withheld`.
+13. **Names at the lines' ends.** Read where every mark is a line or an area and there is no facet grid. The right margin is
+    `LegendColumnGap` and the widest name, held to the legend column's own bounds. With a right axis that room and one
+    `AxisLabelPadding` come off the marks' width instead, and the names stand inside the plot. The names, by the height of
+    their last points and then in stated order, are set `lineHeight` apart: from each point's height take its rank's line
+    heights, pool neighbours that fall at their mean, and hold the result within the plot. A name starts `LegendColumnGap`
+    past the rightmost last point, in its series' colour. One moved by more than half a line, or whose series ends before
+    that point, is joined to it by a `Line` at `SeriesEndLeaderOpacity`. If a name is cut, a series draws no point, or the
+    names are taller than the plot, none is drawn this way: the legend stands where the style puts it, or on the right, and the
+    diagnostics find `series-labels-unplaced`, `observed` the number of names, `limit: 0`. An end label of `dataLabels: Ends`
+    stands on the left of its point here, and yields to every drawn line.
+14. **The words.** An axis title ends in ` (log scale)` or ` (symmetric log scale)`, kept when the title is cut. After its
+    extent the summary says of each axis so scaled `Value axis does not start at zero`, `Value axis is logarithmic` or `Value
+    axis is symmetric logarithmic, linear within <T> of zero`, and `Right axis …` the same.
+15. **A refusal's picture.** EVERY refusal drawing, the cost caps' and a `Pie`'s among them, shows its words: the title as
+    ever at `MarginRight` from the left, and under it the description's words at `TickFontSize` in the text ink, wrapped to
+    the canvas less that margin on both sides, a line apart. A `Pie` or a `Donut` that draws no slices has the words `Chart
+    not rendered: a pie draws one value column and this one has <n>.`, `… <k> negative values; a slice is a share of a total,
+    which has no meaning below zero.`, `… there are no rows to draw.` or `… no value that can be shown is above zero, so
+    there are no slices to draw.`
+
+**Vectors.** `chart-lowering/forms/`, each case five files: the four of §3.6.47, and `<name>.compact.json`, the drawing in
+the compact layout (§3.6.44).
+
+| Cases | Pin |
+|---|---|
+| `scale-fit*`, `scale-from-zero-small-step` | Rules 3 and 4: a fitted axis, one value, a withheld value it does not reach for, and a step under 0.01 |
+| `scale-log-*` | Rules 2, 4 to 6 and 8: under two decades, on a decade, many decades, and a zero, refused or withheld |
+| `scale-symlog-*` | Rules 4 and 5: at the threshold, inside it, both sides of it |
+| `scale-two-axes*`, `scale-on-bars-neutralised` | Rules 1 and 7 |
+| `time-*` | Rule 9: a leap day, a year's end, before 1970, offsets, milliseconds, three midnights, weeks |
+| `curve-*`, `markers*`, `lone-*` | Rule 10: over a gap, past a withheld value, in a stack |
+| `histogram*` | Rule 11, and each refusal |
+| `donut*`, `pie-*-refused` | Rules 12 and 15 |
+| `ends*` | Rule 13: close together, too many, a long name, two axes |
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -6883,7 +7031,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->366<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->371<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7371,6 +7519,21 @@ subfamily for the kinds it lowers.
 | `fuaran-rs` | **adopted** — the codec members, the painter, and the lowering of every chart whose kinds and members it lowers; it lists the rest of the subfamily as not lowered |
 | `fuaran-go` | **adopted** — the codec members and the painter; lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core; a dashed stroke is painted solid until its painter reads `strokeDash` |
+| `fuaran-kt` | inherited — as above |
+
+**Scale, instant, curve and form adoption (`yScale`, `y2Scale`, `curve`, `markers`, `innerRadius`, `centreLabel`,
+`binEndField`, `Instant`, `EndsWithSeries`, `Donut` and `Histogram`, Phase 3127, §3.6.48).** A codec bar and a lowering bar;
+a `Drawing` gains no member. Every codec host owes the members; a host that lowers a chart in-host owes the
+`chart-lowering/forms/` subfamily for the kinds it lowers, and the nine earlier goldens rules 10 and 15 re-cut.
+
+| Host | Form adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the members, `FUARAN212`-`FUARAN214`, the lowering, and the AG adapter's declared gaps; generates the goldens |
+| `fuaran-ts` | **adopted** — the codec members, the same three validator codes, and the lowering, byte-identical on every `forms` golden |
+| `fuaran-py` | **adopted** — the codec members and the lowering, byte-identical on every `forms` golden |
+| `fuaran-rs` | **adopted** — the codec members, and the lowering of every chart whose kinds and members it lowers; it lists the rest of the subfamily as not lowered |
+| `fuaran-go` | **adopted** — the codec members; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
 **Data-table adoption (a lowered chart's data-table alternative and the `chartTable` accessibility rules, Phase
@@ -7916,10 +8079,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->950<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->321<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->959<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->325<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->366<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->371<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","id":"c1","spend":45},{"channel":"Social","id":"c2","spend":30}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-donut-facts","kind":{"$type":"Chart","factField":"id","kind":"Donut","source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["spend"]}}}

@@ -1,0 +1,1 @@
+{"data":[{"from":10,"people":4,"to":20},{"from":0,"people":9,"to":10}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-histogram-out-of-order-refused","kind":{"$type":"Chart","binEndField":"to","kind":"Histogram","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["people"]}}}

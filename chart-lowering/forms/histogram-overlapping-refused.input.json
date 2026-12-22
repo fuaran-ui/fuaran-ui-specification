@@ -1,0 +1,1 @@
+{"data":[{"from":0,"people":4,"to":10},{"from":5,"people":9,"to":15}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-histogram-overlapping-refused","kind":{"$type":"Chart","binEndField":"to","kind":"Histogram","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["people"]}}}

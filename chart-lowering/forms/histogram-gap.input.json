@@ -1,0 +1,1 @@
+{"data":[{"from":0,"people":4,"to":10},{"from":10,"people":9,"to":20},{"from":40,"people":6,"to":50}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-histogram-gap","kind":{"$type":"Chart","binEndField":"to","kind":"Histogram","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["people"]}}}

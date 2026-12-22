@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":3},{"day":"Tue","load":9},{"day":"Wed","load":9},{"day":"Thu","load":2},{"day":"Fri","load":4},{"day":"Sat","load":30}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-curve-smooth","kind":{"$type":"Chart","curve":"monotoneCubic","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"]}}}

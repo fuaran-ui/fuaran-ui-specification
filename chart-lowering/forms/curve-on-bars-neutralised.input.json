@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":3},{"day":"Tue","load":9}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-curve-on-bars-neutralised","kind":{"$type":"Chart","curve":"step","kind":"Bar","legendPosition":"EndsWithSeries","markers":true,"source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"]}}}

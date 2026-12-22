@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":0},{"day":"Tue","load":0}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-symlog-zeros","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"],"yScale":{"$type":"SymLog","linearThreshold":5}}}}

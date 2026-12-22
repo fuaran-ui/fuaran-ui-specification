@@ -1,0 +1,1 @@
+{"data":[{"at":"2026-03-01T09:00+01:00","load":4},{"at":"2026-03-01T08:30","load":9},{"at":"2026-03-01T04:30:00-05:00","load":5}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-offsets","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}

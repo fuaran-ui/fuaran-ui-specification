@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","clicks":3,"spend":45}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-pie-two-columns-refused","kind":{"$type":"Chart","kind":"Pie","source":{"$type":"Query","name":"rows"},"title":"Spend by channel","xField":"channel","yFields":["spend","clicks"]}}}

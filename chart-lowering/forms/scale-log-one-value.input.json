@@ -1,0 +1,1 @@
+{"data":[{"day":"Mon","load":50},{"day":"Tue","load":50}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-scale-log-one-value","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["load"],"yScale":{"$type":"Log10"}}}}

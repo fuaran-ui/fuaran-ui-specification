@@ -1,0 +1,1 @@
+{"data":[{"at":"2026-03-01T09:00Z","load":4},{"at":"2026-03-01T09:20Z","load":9},{"at":"2026-03-01T09:50Z","load":5}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-scatter","kind":{"$type":"Chart","kind":"Scatter","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}

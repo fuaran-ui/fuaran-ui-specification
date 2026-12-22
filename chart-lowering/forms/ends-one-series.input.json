@@ -1,0 +1,1 @@
+{"data":[{"Leeds":30,"day":"Mon"},{"Leeds":35,"day":"Tue"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-ends-one-series","kind":{"$type":"Chart","kind":"Line","legendPosition":"EndsWithSeries","source":{"$type":"Query","name":"rows"},"xField":"day","yFields":["Leeds"]}}}

@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","spend":45},{"channel":"Social","spend":-3}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-donut-negative-refused","kind":{"$type":"Chart","kind":"Donut","source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["spend"]}}}

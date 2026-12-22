@@ -1,0 +1,1 @@
+{"data":[{"at":"2026-03-01T09:30:00.120Z","load":4},{"at":"2026-03-01T09:30:00.180Z","load":9},{"at":"2026-03-01T09:30:00.260Z","load":5}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-milliseconds","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}

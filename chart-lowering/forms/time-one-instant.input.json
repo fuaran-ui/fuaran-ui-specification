@@ -1,0 +1,1 @@
+{"data":[{"at":"2026-03-01T09:30Z","load":4}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-time-one-instant","kind":{"$type":"Chart","kind":"Line","source":{"$type":"Query","name":"rows"},"xField":"at","xScale":"Instant","yFields":["load"]}}}
