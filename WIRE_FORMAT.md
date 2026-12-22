@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2285,6 +2285,7 @@ read-compat):
 | `reset` | `bool` | `false` | `DrawingManipulation` |  |
 | `role` | `BoxRole` | `Group` | `BoxSpec` |  |
 | `role` | `StyleRole` | `None` | `SemanticStyle` |  |
+| `showNavigator` | `bool` | `false` | `ChartSpec` |  |
 | `size` | `IconSize` | `Medium` | `IconSpec` |  |
 | `srcSet` | `SrcSetEntry[]` | `[]` | `ImageSpec` |  |
 | `stacked` | `bool` | `false` | `ChartSpec` |  |
@@ -6316,6 +6317,95 @@ the compact layout (§3.6.44).
 | `donut*`, `pie-*-refused` | Rules 12 and 15 |
 | `ends*` | Rule 13: close together, too many, a long name, two axes |
 
+### 3.6.49 A chart read, muted, zoomed and selected — `viewportStateKey`, `brushStateKey` and `showNavigator` (Phase 3128)
+
+Three optional members of the one `Chart` kind. Each omits when absent, so every earlier document is byte-unchanged, and no
+drawing moves for any of them.
+
+```json
+{"id":"chart-1","kind":{"$type":"Chart","brushStateKey":"picked","kind":"Line","showNavigator":true,"source":{"$type":"Query","name":"load"},"viewportStateKey":"zoom","xField":"day","xScale":"Temporal","yFields":["load"]}}
+```
+
+- **`viewportStateKey`** (string) — where the zoomed stretch of the x axis is held in state. Charts naming one key are
+  zoomed together.
+- **`brushStateKey`** (string) — where the stretch a reader selects is held, for other nodes to filter by.
+- **`showNavigator`** (bool, omitted at `false`) — the whole axis, small, under the plot, with the window on it.
+
+**What is held in state.** A declared key is a PREFIX. A window under `k` is `k.from` and `k.to`, each a scalar, both ends
+inside it, in the data's own terms: the cell of `xField` at that end, which is a number, a day or an instant as the column
+writes it, or a category; for a `Histogram`, `from` is the first bin's `xField` and `to` the last bin's `binEndField`. On a
+category axis `k.values` is the array of the categories inside, in the axis's order. A selection on a `Scatter` has
+`k.yFrom` and `k.yTo` beside them, the least and the greatest value selected. A host writes these keys together, when a
+gesture ends, and REMOVES them, never writes null, when the window or the selection is cleared. It writes no pixel and no
+row number, and no other key. A `Transform` whose parameters are `State` bindings on these keys therefore filters by a
+selection, and shows every row when there is none (an unset parameter prunes its filter, §3.3).
+
+**What a host reads.** A window is drawn when both ends are a number or a non-empty string, name places on the axis, are in
+order (and apart, on a continuous axis), and hold at least one row's place between them. A day or an instant is placed as
+`xField`'s own cells are; a number on a category axis names the category its text is. Anything else is NO WINDOW, and the
+whole axis is drawn: an end that is absent, null or of another shape, a reversed pair, a category the axis has not got, a
+stretch between two rows. A window that reaches past the data is drawn as it stands.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** A key that is empty or under `host.`, one key for
+both, and `showNavigator` without `viewportStateKey`, are `FUARAN215` (`ChartStateKeys`). Either key on a `Pie`, a `Donut`,
+a `Heatmap` or a facet grid is `FUARAN172`, and on a horizontal `Bar` `FUARAN207`: none has one x axis across its plot. A
+host given one of those draws the whole chart.
+
+**The lowering (normative for every host that lowers these arms).** A VIEW is a set of muted series, by their place in the
+chart's order, and a window. The whole chart is the view with neither, and is the drawing every other section pins. Any
+other view is lowered from the same rows by the same rules, with these differences.
+
+1. **A muted series is read as holding no value anywhere**, its interval included, before anything is computed, so stacks,
+   shares, totals, extents and labels are those of the series shown. It keeps its slot, its colour and its legend entry,
+   whose swatch is an outline in its colour at `AxisStrokeWidth` with no fill and whose label is at 0.6 of `LabelOpacity`,
+   and it draws no withheld placeholder. An axis all of whose series are muted keeps the extent it has with them shown.
+   Where names stand at the lines' ends (`EndsWithSeries`), a muted series has none, so the legend is drawn (§3.6.48 rule
+   13).
+2. **A withheld value reaches no view.** A withheld row holds no value for any series in every view, so no two views differ
+   by what it is.
+3. **The window is the x axis.** A continuous axis runs from one end to the other exactly, with the ticks its rules give
+   over that extent and lying inside it; annotations do not widen it. A category axis divides the plot among the categories
+   inside. The value axes are those of the same view without its window.
+4. **Marks are cut at the plot's sides.** Range bands, the series, data labels, reference lines, event markers, annotation
+   labels, and the x axis's labels and tick marks are placed for every row and then cut to `[PlotX0, PlotX1]`. A rectangle
+   keeps what of its width is inside. A line, a polyline and an open curve keep each run inside, cut where they cross. A
+   polygon and a closed curve keep one outline, its pieces joined along the edge. A cubic is cut by de Casteljau's halving
+   at the crossing, found in 40 bisections. A circle, an ellipse and a label are kept when their x is inside. A cut end is
+   `r2`-rounded.
+5. **The words.** The summary counts and names the series shown, `<k> of <m> series shown: …`, reads its extent, peaks and
+   withheld count off the rows inside the window, leaves out an annotation the window does not reach, and ends with
+   `Zoomed to part of the axis`.
+
+**The readout.** A host that lets a reader step through a chart publishes, with each view's drawing: the plot's box; the
+axis (`category`, `number`, `time`); the width of a stop's band, or 0; the STOPS in order; the series in order with name,
+colour and whether each is shown; the box of each legend entry; whether values are shares; and whether the chart is points in
+a plane. A stop is one place on the axis that holds a row of the window, with the x it is drawn at, its words as the tips
+write them, the two scalars it is written to state as, and its rows. Its ENTRIES are, for each of its rows and each shown
+series in order, the mark's id, the y the mark is read at, and its words: the value as its tip writes it, interval and size
+included, else `no value`, else `withheld`, with no y for either. A chart with no x axis across its plot has a readout of no
+stops, by which its series are muted; a pie, a donut, a heatmap and a refused chart have none. A client reads the readout. It
+never recovers a scale from drawn shapes.
+
+**The browser's bar.** A host with a client gives the plot one tab stop, a rule at the stop nearest the pointer with a card
+of its entries, and the same by the arrow keys with a polite live sentence for each; each legend entry a button with
+`aria-pressed`, the last shown one refusing to be muted; and, where a key is declared, the gestures that move its window. A
+wheel over a chart that has not got focus, with no modifier held, scrolls the page and is not cancelled. The controls appear
+once the page is live. Static output holds none, and with no window in state is byte for byte what it is without the
+members.
+
+**Vectors.** `chart-lowering/exploration/`, each case two files. `<name>.input.json` is `{data, node, views}`, a view being
+`{name, muted, window?: {from, to}}`. `<name>.expected.json` maps each view's name to its `readout`, or null, and, for any but
+`whole`, its `drawing`. A readout there is the above as JSON, with `writes`: the state that holding the stops from the second
+to the last but one is written as, under the key `w`.
+
+| Cases | Pin |
+|---|---|
+| `band-bars`, `band-shares` | Rules 1 to 4 on a category axis: slots, stacks of shares, withheld and missing values |
+| `time-uneven`, `time-instant`, `time-area-stacked`, `time-interval-log` | Uneven days, instants, curves and closed areas cut, an interval on a logarithmic axis |
+| `number-scatter`, `bins` | A plane, with several rows at one stop; a histogram's bins as stops |
+| `two-axes`, `names-at-the-ends` | An axis all of whose series are muted; names at the ends giving way to the legend |
+| `horizontal`, `panels`, `slices` | No stops, and no window; no readout at all |
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -7031,7 +7121,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->371<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->373<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7533,6 +7623,21 @@ a `Drawing` gains no member. Every codec host owes the members; a host that lowe
 | `fuaran-py` | **adopted** — the codec members and the lowering, byte-identical on every `forms` golden |
 | `fuaran-rs` | **adopted** — the codec members, and the lowering of every chart whose kinds and members it lowers; it lists the rest of the subfamily as not lowered |
 | `fuaran-go` | **adopted** — the codec members; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Exploration adoption (`viewportStateKey`, `brushStateKey`, `showNavigator`, Phase 3128, §3.6.49).** A codec bar, a lowering
+bar and a client bar. Every codec host owes the members. A host with a browser client that lowers charts owes the readout, the
+views and the gestures, and the `chart-lowering/exploration/` subfamily. A host that draws static pages owes the window state
+holds, or a sentence that it draws the whole axis.
+
+| Host | Exploration adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the members, `FUARAN215`, the views, the client, and the window in state on the server; generates the goldens. The AG adapter declines a chart that declares a member |
+| `fuaran-ts` | **adopted** — the codec members, `FUARAN215`, the views, byte-identical on every `exploration` golden, the client, and the window in state on the server |
+| `fuaran-py` | codec members **adopted**; a static host, it draws the whole axis whatever state holds |
+| `fuaran-rs` | codec members **adopted**; a static host, it draws the whole axis whatever state holds |
+| `fuaran-go` | codec members **adopted**; lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
@@ -8079,10 +8184,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->959<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->325<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->962<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->326<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->371<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->373<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
