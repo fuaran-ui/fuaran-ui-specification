@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `facetField?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `exportable?=false`, `facetField?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2241,7 +2241,7 @@ read-compat):
 | `effect` | `EffectClass` | `{determinism=Deterministic, hostEffect=Pure}` | `FragmentDeclSpec` |  |
 | `emphasis` | `Emphasis` | `Normal` | `SemanticStyle` |  |
 | `expandable` | `bool` | `false` | `ImageSpec` |  |
-| `exportable` | `bool` | `false` | `DataGridSpec` |  |
+| `exportable` | `bool` | `false` | `ChartSpec`, `DataGridSpec` |  |
 | `fit` | `ImageFit` | `Natural` | `ImageSpec` |  |
 | `followEnd` | `bool` | `false` | `ScrollAreaSpec` |  |
 | `format` | `CellFormat` | `None` | `ColumnErased`, `LabelValueRowSpec`, `MetricComparison`, `MetricSpec` |  |
@@ -5924,6 +5924,50 @@ At a 320-pixel column one compact unit is one pixel, so no chart text renders be
 `line-reference-labelled`, and `bar-multi-long-title` (the two-line wrap). No other golden moved. A subfamily for the
 channels' reason: a host that lowers every top-level vector enumerates past it until it adopts the layout (§11.0).
 
+### 3.6.45 `Chart.exportable` — the reader's copy of a chart's data (Phase 2768)
+
+`ChartSpec.exportable` is the grid's member (§3.6.15) admitted unchanged on a chart: a `bool`, omitted at `false`,
+saying exactly one thing — **the values this chart plotted are the reader's to take.** The control, its name, the file
+name and the file format are the host's, as they are for the grid.
+
+```json
+{"id":"chart-exportable-1","kind":{"$type":"Chart","exportable":true,"kind":"Bar","source":{"$type":"Query","name":"takings"},"xField":"quarter","yFields":["revenue"]}}
+```
+
+**What a chart exports** is normative, because the alternative is defensible and would produce different bytes:
+
+1. **The columns** are the fields the chart's marks read, under their declared names, in the order of the chart's data
+   table: the x field, the facet field, each series, the interval's low and high ends, the size and the path order
+   where the kind reads them; a `Heatmap`'s x, row and value fields.
+2. **The rows** are every row the chart plotted, after its pipeline, in the order the marks were drawn (after
+   `sortBy`); a `Heatmap`'s are one per drawn cell, the first row of each (x, row) pair in data order. The data
+   table's display row limit does not apply.
+3. **A cell is the value's canonical text, never its display.** The grid exports displayed text because its reader is
+   looking at text; a chart's reader is looking at marks, and the faithful copy of a mark is the number that placed
+   it. A number is spelled as ECMAScript's `Number.prototype.toString` spells it, an exact decimal as its digits, a
+   date as its UTC instant with milliseconds (`2026-03-01T09:00:00.000Z`), a boolean as `true` / `false`, and an
+   absent value as an empty field. A **withheld** row's value cells (§3.6.36's `withheldField`) are the word
+   `withheld`, so a withheld number reaches no file; its x, facet and path-order cells are written.
+4. **A chart the cost caps refuse, or one with no rows, offers no export** — it has no data table either.
+
+The file grammar is the grid's: RFC 4180 quoting, CRLF record separators, no trailing separator, the spreadsheet
+formula guard, a UTF-8 byte order mark.
+
+**A server rendering can export.** §3.6.15's rule that a host which cannot make a file draws nothing stands; a
+server rendering that carries the file inline CAN make one. The reference servers emit, for a grid or a chart that
+declares the member, an anchor in the place the client draws its control, whose `href` is the file as a
+percent-encoded `data:text/csv;charset=utf-8,` URL and whose `download` attribute is the file name, up to 262,144
+UTF-8 bytes of file; above that the control is omitted. That href is minted by the renderer from the serialiser,
+never read from the document.
+
+**A host may refuse.** The declaration is the author's; whether the reader may take data on a given page is the
+host's. A host that refuses draws no control and carries no inline data, and renders the document exactly as one
+that declares nothing.
+
+Fixtures: `nodes/chart-exportable-1.json` (one new member and nothing else) and
+`reject/reject-wrongtype-chart-exportable.json` (`WRONG_TYPE` at `$.kind.exportable`). Omission polarity is pinned by
+every other chart fixture, whose bytes carry no `exportable` key.
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -6639,7 +6683,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->361<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->362<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7644,10 +7688,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->941<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->317<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->943<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->318<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->361<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->362<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
