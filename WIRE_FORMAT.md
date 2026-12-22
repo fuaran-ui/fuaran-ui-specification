@@ -5968,6 +5968,55 @@ Fixtures: `nodes/chart-exportable-1.json` (one new member and nothing else) and
 `reject/reject-wrongtype-chart-exportable.json` (`WRONG_TYPE` at `$.kind.exportable`). Omission polarity is pinned by
 every other chart fixture, whose bytes carry no `exportable` key.
 
+### 3.6.46 Chart layout diagnostics — a lowering result, not a member (Phase 3124)
+
+The wire did not move. A host that lowers a chart can also say what fitting it to the canvas cost: the labels turned,
+cut short or left out, a legend moved or clipped, a squeezed plot, marks drawn on each other. The answer is a LOWERING
+RESULT, computed beside the drawing when a caller asks for it. No node or member carries it, no document declares it, and
+the drawing is the same bytes whether it is asked for or not. Its codes name layout findings; they are not validator
+codes.
+
+The answer is one JSON object. Counts are integers; the two ratios are rounded half up to four decimals; the widths of
+`legend-band-overflowed` to two.
+
+| Member | What it is |
+|---|---|
+| `xLabelRung` / `xLabelDegrees` | how the x labels are set: `horizontal` 0, `tilted` 30, `vertical` 90, the turn being the layout's own; `none` and 0 where none is drawn (a pie, no rows). A horizontal bar's and a heatmap's never turn |
+| `xLabelStride` | the data's distinct x positions over the labels drawn, rounded up and at least 1, on a temporal axis; 1 on any other; 0 where none is drawn |
+| `truncatedCategoryLabels` | category labels drawn as something other than their text: a band axis's, a horizontal bar's, a heatmap's columns and rows |
+| `truncatedTickLabels` | the same for the value ticks and a temporal axis's dates |
+| `truncatedLegendLabels` | the same for the legend column's entries |
+| `suppressedDataLabels` | the labels `dataLabels: "Ends"` declares, less those drawn: one per present bar, per stack with a present segment, per line or area whose last row is present, per present heatmap cell |
+| `suppressedAnnotationLabels` | labels on annotations that resolve to a place on the chart, less those drawn |
+| `legendPlacement` / `legendBandOverflowed` | the edge the legend is drawn at (`None` for no legend), and whether a declared `Top` or `Bottom` one fell back to the column |
+| `hiddenLegendEntries` | legend column rows ending past the canvas: `plotTop + rowPitch * j + swatchSize > height`, for row `j` from 0 |
+| `plotAreaFraction` | the plot rectangle's area over the canvas's |
+| `overplotRatio` | on a `Scatter`, `(marks - occupied) / marks`, `occupied` counting the squares `2 * pointRadius` wide, laid from the canvas's origin, that hold at least one mark's centre; else 0 |
+| `findings` | each breached threshold as `{ "code", "threshold", "value" }`, in the order below; empty for a chart with nothing to repair |
+
+A facet grid answers with its panels' greatest turn and stride, everything else added up over them (the squares counted
+on each panel's own canvas), and the whole chart's legend.
+
+| Finding | Breached when |
+|---|---|
+| `x-labels-vertical` | `xLabelDegrees` is above the layout's tilt, 30 |
+| `category-labels-truncated`, `tick-labels-truncated`, `legend-labels-truncated`, `data-labels-suppressed`, `annotation-labels-suppressed` | the count is above 0 |
+| `legend-band-overflowed` | the width the entries pack to (the value) is above the band's (the threshold) |
+| `legend-entries-hidden` | the count is above 0 |
+| `plot-area-starved` | `plotAreaFraction` is below 0.2 |
+| `scatter-overplotted` | `overplotRatio` is above 0.25 |
+
+A chart the cost caps refuse has no layout, and answers `{"refusal":{"code","limit","observed"}}` with the code
+`too-many-series`, `too-many-points` or `too-many-facets`.
+
+**Vectors.** `chart-lowering/diagnostics/`, each input in the shape of the family it comes from and each expected file
+the answer above as canonical JSON: `clean`, `tilted-labels`, `vertical-labels`, `thinned-dates`, `truncated-labels`,
+`truncated-legend`, `suppressed-data-labels`, `suppressed-annotation-label`, `legend-overflow`, `hidden-legend-entries`,
+`starved-plot`, `scatter`, `overplotted-scatter`, `overplotted-dates`, `pie`, `refused-over-cap`, `horizontal-bar`,
+`faceted-bar`, `faceted-scatter`, `heatmap`, `narrow-heatmap`. A host that does not lower a case's kind lists that case
+as not lowered, and its suite fails when the list no longer matches what it lowers. A subfamily, so a host that lowers
+every top-level vector enumerates past it until it adopts the diagnostics (§11.0).
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -7141,6 +7190,19 @@ measured choice between them.
 | `fuaran-ts` | **pending** — owes the lowering and the renderer (Phase 2805) |
 | `fuaran-py` | **pending** — as `fuaran-ts` (Phase 2805) |
 | `fuaran-rs` | **pending** — as `fuaran-ts` (Phase 2805) |
+| `fuaran-go` | lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Layout-diagnostics adoption (Phase 3124, §3.6.46).** A lowering bar; the wire did not move. A host that lowers a
+chart in-host owes the `chart-lowering/diagnostics/` subfamily.
+
+| Host | Layout-diagnostics adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: `Charts.tryLowerWithDiagnostics`; generates the goldens |
+| `fuaran-ts` | **adopted** — `tryLowerWithDiagnostics`, byte-identical on every `diagnostics` golden |
+| `fuaran-py` | **adopted** — `try_lower_with_diagnostics`, as `fuaran-ts` |
+| `fuaran-rs` | **adopted** — `try_lower_with_diagnostics`, byte-identical on every golden whose chart it lowers; it lists the horizontal bar, the facet grids and the heatmaps as not lowered |
 | `fuaran-go` | lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
