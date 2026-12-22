@@ -94,17 +94,15 @@ const HOSTS = [
     re: /"(FUARAN[0-9A-Z-]+)"\s*,\s*[\s\S]{0,200}?format!\(\s*([\s\S]{0,600}?)\)\s*[,)]/g,
   },
   {
-    // Listed even though it is exempt: an exemption that is never READ is
-    // indistinguishable from a host nobody remembered to add, and this file is
-    // where that difference has to be visible. Since Phase 1659 it is not merely
-    // read either — `structured` below is what VERIFIES it.
+    // Findings here are typed records; the prose is `describePreEmitDefect`, one
+    // `says('<code>', <template>)` per arm, and that is what is read.
+    //
+    // The `structured` block below is what VERIFIES a `messageForm: "structured"`
+    // declaration, should this host make one again (Phase 1659). It no longer
+    // does: its findings carry prose.
     host: 'fuaran-ts',
     file: 'fuaran-ts/packages/ui/src/preEmitValidate.ts',
-    // Kept, and kept dead. This host carries no prose to extract; the guard further
-    // down turns a zero-template extraction into a FAILURE for any host that stops
-    // being exempt, so dropping `messageForm` from the declaration surfaces here
-    // loudly rather than passing as "nothing to check".
-    re: /$^/g,
+    re: /\bsays\(\s*'(FUARAN[0-9A-Z-]+)',\s*([\s\S]{0,600}?),?\s*\);\r?\n/g,
     structured: {
       // Where a finding is constructed. The probe reads the ARGUMENT of each site,
       // brace-balanced and comment-aware, so a FUARAN code in a doc comment can
