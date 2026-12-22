@@ -7202,7 +7202,7 @@ chart in-host owes the `chart-lowering/diagnostics/` subfamily.
 | `fuaran` (F#) | **adopted** — the reference: `Charts.tryLowerWithDiagnostics`; generates the goldens |
 | `fuaran-ts` | **adopted** — `tryLowerWithDiagnostics`, byte-identical on every `diagnostics` golden |
 | `fuaran-py` | **adopted** — `try_lower_with_diagnostics`, as `fuaran-ts` |
-| `fuaran-rs` | **adopted** — `try_lower_with_diagnostics`, byte-identical on every golden whose chart it lowers; it lists the horizontal bar, the facet grids and the heatmaps as not lowered |
+| `fuaran-rs` | **adopted** — `try_lower_with_diagnostics`, byte-identical on every golden whose chart it lowers; it lists the horizontal bar, the facet grids and the heatmaps as not lowered, and answers `NotLowered`, with no diagnostics, for those and for a chart declaring a withheld field, an interval, a size or path field, or a sort where it applies |
 | `fuaran-go` | lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
