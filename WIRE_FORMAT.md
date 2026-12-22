@@ -7524,7 +7524,7 @@ subfamily for the kinds it lowers.
 **Scale, instant, curve and form adoption (`yScale`, `y2Scale`, `curve`, `markers`, `innerRadius`, `centreLabel`,
 `binEndField`, `Instant`, `EndsWithSeries`, `Donut` and `Histogram`, Phase 3127, §3.6.48).** A codec bar and a lowering bar;
 a `Drawing` gains no member. Every codec host owes the members; a host that lowers a chart in-host owes the
-`chart-lowering/forms/` subfamily for the kinds it lowers, and the nine earlier goldens rules 10 and 15 re-cut.
+`chart-lowering/forms/` subfamily for the kinds it lowers, and the eight earlier goldens rules 10 and 15 re-cut.
 
 | Host | Form adoption |
 |---|---|
