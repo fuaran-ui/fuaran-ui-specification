@@ -1,0 +1,1 @@
+{"caption":"Combined bar and line chart data","columns":["arm","effect","control","rate (right axis)","effect_low","effect_high","rate_low","rate_high"],"rowCount":3,"rows":[["A","12","8","0.4","9","15","0.3","0.55"],["B","18","9","0.5","14","22","0.42","0.6"],["C","7","8.5","0.35","","","0.28","0.41"]]}

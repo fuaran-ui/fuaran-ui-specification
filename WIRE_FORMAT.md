@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `exportable?=false`, `facetField?`, `interval?`, `kind`, `legendPosition?`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `interval?`, `kind`, `legendPosition?`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Title?`, `yFields`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -858,7 +858,7 @@ never to validity). See `nodes/link-1.json` (unprotected) and `nodes/link-protec
   is a *resolved* geometric artefact (a chart lowers to concrete coordinates), so geometry is static;
   only `DrawStyle` carries `Binding`s.
 - **`DrawStyle`** – `{"fill"?:<Binding>,"opacity"?:<Binding>,"stroke"?:<Binding>,"strokeWidth"?:<Binding>,`
-  `"textAnchor"?,"fontSize"?,"emphasis"?,"fontFamily"?,"rotation"?,"markId"?,"tip"?:<TextSource>}`,
+  `"strokeDash"?:[<number>,…],"textAnchor"?,"fontSize"?,"emphasis"?,"fontFamily"?,"rotation"?,"markId"?,"factId"?,"tip"?:<TextSource>}`,
   every field OPTIONAL and omitted when `None` (an all-default style is `{}`). `fill`/`stroke` are
   `Binding<string>` (colour tokens/literals); `strokeWidth`/`opacity` are `Binding<float>`. Present on
   every shape (as `style`) and on the drawing root (as `style`).
@@ -870,6 +870,13 @@ never to validity). See `nodes/link-1.json` (unprotected) and `nodes/link-protec
   self-closing (`<rect …><title>…</title></rect>`); an absent `tip` leaves the emitted bytes
   unchanged, self-closing tags included. An explicitly EMPTY `tip` is a present value and a distinct
   wire shape from an absent one — a host must not omit it on re-encode.
+  **`strokeDash`** (Phase 3126) is the lengths of ink and of gap, in turn, in drawing units, as SVG's
+  `stroke-dasharray` reads them. An SVG host writes `stroke-dasharray="6 6"` straight after
+  `stroke-width`, each number as every coordinate is written; a canvas sets the same dash. A dash is one to
+  eight finite lengths, each above zero: any other list is `FUARAN211` before emission, and a host handed one
+  draws the stroke solid. **`factId`** (Phase 3126) is the identifier of the fact the mark draws. An SVG host
+  writes it as `data-fuaran-fact` straight after `data-fuaran-mark`, with the same attribute escaping: it is
+  text off a data feed. A canvas has no element to carry it. See `nodes/drawing-dash-and-fact.json`.
 - **`DrawPoint`** – `{"x":<number>,"y":<number>}`.
 - **`Shape`** – a closed, `$type`-discriminated DU. There is **no `Path` shape and no raw SVG `d`
   string** (the typed-surface guard – §5): a curve is a typed command list.
@@ -2126,6 +2133,9 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `ChartDataLabels`: `"Off"` / `"Ends"`
 - `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"`
 - `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"`
+- `ChartSeriesAxis`: `"Primary"` / `"Secondary"`
+- `ChartSeriesKind`: `"Bar"` / `"Line"` / `"Area"`
+- `ChartSeriesRole`: `"Actual"` / `"Forecast"` / `"Comparison"`
 - `ChartXScale`: `"Category"` / `"Temporal"`
 - `CompareOp`: `"eq"` / `"neq"` / `"lt"` / `"lte"` / `"gt"` / `"gte"`
 - `CurveMethod`: `"linear"` / `"step"` / `"monotoneCubic"`
@@ -2260,6 +2270,7 @@ read-compat):
 | `modality` | `ModalityKind` | `Modal` | `ModalSpec` |  |
 | `multiple` | `bool` | `false` | `FileUploadSpec`, `SelectSpec` |  |
 | `neverControllable` | `bool` | `false` | `Affordance` |  |
+| `normalized` | `bool` | `false` | `ChartSpec` |  |
 | `ordered` | `bool` | `false` | `ListSpec` |  |
 | `orientation` | `Orientation` | `Horizontal` | `DividerSpec`, `FormFieldKind.SegmentedChoice`, `TabsSpec` | `DividerSpec`, `TabsSpec`, and, since Phase 2300, `FormFieldKind.SegmentedChoice` — whose decoder restored `Horizontal` on absence since Phase 460 while the encoder still emitted it; rule 1 declares the default, so the encoder now omits it too. `Flex.direction` is NOT in this table: a flex axis has no identity (a corpus prior is not a default). |
 | `orientation` | `Orientation` | `Vertical` | `ChartSpec` |  |
@@ -5937,8 +5948,9 @@ name and the file format are the host's, as they are for the grid.
 **What a chart exports** is normative, because the alternative is defensible and would produce different bytes:
 
 1. **The columns** are the fields the chart's marks read, under their declared names, in the order of the chart's data
-   table: the x field, the facet field, each series, the interval's low and high ends, the size and the path order
-   where the kind reads them; a `Heatmap`'s x, row and value fields.
+   table: the x field, the facet field, each series, each interval's low and high ends, the size and the path order
+   where the kind reads them; a `Heatmap`'s x, row and value fields. A series' label, role and axis (§3.6.47) head the
+   table's column, not the file's, and a fact id is in neither.
 2. **The rows** are every row the chart plotted, after its pipeline, in the order the marks were drawn (after
    `sortBy`); a `Heatmap`'s are one per drawn cell, the first row of each (x, row) pair in data order. The data
    table's display row limit does not apply.
@@ -5984,9 +5996,9 @@ The answer is one JSON object. Counts are integers; the two ratios are rounded h
 | `xLabelRung` / `xLabelDegrees` | how the x labels are set: `horizontal` 0, `tilted` 30, `vertical` 90, the turn being the layout's own; `none` and 0 where none is drawn (a pie, no rows). A horizontal bar's and a heatmap's never turn |
 | `xLabelStride` | the data's distinct x positions over the labels drawn, rounded up and at least 1, on a temporal axis; 1 on any other; 0 where none is drawn |
 | `truncatedCategoryLabels` | category labels drawn as something other than their text: a band axis's, a horizontal bar's, a heatmap's columns and rows |
-| `truncatedTickLabels` | the same for the value ticks and a temporal axis's dates |
+| `truncatedTickLabels` | the same for the value ticks, a right axis's included, and a temporal axis's dates |
 | `truncatedLegendLabels` | the same for the legend column's entries |
-| `suppressedDataLabels` | the labels `dataLabels: "Ends"` declares, less those drawn: one per present bar, per stack with a present segment, per line or area whose last row is present, per present heatmap cell |
+| `suppressedDataLabels` | the labels `dataLabels: "Ends"` declares, less those drawn: one per present bar, per stack with a present segment, per line or area whose last row is present, per present heatmap cell; none for a stack of shares |
 | `suppressedAnnotationLabels` | labels on annotations that resolve to a place on the chart, less those drawn |
 | `legendPlacement` / `legendBandOverflowed` | the edge the legend is drawn at (`None` for no legend), and whether a declared `Top` or `Bottom` one fell back to the column |
 | `hiddenLegendEntries` | legend column rows ending past the canvas: `plotTop + rowPitch * j + swatchSize > height`, for row `j` from 0 |
@@ -6007,7 +6019,7 @@ on each panel's own canvas), and the whole chart's legend.
 | `scatter-overplotted` | `overplotRatio` is above 0.25 |
 
 A chart the cost caps refuse has no layout, and answers `{"refusal":{"code","limit","observed"}}` with the code
-`too-many-series`, `too-many-points` or `too-many-facets`.
+`too-many-series`, `too-many-points`, `too-many-facets` or `negative-shares` (§3.6.47 rule 8).
 
 **Vectors.** `chart-lowering/diagnostics/`, each input in the shape of the family it comes from and each expected file
 the answer above as canonical JSON: `clean`, `tilted-labels`, `vertical-labels`, `thinned-dates`, `truncated-labels`,
@@ -6016,6 +6028,145 @@ the answer above as canonical JSON: `clean`, `tilted-labels`, `vertical-labels`,
 `faceted-bar`, `faceted-scatter`, `heatmap`, `narrow-heatmap`. A host that does not lower a case's kind lists that case
 as not lowered, and its suite fails when the list no longer matches what it lowers. A subfamily, so a host that lowers
 every top-level vector enumerates past it until it adopts the diagnostics (§11.0).
+
+### 3.6.47 A chart's series stated one by one — `series`, `normalized`, `y2Title`, `y2Format` and `factField` (Phase 3126)
+
+`yFields` names the columns a chart plots, all in one mark, on one axis, in one stack. `series` states each of them on
+its own. All five members are optional members of the one `Chart` kind and omit when absent, so every earlier document
+is byte-unchanged.
+
+```json
+{"id":"chart-1","kind":{"$type":"Chart","kind":"Bar","series":[{"factField":"factId","field":"revenue","label":"Revenue"},{"axis":"Secondary","field":"margin","kind":"Line","label":"Margin"},{"field":"plan","role":"Forecast"}],"source":{"$type":"Query","name":"months"},"xField":"month","y2Format":{"$type":"Percent"},"yFields":[]}}
+```
+
+- **`series`** (a list of `ChartSeriesSpec`) — the chart's series in the order the palette and the legend take them.
+  Read by `Bar`, `Line` and `Area`. `yFields` stays required and is `[]` beside it. An entry is:
+
+  | Member | What it says |
+  |---|---|
+  | `field` (string, required) | the column |
+  | `label` (`TextSource`) | what a reader sees in place of the column's name |
+  | `kind` (`ChartSeriesKind`: `Bar`, `Line`, `Area`) | its mark; the chart's own `kind` when absent |
+  | `axis` (`ChartSeriesAxis`: `Primary`, `Secondary`) | the edge it is read against; `Primary`, the left, when absent |
+  | `stackGroup` (string) | the stack a bar or an area belongs to |
+  | `interval` (`ChartInterval`) | its own interval (§3.6.37) |
+  | `role` (`ChartSeriesRole`: `Actual`, `Forecast`, `Comparison`) | what its values are; `Actual` when absent |
+  | `factField` (string) | as the chart's member below, for this series |
+
+- **`normalized`** (bool, omitted at `false`) — the left axis's stacks are drawn as shares of their total.
+- **`y2Title`** (`TextSource`) and **`y2Format`** (`Format`) — the right axis's title and value format, as `yTitle` and
+  `valueFormat` are the left's.
+- **`factField`** (string, a column name) — the column holding the identifier of the fact each row states.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** `series`, `normalized`, `y2Title` and
+`y2Format` on a kind other than `Bar`, `Line` or `Area`, `factField` where no mark is one fact, a `stackGroup` on a line,
+and a series' own `factField` on a line or an area, are `FUARAN172`. An empty `series`, one beside `yFields` or beside the
+chart's own `interval`, a column named twice, and an interval on a stacked series, are `FUARAN208` (`ChartSeriesShape`).
+`y2Title` or `y2Format` with no right-hand series, every series on the right, and a right-hand series in a facet grid, are
+`FUARAN209` (`ChartSecondaryAxisShape`). `normalized` over no stack, over an unstacked left-hand series, beside a stack on
+the right, with an annotation outside 0 to 1, or over static rows holding a negative stacked value, is `FUARAN210`
+(`ChartNormalizedShape`). A horizontal chart with a line, an area or a right-hand series is `FUARAN207`. Every column a
+member names is grounded (`FUARAN086`), and every one read as a number is refused at a decidable non-numeric type
+(`FUARAN087`); a `factField` is read as text, so any type is admitted.
+
+**The lowering (normative for every host that lowers the series arms).** `r2` rounds to two places, as everywhere. The
+style values this section adds are `ForecastDash` `[6, 6]`, `ForecastOpacity` 0.5, `ComparisonOpacity` 0.5 and
+`LegendBandMaxRows` 3.
+
+1. **Settling the list.** On a kind that does not read it, `series` is dropped. Otherwise a column stated twice keeps its
+   first entry; the chart's own `interval` is dropped; and every `axis` is dropped when all of them are `Secondary` or the
+   chart has a `facetField`. `yFields` then becomes the settled columns, and a list of plain fields lowers to the bytes
+   the same `yFields` lower to. No other rule asks which list the author wrote, but for the interval's place in rule 6.
+   A series is STACKED when it is a bar or an area and either the chart is `stacked` or it names a `stackGroup`; a stacked
+   series of a stated list reads no interval. A chart is NORMALIZED when `normalized` is set, there is a series, every
+   left-hand series is stacked and no right-hand one is; elsewhere the member is dropped. A chart is horizontal
+   (§3.6.43) only when every stated series is a bar on the left.
+2. **The words for a series.** Its name is its `label` where that is a non-empty `Literal`, else its column. A QUALIFIER
+   follows it when there is something to say: ` (forecast)`, ` (comparison)`, ` (right axis)`, or both parts joined by
+   `, `, the role first. Name and qualifier are the series in the legend, the tips, the summary and the data table. Mark
+   ids keep the column.
+3. **Stacks and slots.** A STACK is the stacked series that share a mark, an axis and a `stackGroup` (absent is one more
+   group). A value's SPAN runs from 0 to the value; in a stack, from the sum of the earlier members' present values in
+   that row to that sum with its own. On a normalized chart each sum is divided by the row's total, and a row whose total
+   is not above 0 has no spans. A category's bar SLOTS, in first-appearance order, are its bar stacks and each bar series
+   outside one. With `s` slots the bar group (`band · BarGroupWidthFraction`) is split into `s` equal parts and each bar is
+   centred in its own, `r2(min(part · BarWidthFraction, BarMaxThickness))` wide; one slot that is a stack is centred in
+   the band. A withheld row's placeholders split their slot's width evenly between its members.
+4. **Two axes.** The left domain covers every left-hand span and interval end and every address of an annotation, which
+   addresses the left axis alone; the right covers 0 and every right-hand span and interval end. A normalized chart's left
+   domain is 0 to 1, its format is `Percent` with no precision, and an annotation addressing a value outside 0 to 1 is
+   dropped. Where there is a right axis the two are LEVELLED. Each takes its own nice step. With `below` the larger of the
+   two counts of steps under zero and `above` the larger of the two over it, an axis of step `d` runs from `−below · d` to
+   `above · d` with a tick at every multiple of `d`, computed by multiplication and not rounded. A normalized left axis
+   draws only its ticks from 0 to 1. Without a right axis nothing here moves a byte.
+5. **The right edge.** The right axis draws a spine at `plotX1` after the two axes; tick marks to
+   `r2(plotX1 + TickMarkLength)` after the others; tick labels, anchored start, at `r2(plotX1 + TickLabelGap)` after the
+   left's; and no grid line. Its labels are truncated by the left margin's rule, to `max(0, leftCeiling − TickLabelGap −
+   AxisLabelPadding − titleBand)`, and its band is `r2(min(leftCeiling, TickLabelGap + widest + AxisLabelPadding +
+   titleBand))`, `titleBand` being the left's. `plotX1` is `Width − max(MarginRight, band)`, or with a legend column
+   `Width − MarginRight − band − legendColumnW`, the column then starting `LegendColumnGap` past the band. With `outer`
+   the band's outer edge (`plotX1 + band` beside a column, else `Width`), the title is rotated `YAxisTitleDegrees` at
+   `r2(outer − YAxisTitleOffsetX)`, centred on the plot's height and bounded by it, and the display unit is anchored end at
+   `r2(outer − AxisTitleLeftX)` on the left unit's baseline, whether or not there is a subtitle. Both follow the left
+   axis's own. A title not declared is read off the first series of that axis, its `label` else its column (§4l); a
+   normalized chart's left one is `Share of total`.
+6. **Paint order.** The chart's own `interval` band, when `yFields` names the series; then areas, bars, lines, the
+   placeholders of the series that are not bars, a stated series' interval bands, and the error bars; then data labels
+   and annotations, as before. Within one mark the stated order holds. Bars are emitted slot by slot, then category by
+   category, then member by member. Every mark, readout and interval is placed on its own series' axis. Where the chart
+   has bars, the other series' placeholders stand on the row `zero − WithheldMarkSize − StackSegmentGap` rather than on
+   the zero line.
+7. **Roles.** A `Forecast` line, and a forecast area's edge, has `strokeDash: ForecastDash` at full opacity; a
+   `Comparison` one has the opacity `ComparisonOpacity` and no dash. A bar's fill takes the role's opacity, and an area's
+   wash that opacity times `AreaFillOpacity`. No role adds a stroke. An `Actual` mark is as it was.
+8. **Shares.** A normalized segment's tip states its share, by the axis's format at one decimal. A stack's cap has no
+   label, and a line on that axis cannot exist. An area's end label states its last share and stands at the middle of its
+   band, `r2(mid + TickLabelBaselineDy)`. A chart whose released rows hold `k ≥ 1` negative stacked values is REFUSED as
+   the cost caps refuse, `Chart not rendered: <k> negative values; a share of a total has no meaning below zero.`
+   (`1 negative value`), and its layout diagnostics answer the code `negative-shares`, `observed: k`, `limit: 0`.
+9. **The legend** is drawn when there is more than one series, or one with a qualifier. An entry whose label is a `Bound`
+   or `I18n` arm, and which has no qualifier, is drawn as that arm and measured by its column. Where the chart has more
+   than one mark, or a series that is not `Actual`, a line series' swatch is a `Line` across the middle of the square in
+   the series' own stroke; every other swatch is the square in its series' fill. An entry too wide for its room has its
+   name truncated and its qualifier kept. Where some entry has a qualifier, a `Top` or `Bottom` legend WRAPS: entries fill
+   a row in turn, an entry that would end past the band's width starts the next, and a name longer than a whole row is
+   truncated to it. Up to `LegendBandMaxRows` rows are drawn, `LegendRowPitchY` apart; more fall back to the column.
+   Rows past the first move the plot (or the facet grid) down by their height at the top, and add it to the band at the
+   bottom.
+10. **Data labels.** Each cap and each end label is written by its own axis's tick format. The grouped width decision
+    (§3.6.42 rule 3) is over every cap of the chart against the slot pitch; one slot that is a stack is not grouped. On a
+    chart with bars, an end label also yields, as §3.6.42 rule 4 has it, to every bar, placeholder and
+    drawn cap label. On a
+    chart with more than one mark or a right axis, every data label also yields to every drawn line and area edge: it is
+    not drawn when a segment's height anywhere across its padded box is inside the box.
+11. **Facts.** A mark that is one datum — a bar or a stack's segment, a scatter point, a pie slice, a heatmap cell — has
+    `factId`: its row's cell in the series' `factField`, else in the chart's, read as the text a category is read as. An
+    empty cell gives none, and neither does a placeholder, a line, an area, an interval or a legend entry.
+12. **The words.** The summary opens with the marks in paint order: `Combined stacked bar and line chart`, `100% stacked
+    bar chart`. It gives a peak for each axis, each in its own format, a normalized one as a share, and says which series
+    an interval of a stated list belongs to: `Interval lo to hi on Users`. The data table heads each series by its words,
+    keeps the real values of a normalized chart in each axis's own format, and has each series' interval columns after the
+    series. Neither the table nor the download (§3.6.45) carries a fact id; the download heads its columns by the columns'
+    own names.
+
+**Vectors.** `chart-lowering/series/`, each case four files: `<name>.input.json` is `{ "data", "node" }`, the rows and the
+chart's canonical node, whose `source` is a query over them; `<name>.expected.json` is the drawing;
+`<name>.diagnostics.json` is §3.6.46's answer; and `<name>.table.json` is the data table, `null` where the chart has none.
+
+| Case | Pins |
+|---|---|
+| `bar-line-right-axis`, `right-axis-negative`, `three-kinds`, `temporal-two-lines` | Rules 4 to 6: two axes, a levelled zero, three marks on one chart, a date axis |
+| `right-axis-crowded` | Rules 5 and 9: a wide right margin, and a legend that wraps |
+| `stack-beside-bar`, `two-stack-groups`, `horizontal-stack` | Rule 3 |
+| `line-forecast`, `bar-forecast`, `roles-on-every-mark`, `interval-by-series` | Rules 6, 7 and 9 |
+| `bar-normalized`, `area-normalized`, `bar-normalized-withheld`, `bar-normalized-negative-refused` | Rule 8, with a withheld row, an empty total and the refusal |
+| `fact-bar`, `fact-scatter`, `fact-pie`, `fact-heatmap`, `fact-hostile-text` | Rule 11, and an id holding `"`, `<` and `&` |
+| `labels-translated`, `sorted-withheld`, `facets` | Rules 2, 9 and 10; `sortBy` and `withheldField` beside `series`; `series` in a facet grid |
+| `members-neutralised`, `horizontal-mix-neutralised` | Rule 1's droppings |
+
+The nodes are `nodes/chart-series.json`, `nodes/chart-normalized.json` and `nodes/drawing-dash-and-fact.json`. No earlier
+golden moved. A subfamily, so a host that lowers every top-level vector enumerates past it until it adopts the members
+(§11.0); a host that does not lower a case's kind lists that case, and its suite fails when the list is stale.
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -6732,7 +6883,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->362<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->366<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7205,6 +7356,21 @@ chart in-host owes the `chart-lowering/diagnostics/` subfamily.
 | `fuaran-rs` | **adopted** — `try_lower_with_diagnostics`, byte-identical on every golden whose chart it lowers; it lists the horizontal bar, the facet grids and the heatmaps as not lowered, and answers `NotLowered`, with no diagnostics, for those and for a chart declaring a withheld field, an interval, a size or path field, or a sort where it applies |
 | `fuaran-go` | lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Series adoption (`series`, `normalized`, `y2Title`, `y2Format`, `factField`, and a drawing's `strokeDash` and `factId`,
+Phase 3126, §3.6.47).** A codec bar, a render bar and a lowering bar. Every codec host owes the members; a host that
+renders a `Drawing` owes the two style members; a host that lowers a chart in-host owes the `chart-lowering/series/`
+subfamily for the kinds it lowers.
+
+| Host | Series adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the members, `FUARAN208`-`FUARAN211`, the lowering, both painters, and the AG adapter's declared gaps; generates the goldens |
+| `fuaran-ts` | **adopted** — the codec members, the lowering, byte-identical on every `series` golden, and both painters |
+| `fuaran-py` | **adopted** — the codec members, the lowering, byte-identical on every `series` golden, and the painter |
+| `fuaran-rs` | **adopted** — the codec members, the painter, and the lowering of every chart whose kinds and members it lowers; it lists the rest of the subfamily as not lowered |
+| `fuaran-go` | **adopted** — the codec members and the painter; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core; a dashed stroke is painted solid until its painter reads `strokeDash` |
 | `fuaran-kt` | inherited — as above |
 
 **Data-table adoption (a lowered chart's data-table alternative and the `chartTable` accessibility rules, Phase
@@ -7750,10 +7916,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->943<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->318<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->950<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->321<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->362<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->366<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

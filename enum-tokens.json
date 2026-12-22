@@ -326,6 +326,56 @@
       ]
     },
     {
+      "name": "ChartSeriesAxis",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Primary",
+          "token": "Primary"
+        },
+        {
+          "case": "Secondary",
+          "token": "Secondary"
+        }
+      ]
+    },
+    {
+      "name": "ChartSeriesKind",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Bar",
+          "token": "Bar"
+        },
+        {
+          "case": "Line",
+          "token": "Line"
+        },
+        {
+          "case": "Area",
+          "token": "Area"
+        }
+      ]
+    },
+    {
+      "name": "ChartSeriesRole",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Actual",
+          "token": "Actual"
+        },
+        {
+          "case": "Forecast",
+          "token": "Forecast"
+        },
+        {
+          "case": "Comparison",
+          "token": "Comparison"
+        }
+      ]
+    },
+    {
       "name": "ChartXScale",
       "mapped": false,
       "cases": [

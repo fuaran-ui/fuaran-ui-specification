@@ -1,0 +1,1 @@
+{"data":[{"id":"\"><script>alert(1)</script>","north":3,"quarter":"Q1"},{"id":"a&b 'c' <d> é","north":5,"quarter":"Q2"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-fact-hostile-text","kind":{"$type":"Chart","factField":"id","kind":"Bar","source":{"$type":"Query","name":"rows"},"xField":"quarter","yFields":["north"]}}}

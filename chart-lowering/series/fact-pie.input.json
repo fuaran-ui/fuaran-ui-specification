@@ -1,0 +1,1 @@
+{"data":[{"channel":"Search","id":"c1","share":45},{"channel":"Social","id":"c2","share":30},{"channel":"Direct","id":"c3","share":25}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-fact-pie","kind":{"$type":"Chart","factField":"id","kind":"Pie","source":{"$type":"Query","name":"rows"},"xField":"channel","yFields":["share"]}}}

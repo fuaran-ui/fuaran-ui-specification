@@ -143,6 +143,10 @@
     { "code": "FUARAN204", "severity": "Error", "cases": ["DuplicateBoxKeyBinding"], "messageShape": "box '<nodeId>' declares duplicate keyBindings entries for key '<key>' (Phase 3180)" },
     { "code": "FUARAN205", "severity": "Error", "cases": ["SliderInvalidBounds"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has invalid bounds (<reason>) (Phase 3180)" },
     { "code": "FUARAN206", "severity": "Warning", "cases": ["SliderValueOutOfRange"], "messageShape": "slider field '<fieldId>' on node '<nodeId>' has static value 0 outside [0, 0] (Phase 3180)" },
-    { "code": "FUARAN207", "severity": "Error", "cases": ["ChartHorizontalUnsupported"], "messageShape": "horizontal bar chart '<nodeId>' declares <declared> — a horizontal bar lays its categories down the left and draws no date axis, event marker or range band there, so this chart would draw without it; drop it, or drop the Horizontal orientation (Phase 2843)" }
+    { "code": "FUARAN207", "severity": "Error", "cases": ["ChartHorizontalUnsupported"], "messageShape": "horizontal bar chart '<nodeId>' declares <declared> — a horizontal bar lays its categories down the left and draws no date axis, event marker or range band there, so this chart would draw without it; drop it, or drop the Horizontal orientation (Phase 2843)" },
+    { "code": "FUARAN208", "severity": "Error", "cases": ["ChartSeriesShape"], "messageShape": "chart '<nodeId>' <problem> (Phase 3126)" },
+    { "code": "FUARAN209", "severity": "Error", "cases": ["ChartSecondaryAxisShape"], "messageShape": "chart '<nodeId>' <problem> (Phase 3126)" },
+    { "code": "FUARAN210", "severity": "Error", "cases": ["ChartNormalizedShape"], "messageShape": "normalized chart '<nodeId>' <problem> (Phase 3126)" },
+    { "code": "FUARAN211", "severity": "Error", "cases": ["DrawingStrokeDashInvalid"], "messageShape": "drawing '<nodeId>' has a strokeDash that <problem> — a dash is one to eight finite, positive lengths in drawing units; fix it, or drop it for a solid stroke (Phase 3126)" }
   ]
 }
