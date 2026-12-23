@@ -6612,7 +6612,8 @@ coordinate is drawn. Nothing below it uses more than `+ − × ÷`, each in the 
    band's centre. A `RangeBar` with no `yScale` lowers as `FitData`. A dated axis runs from the first date to the last with
    2.5% of that beyond each end, where no tick stands; its step is the x axis's (§3.6.48 rule 9), taken for one tick more at a
    time until there are two; ticks are labelled as the x axis's are and values are written in full, `02 Mar 26` and
-   `01 Mar 26 22:00`. The title of an instants' axis is `UTC`, or ends in ` (UTC)`.
+   `01 Mar 26 22:00`. The title of an instants' axis is `UTC`, or ends in ` (UTC)`. On its side, the frame writes the first
+   name and every `max(1, ceil(line height / BandW))`-th after it, which `xLabelStride` reports; a `Bar` still writes all.
 5. **A box** is one `Group`: the two whiskers, their two caps half as wide as the box, the box at 0.35 opacity and at least 1
    tall, its outline, and the median at the series' stroke width. An **outlier** is a `Circle` of radius 3; a group's are in
    order of value, after its box.
@@ -6680,7 +6681,7 @@ lane by lane, tiles by size within groups by size, and nodes column by column fr
 | Cases | Pin |
 |---|---|
 | `box*` | Both ways up, one value, none, a fitted and a logarithmic axis, outliers alone, 40 groups, a withheld group, and three refusals |
-| `range*` | Days, years and instants, numbers, milestones, lanes that overlap, a withheld span, and three refusals |
+| `range*` | Days, years and instants, numbers, milestones, lanes that overlap, 30 lanes, a withheld span, and three refusals |
 | `tree*` | Groups and none, equals, a value a millionth of another, every palette colour, zero, withheld, and a refusal |
 | `flow*` | A node that skips a column, one that does not balance, doubled rows, ribbons under 1 thick, withheld, two circles and two limits |
 
