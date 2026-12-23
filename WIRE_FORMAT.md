@@ -6524,7 +6524,7 @@ part of a day on a `Temporal` axis. A host given one of these draws the chart wi
 4. **`Drawing.handles`** (§3.6.41) lists each handle that is drawn, in order: `id` `handle-<place in the chart's list>`, the
    handle's label, `hitRadius` 12, its key, bounds and `step` (an `Instant` step in milliseconds), and the resting value, on
    the one axis it moves along, with that axis's scale over the plot. The other coordinate is where it stands: a horizontal
-   line's at the plot's right end, a vertical one's at the plot's top, a point's at the middle of its bar or on its x. The
+   line's at the plot's right end, a vertical one's at the plot's foot, a point's at the middle of its bar or on its x. The
    scale's two values are the axis's own ends, or the window's. A resting value outside the handle's ends is given as the
    nearer.
 5. **What is not drawn has no handle**: outside a window (§3.6.49), on a muted series, and what rule 2 says adds nothing.
