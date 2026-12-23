@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `groupField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `groupField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `regions?=[]`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2141,7 +2141,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
 - `ChartDataLabels`: `"Off"` / `"Ends"`
-- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"` / `"BoxPlot"` / `"RangeBar"` / `"Treemap"` / `"Sankey"`
+- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"` / `"BoxPlot"` / `"RangeBar"` / `"Treemap"` / `"Sankey"` / `"Choropleth"`
 - `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"` / `"EndsWithSeries"`
 - `ChartSeriesAxis`: `"Primary"` / `"Secondary"`
 - `ChartSeriesKind`: `"Bar"` / `"Line"` / `"Area"`
@@ -2290,6 +2290,7 @@ read-compat):
 | `permissions` | `EmbedPermission[]` | `[]` | `EmbedSpec` |  |
 | `polarity` | `TrendPolarity` | `HigherIsBetter` | `MetricComparison` |  |
 | `readPatterns` | `string[]` | `[]` | `Affordance` |  |
+| `regions` | `ChartRegion[]` | `[]` | `ChartSpec` |  |
 | `reorderable` | `bool` | `false` | `DataGridSpec` |  |
 | `repeatHeader` | `bool` | `false` | `DataGridSpec` |  |
 | `required` | `bool` | `false` | `FormField` |  |
@@ -5368,8 +5369,8 @@ The author states what the value means, and the host chooses and proves the colo
   two excursions. Every bound is an ordinary float slot (§7). A non-finite bound is read as absent.
 - **Absent means `Sequential` over the data's extent.** The member is optional and omits when absent, so every
   pre-2655 document is byte-unchanged.
-- **Only a `Heatmap` reads it.** A `scale` on any other kind is refused pre-emit as `FUARAN169`
-  (`validator/defect-vocabulary.json`) until a later phase admits it on a sized or coloured mark.
+- **A `Heatmap` reads it, and a `Choropleth`** (§3.6.52). A `scale` on any other kind is refused pre-emit as `FUARAN169`
+  (`validator/defect-vocabulary.json`).
 - **The fields.** `yFields` is exactly `[rowField, valueField]`, and any other count is `FUARAN170`. The columns
   are the distinct `xField` keys and the rows the distinct row-field keys, both in first-appearance order. A
   cell's value is the value field of the FIRST row carrying that pair.
@@ -6074,6 +6075,7 @@ on each panel's own canvas), and the whole chart's legend.
 | `category-labels-truncated`, `tick-labels-truncated`, `legend-labels-truncated`, `data-labels-suppressed`, `annotation-labels-suppressed` | the count is above 0 |
 | `legend-band-overflowed` | the width the entries pack to (the value) is above the band's (the threshold) |
 | `legend-entries-hidden` | the count is above 0 |
+| `rows-unmatched` | rows of a `Choropleth` whose key is no region's; the count is above 0 (§3.6.52 rule 8). The last of a map's |
 | `series-labels-unplaced` | names asked for at their lines' ends are in the legend instead; the value is how many (§3.6.48 rule 13) |
 | `plot-area-starved` | `plotAreaFraction` is below 0.2 |
 | `scatter-overplotted` | `overplotRatio` is above 0.25 |
@@ -6684,6 +6686,77 @@ lane by lane, tiles by size within groups by size, and nodes column by column fr
 | `range*` | Days, years and instants, numbers, milestones, lanes that overlap, 30 lanes, a withheld span, and three refusals |
 | `tree*` | Groups and none, equals, a value a millionth of another, every palette colour, zero, withheld, and a refusal |
 | `flow*` | A node that skips a column, one that does not balance, doubled rows, ribbons under 1 thick, withheld, two circles and two limits |
+
+### 3.6.52 `Choropleth` and `regions` — a map of regions (Phase 3131)
+
+One more `ChartKind` token and one optional member of the one `Chart` kind. The member omits when empty, so every earlier
+document is byte-unchanged. The decision and its reasons are D96. It is not the node kind `Map`, which holds markers.
+
+```json
+{"id":"chart-1","kind":{"$type":"Chart","kind":"Choropleth","regions":[{"key":"N","label":"North","labelAt":{"x":5,"y":4},"outline":[[0,0,10,0,10,8,0,8]]}],"source":{"$type":"Query","name":"rates"},"xField":"ward","yFields":["rate"]}}
+```
+
+`xField` holds a region's key and `yFields` its one value. **`regions`** is a list, in the order a reader walks it, of:
+
+| Member | What it says |
+|---|---|
+| `key` (string, required) | what a row's `xField` holds to be about this region |
+| `outline` (a list of rings, required) | each ring a flat list of numbers `x, y, x, y`, joined back to its first point |
+| `label` (`TextSource`) | its name; the key when absent |
+| `labelAt` (`{ x, y }`) | where the middle of its name stands, in the outline's units; not written when absent |
+
+- **What is inside** is what an odd number of the region's rings hold. A ring in a ring is a hole. How one is wound says
+  nothing, and no two cross.
+- **The coordinates are already projected**, in one unit all regions share, with y running down. A host projects nothing.
+- It also reads `scale` (§3.6.35), `dataLabels` (`Ends` writes the value under the name), `title`, `subtitle`, `valueFormat`,
+  `withheldField`, `factField`, `exportable` and `onPointClick`.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** `FUARAN218` (`ChartMarkShape`) refuses a
+`Choropleth` of other than one value column, and what rule 1 and rule 2 refuse. A member the kind does not read is
+`FUARAN172`, as is `regions` on any other kind, and handles are `FUARAN217`.
+
+**The lowering (normative for every host that lowers this kind).** `r2` and the bar on arithmetic are §3.6.51's.
+
+1. **What refuses the regions**, first found first, as §3.6.51 rule 2 says it: none; more than 2,000; more than 30,000 points
+   between them; then region by region an empty key, no ring, more than 500 rings, a ring of an odd count or of under three
+   points, a coordinate or a label's place of `1e100` or more either way, and an extent of `1e-100` or less either way;
+   then two regions with one key.
+2. **What refuses the rows**: two for one region, withheld or not.
+3. **The colour.** The bin and the colour of §3.6.35 rule 1 over the values that are present, released and of a region. A
+   withheld value and an unmatched row take no part in the extent.
+4. **The room.** The frame of a `Heatmap` with no axes: the title above, a line below the plot for what was left out, and the
+   ramp's column at the right (§3.6.35), as wide as its widest word. Under the ramp, a line each for the looks in use: `no
+   value`, in the broken border, then `withheld`, hatched at 3. There is no ramp where there is no value.
+5. **The fit.** One factor, `min(plot width / extent width, plot height / extent height)`, over the box of every ring, and
+   the whole centred. A coordinate is `r2(left + (x − least x) · factor)`, and y alike. A point equal to the one before it
+   is left out, and a last equal to the first.
+6. **The winding.** Each ring is turned so that the sum of `x₀·y₁ − x₁·y₀` round it is above zero where an even number of the
+   other rings hold it, and not above zero where an odd number do. A ring holds another where its box holds the other's and
+   it has inside it two or more of that one's points `0`, `⌊n/3⌋` and `⌊2n/3⌋`. A path is then the same filled by either rule.
+7. **The looks.** A border is `r2(max(0.25, min(0.75, shorter side of the region's box / 30)))` wide. A value: its colour, bordered
+   in the ink of a heatmap's cells. No row, or a row without a value: no fill, bordered in the withheld style dashed `[3, 2]`. Withheld:
+   a group of the outline in the withheld style and one path of lines, those where `x + y` is a multiple of 6 and inside,
+   less what falls in the box of the region's written name; one under 1 long each way is left out.
+8. **A row that names no region** is counted: `rows-unmatched` in the diagnostics, and `<n> rows match no region` below the
+   plot and in the summary.
+9. **The names.** In document order, centred on `labelAt`, at the data labels' size: the name and the value under it where
+   both fit, else the name. Words fit where their box is within the region's box and meets none written before.
+   `suppressedDataLabels` counts each name with a place and each value asked for that was not written.
+10. **The order.** Regions with a colour, those without, names, the ramp and its key, the line below, the titles.
+11. **What a mark is called.** Its `markId` is §3.6.36's of `[value field, key]`. Its tip is the name, the key where that differs,
+    and the value, `no value` or `withheld`.
+
+**The browser** is §3.6.51's. A region is read where its rings hold the pointer, else the nearest whose edge is within 8 units. A
+canvas is chosen as for any drawing, a path counting one for every five of its points.
+
+**Vectors.** `chart-lowering/marks/map*`, in the six files of §3.6.51, where a mark of `<name>.marks.json` also has its `rings`.
+
+| Cases | Pin |
+|---|---|
+| `map`, `map-diverging`, `map-values`, `map-equal`, `map-one-value` | Both scales, values on the map, and scales of no width |
+| `map-withheld`, `map-no-rows`, `map-no-values`, `map-unmatched` | The four looks, and what is counted |
+| `map-holes`, `map-tall`, `map-small-regions`, `map-names-crowded` | Holes, winding, the fit, thin borders, and names that do not fit |
+| `map-*-refused` | One for each refusal but the two that need a map past a bound |
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -7400,7 +7473,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->388<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->392<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7951,6 +8024,20 @@ steps through.
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
+**Region-map adoption (`Choropleth` and `regions`, Phase 3131, §3.6.52).** The three bars of the row above; a `Drawing` gains no
+member. Every codec host owes the token, the member, `FUARAN218` over both and the wider `FUARAN169`. A host that lowers a chart
+in-host owes `chart-lowering/marks/map*`. One with a client owes the reader, inside a region's own shape.
+
+| Host | Region-map adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the kind, the validator, the lowering, the client and the server; generates the goldens. The AG adapter declines it |
+| `fuaran-ts` | **adopted** — the codec, the validator, the lowering, byte-identical on every `map` golden, and the client |
+| `fuaran-py` | **adopted** — the codec, the validator and the lowering; a static host, whose regions carry their tips |
+| `fuaran-rs` | **adopted** — the codec, the validator and the lowering; a static host, as above |
+| `fuaran-go` | **adopted** — the codec and the validator; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
 **Data-table adoption (a lowered chart's data-table alternative and the `chartTable` accessibility rules, Phase
 2776, Phase 2804).** A lowering bar and a render bar; the wire did not move. A host that lowers a chart in-host owes
 the table model, pinned by the `chart-lowering/table-model/` subfamily (a byte copy of an existing input beside
@@ -8494,10 +8581,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->986<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->335<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->991<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->336<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->388<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->392<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

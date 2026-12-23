@@ -324,6 +324,10 @@
         {
           "case": "Sankey",
           "token": "Sankey"
+        },
+        {
+          "case": "Choropleth",
+          "token": "Choropleth"
         }
       ]
     },

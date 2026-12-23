@@ -1,0 +1,1 @@
+[{"box":[289.65,64,305.05,225.7],"lines":[["rate","10"]],"mark":"rate|upper","rings":[[289.65,64,305.05,64,305.05,218,289.65,225.7]],"state":"released","title":"upper"},{"box":[289.65,218,305.05,372],"lines":[["rate","20"]],"mark":"rate|lower","rings":[[289.65,225.7,305.05,218,301.2,372]],"state":"released","title":"lower"}]
