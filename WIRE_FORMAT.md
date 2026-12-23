@@ -6513,11 +6513,19 @@ part of a day on a `Temporal` axis. A host given one of these draws the chart wi
 **The lowering (normative for every host that lowers a chart).**
 
 1. **A line is an annotation.** Each of the first three draws exactly what the `annotations` member of its name draws, at the
-   value held or else at rest, with the handle's label, after the chart's own annotations and in the handles' order.
+   value held or else at rest, with the handle's label, after the chart's own annotations and in the handles' order. One thing
+   differs, since a reader may leave the line at the top of its axis: where the label of a `ReferenceLine` that runs across the
+   drawing has no room above its line, it is written below it, its baseline as far under the line as an event marker's is under
+   the top of the plot, and with the same room to the right. A label with no room to the right is left out on either side, as it
+   is beside a line that runs up the drawing. A line in `annotations` keeps its label above or not at all.
 2. **The axes reach the ends.** An axis's extent takes in, beside the chart's data as the rows hold it, both ends of every
    handle on it, then rounds as it does. It takes in no held value, so it is the same wherever a handle is. A handle on a muted
    series, on an x no row has, or on a row that is withheld or holds no value for it, adds nothing.
-3. **A moved value stands in for the row's**, wherever the row's is read after the rows are ordered: the mark, its tip, its
+3. **One row is moved.** Of several rows with the x cell a `Point` names, it is the FIRST in the data as the source gives it,
+   before any `sortBy`: the row a click on the mark publishes. The mark, the table's row, the exported row and the clicked row
+   are then the same one. If that row is withheld or has no value, there is no handle, whatever the others hold.
+
+   **A moved value stands in for the row's**, wherever the row's is read after the rows are ordered: the mark, its tip, its
    data label, the readout, the summary, the data table and the exported row. The order of a chart with a `sortBy`, and
    every extent, are the resting values'. A moved value has no interval, and its mark carries no fact id: both were said of
    the value it is not.
@@ -6544,9 +6552,11 @@ that drawing.
 
 | Cases | Pin |
 |---|---|
-| `threshold`, `log`, `symlog` | A line on each value scale, and a value past an end |
+| `threshold`, `log`, `symlog` | A line on each value scale, a value at an end, one past it, and one the scale has no place for |
+| `end-at-rest` | A line that rests at the top of its axis, with its label below it |
 | `day-marker`, `instant-marker` | A marker by the day and by the quarter hour, and one inside and outside a window |
 | `bar-cap`, `forecast` | A moved value: sorted rows that keep their order, an interval, a fact, a data label, and the right axis |
+| `repeated` | Two rows with one x under a `sortBy`: the first in the data is moved. A stated line at the top of the axis has no label |
 | `horizontal`, `scatter`, `bins` | The horizontal frame, and lines across a numeric x axis |
 | `not-drawn` | A withheld row, a missing value and an unknown series |
 
