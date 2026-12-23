@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `groupField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2141,7 +2141,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
 - `ChartDataLabels`: `"Off"` / `"Ends"`
-- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"`
+- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"` / `"BoxPlot"` / `"RangeBar"` / `"Treemap"` / `"Sankey"`
 - `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"` / `"EndsWithSeries"`
 - `ChartSeriesAxis`: `"Primary"` / `"Secondary"`
 - `ChartSeriesKind`: `"Bar"` / `"Line"` / `"Area"`
@@ -6018,7 +6018,8 @@ name and the file format are the host's, as they are for the grid.
    date as its UTC instant with milliseconds (`2026-03-01T09:00:00.000Z`), a boolean as `true` / `false`, and an
    absent value as an empty field. A **withheld** row's value cells (§3.6.36's `withheldField`) are the word
    `withheld`, so a withheld number reaches no file; its x, facet and path-order cells are written.
-4. **A chart the cost caps refuse, or one with no rows, offers no export** — it has no data table either.
+4. **A chart with no data table offers no export**: one with no rows, and one with more rows or series than are read
+   (§3.6.51).
 
 The file grammar is the grid's: RFC 4180 quoting, CRLF record separators, no trailing separator, the spreadsheet
 formula guard, a UTF-8 byte order mark.
@@ -6258,7 +6259,8 @@ other than one value column, with an `xScale`, or with static bins rule 11 refus
 An `innerRadius` that is not above 0 and below 1, and a `centreLabel` over static rows holding a withheld one, are
 `FUARAN214` (`ChartDonutShape`). A member on a kind that does not read it is `FUARAN172`: `yScale` off a value axis; `curve`
 and `markers` where no mark is a line or an area; `EndsWithSeries` where any mark is not one, or in a facet grid;
-`innerRadius` and `centreLabel` off a `Donut`; `binEndField` off a `Histogram`. `y2Scale` with no right-hand series is
+`innerRadius` and `centreLabel` off a `Donut`; `binEndField` off a `Histogram`. The union gains `Temporal` and `Instant` in
+§3.6.51. `y2Scale` with no right-hand series is
 `FUARAN209`. `Donut` and `Histogram` are grounded as `Pie` and `Bar` are, and `binEndField` is a number (`FUARAN087`).
 
 **The lowering (normative for every host that lowers these arms).** `r2` rounds to two places. The style values this
@@ -6559,6 +6561,128 @@ that drawing.
 | `repeated` | Two rows with one x under a `sortBy`: the first in the data is moved. A stated line at the top of the axis has no label |
 | `horizontal`, `scatter`, `bins` | The horizontal frame, and lines across a numeric x axis |
 | `not-drawn` | A withheld row, a missing value and an unknown series |
+
+### 3.6.51 Box plots, range bars, treemaps and flow diagrams, and a bar on a time axis (Phase 3130)
+
+Four more `ChartKind` tokens, two more `ChartYScale` cases and two optional members of the one `Chart` kind. Both members omit
+when absent, so every earlier document is byte-unchanged. The decision and its reasons are D95.
+
+```json
+{"id":"chart-1","kind":{"$type":"Chart","kind":"RangeBar","orientation":"Horizontal","source":{"$type":"Query","name":"plan"},"xField":"task","yFields":["from","to"],"yScale":{"$type":"Temporal"}}}
+```
+
+Each kind reads `yFields` BY POSITION:
+
+| Kind | `xField` | `yFields` | Also reads |
+|---|---|---|---|
+| `BoxPlot` | the group | lowest, first quartile, median, third quartile, highest | **`outlierField`** (string): a column of one outlier a row |
+| `RangeBar` | the lane | start, end | `yScale` `Temporal` (ISO dates) or `Instant` (timestamps) |
+| `Treemap` | the tile | value | **`groupField`** (string): the column of one level of groups |
+| `Sankey` | the source | target, value | |
+
+`BoxPlot` and `RangeBar` read `sortBy`, `orientation`, `yScale` and the axis titles. `Treemap` and `Sankey` read `dataLabels`:
+`Ends` adds each value to its name. All four read `title`, `subtitle`, `valueFormat`, `withheldField`, `factField` and
+`exportable`. A host computes no quartile.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** `FUARAN218` (`ChartMarkShape`) refuses a chart of one
+of the four that names more or fewer value columns than it reads, a `valueFormat` with a `Temporal` or `Instant` `yScale`, and
+static rows rule 2 refuses. A member the kind does not read is `FUARAN172`, the window members and `stacked` among them, and
+handles are `FUARAN217`. `outlierField` off a `BoxPlot`, `groupField` off a `Treemap`, and `Temporal` or `Instant` as the
+`yScale` of anything but a `RangeBar`, or as any `y2Scale`, are refused too.
+
+**The lowering (normative for every host that lowers these kinds).** `r2` rounds to two places, and is taken once, as a
+coordinate is drawn. Nothing below it uses more than `+ − × ÷`, each in the order written; every sort is stable.
+
+1. **What a row is.** Rows are taken in drawing order (after `sortBy`), grouped by name in order of first appearance. A number
+   is absent where the cell holds none. A box is a row with all five numbers and a span a row with both ends; a row of a
+   `BoxPlot` with none of the five may hold an outlier alone. A row with some of the numbers and no
+   outlier, and a tile or a flow that is absent
+   or zero, draws nothing and is counted. Rows of one source and target are one flow, summed in row order.
+2. **What refuses the chart**, first found first, as `Chart not rendered: the chart <problem>.`, code `mark-shape`,
+   `observed: 1`, `limit: 0`: other than the columns it reads; a span whose end is no date, or no timestamp, on a dated axis; a
+   span that ends before it starts; a group with two boxes; five numbers out of order; a negative tile or flow; flows in a
+   circle. A withheld row's values are never read. More than 1,000 flows, or 200 nodes, is refused with the number. A `Log10`
+   axis refuses as §3.6.48 rule 8 does.
+3. **The circle that is named.** Take away every node nothing enters, until none is left, then every node nothing leaves. If
+   any remain, start at the first of them by UTF-16 code unit and go each time to the first by code unit of those it flows
+   into; the circle is what lies between two visits to a node, and is written from its own first name. At most eight names
+   are written.
+4. **The frame of a box and a span** is a `Bar`'s over the names, with one series of no title, either way up: its margins,
+   ticks, labels and titles. A mark is `min(BarMaxThickness, BandW · BarGroupWidthFraction · BarWidthFraction)` thick on the
+   band's centre. A `RangeBar` with no `yScale` lowers as `FitData`. A dated axis runs from the first date to the last with
+   2.5% of that beyond each end, where no tick stands; its step is the x axis's (§3.6.48 rule 9), taken for one tick more at a
+   time until there are two; ticks are labelled as the x axis's are and values are written in full, `02 Mar 26` and
+   `01 Mar 26 22:00`. The title of an instants' axis is `UTC`, or ends in ` (UTC)`.
+5. **A box** is one `Group`: the two whiskers, their two caps half as wide as the box, the box at 0.35 opacity and at least 1
+   tall, its outline, and the median at the series' stroke width. An **outlier** is a `Circle` of radius 3; a group's are in
+   order of value, after its box.
+6. **A span** is a `Rectangle` at 0.8 opacity, less `StackSegmentGap` along the axis, half at each end, and at least 2 long.
+   A span of no length is a `Polygon`, a square on its corner 12 across, or as thick as the lane where that is less, outlined
+   in ink. A lane's spans are painted by their starts, the later over the earlier.
+7. **Tiles** fill the canvas inside `MarginRight` at the left, right and foot, and `MarginTop` at the top, with a line more for a
+   subtitle and one at the foot for a note. They are laid largest first, equals in order. A strip runs along the shorter side of
+   what is left, down the left edge where width is at least height. It takes the next tile while
+   `max(s² · a₁ / S², S² / (s² · aₙ))` is no greater for it, for the side `s`, the strip's sum `S`, its largest area `a₁` and its
+   smallest `aₙ`. The last strip takes what is left of the box, and the last tile of a strip what is left of the strip.
+   With `groupField` the groups are laid so, and each one's tiles within it. A tile is drawn in by 1 on each side, and is never
+   under 1 wide or tall nor outside the plot. A group at least three label strips tall gives the first to its name, cut to fit;
+   one that has no room for four letters of it goes unnamed. A tile's name is drawn 5 inside its corner where it fits whole, and
+   its value below it.
+8. **Nodes** stand in columns, evenly from edge to edge, 14 wide. A node's column is one past the greatest of those that flow
+   into it, and that of one with nothing leaving is the last. A node is as large as the greater of what enters and what leaves.
+   In a column of `n` the gap is `min(12, 0.4 · height / (n − 1))`, and one scale, the least over columns of the height without
+   its gaps over the sum of its nodes, serves all. Each column is settled in order: down from the top, each node at its own
+   place or below the last; then up from the bottom. Then six times: for each column from the second to the last, and then from
+   the last but one to the first, each node with a flow on that side is put level with the mean of the middles of the nodes
+   there, weighted by the flow and summed in flow order; the column is sorted by middles, and settled.
+9. **Ribbons** leave a node from its top in the order of the middles of the nodes they reach, and enter one likewise. A ribbon
+   is a closed `Curve`: along its upper edge by a cubic whose two controls stand half way across at the heights of its two ends,
+   down, back along the lower edge, at 0.35 opacity in its source's colour, at least 1 thick. Ribbons are painted thickest
+   first, under the nodes. A node's name stands 5 from it, to the right in the left half of the columns and otherwise to the
+   left. Names are placed largest node first, and one that would leave the plot or meet a node or a name is left out.
+10. **Colour.** The palette in order: its first for every box and span; by group for tiles; by node for nodes. A tile's words
+    are black or white, whichever has the greater contrast with the fill, by relative luminance with `c^2.4` taken as
+    `c · (0.305306011 · c² + 0.682171111 · c + 0.012522878)`.
+11. **Withheld** (§3.6.36). A withheld row withholds its whole group in a `BoxPlot`; in a `RangeBar` it is a placeholder under
+    the lane's other spans. Both placeholders are the withheld style over the whole axis. A withheld tile has no tile and a
+    withheld flow no ribbon, whatever other rows it has: `<n> values withheld`, `<n> flows withheld`, at the foot and in the
+    summary. No total includes one, and a share is then `of total shown`.
+12. **What a mark is called.** Its `markId` is §3.6.36's, of these parts: `[median, group]`, `[outlierField, group, text]`,
+    `[start, lane, text, text]`, `[value, group, tile]` or `[value, tile]`, `[value, source, target]`, and `[xField, node]`; a
+    placeholder's is `[median, group]` or `[start, lane]`. A `factId` is carried where ONE row is the mark.
+13. **The summary** and the tips say what the vectors say. A node whose two totals differ as written is named, with the number
+    of others, unless a withheld flow touches it.
+14. **What does not fit.** `suppressedDataLabels` counts each name and each value a tile or a node would have had, and each group
+    left unnamed; `truncatedCategoryLabels` a group's name that was cut.
+
+**The data table** (§3.6.45, rule 1) has the document's own columns: the names first (`groupField` and `xField`; source and
+target), then the values, then `outlierField`. A row is a row of the data in drawing order. A withheld one keeps its names.
+
+**A refused chart keeps its table.** A chart refused for what its rows HOLD offers the table and the export its released values
+would have had, whatever its kind: a logarithm of zero, an x value that is no instant, a histogram's bins, a pie's negative
+share, a heatmap's cells, and rule 2 above. Only a chart refused for its number of rows or of series has none, and it is the only
+one whose `<name>.table.json` is `null`.
+
+**A bar on a time axis.** On a `Temporal` or an `Instant` x axis where the chart draws a bar, places run from half a slot inside
+the plot at each end: `min(1/4, 1 / (2 · n))` of its width, for the `n` rows that draw a bar, those of the window where there is
+one, and of the least number a panel holds where there are facets. The domain, the ticks and their labels are unmoved in value.
+Every other chart's places are what they were.
+
+**The browser.** There is no x axis to step along, so there is no rule and no window. The drawing is one stop of the keyboard:
+the arrows go to the next mark and the one before, Home and End to the ends, Enter does what a click does, and Escape puts the
+card away. A pointer reads the smallest mark whose box, or whose ribbon, it is in, else the nearest within 8 units.
+
+**Vectors.** `chart-lowering/marks/`, each case six files: the four of §3.6.48's family, `<name>.compact.json` (§3.6.44), and
+`<name>.marks.json`: for each mark in reading order its `mark`, `title`, `lines` (a name and its words), `state`, `box`
+`[x0, y0, x1, y1]`, and a ribbon's `[from, into, thickness]`; `null` for a refused chart. Boxes are read group by group, spans
+lane by lane, tiles by size within groups by size, and nodes column by column from the top, each before what leaves it.
+
+| Cases | Pin |
+|---|---|
+| `box*` | Both ways up, one value, none, a fitted and a logarithmic axis, outliers alone, 40 groups, a withheld group, and three refusals |
+| `range*` | Days, years and instants, numbers, milestones, lanes that overlap, a withheld span, and three refusals |
+| `tree*` | Groups and none, equals, a value a millionth of another, every palette colour, zero, withheld, and a refusal |
+| `flow*` | A node that skips a column, one that does not balance, doubled rows, ribbons under 1 thick, withheld, two circles and two limits |
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -7275,7 +7399,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->384<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->388<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7810,10 +7934,26 @@ owes the `chart-lowering/handle-scales/` vectors.
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
+**Mark-kind adoption (`BoxPlot`, `RangeBar`, `Treemap`, `Sankey`, `outlierField`, `groupField`, and a `yScale` of `Temporal`
+or `Instant`, Phase 3130, §3.6.51).** A codec bar, a lowering bar and a client bar; a `Drawing` gains no member. Every codec host
+owes the tokens, the members and `FUARAN218`. A host that lowers a chart in-host owes the `chart-lowering/marks/` subfamily, the
+refused charts' tables, and the five earlier goldens a bar on a time axis re-cut. One with a client owes the marks a reader
+steps through.
+
+| Host | Mark-kind adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the kinds, `FUARAN218`, the lowering, the client and the server; generates the goldens. The AG adapter declines all four |
+| `fuaran-ts` | **adopted** — the codec, `FUARAN218`, the lowering, byte-identical on every `marks` golden, and the client |
+| `fuaran-py` | **adopted** — the codec, `FUARAN218` and the lowering; a static host, whose marks carry their tips |
+| `fuaran-rs` | **adopted** — the codec, `FUARAN218` and the lowering; a static host, as above |
+| `fuaran-go` | **adopted** — the codec and `FUARAN218`; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
 **Data-table adoption (a lowered chart's data-table alternative and the `chartTable` accessibility rules, Phase
 2776, Phase 2804).** A lowering bar and a render bar; the wire did not move. A host that lowers a chart in-host owes
 the table model, pinned by the `chart-lowering/table-model/` subfamily (a byte copy of an existing input beside
-`<name>.table.json`, `null` where the cost caps refuse the chart), which the hosts reading the top-level family
+`<name>.table.json`, `null` where the chart has too many rows or series to read), which the hosts reading the top-level family
 enumerate past; a host that renders a lowered chart owes the "View as table" disclosure the drawing names in
 `aria-details`, its markup the reference server renderer's, and the eight `chartTable` rules of `a11y-contract.json`,
 which hold vacuously on a host that offers no table. Whether a table is offered is host policy, on by default.
@@ -8353,10 +8493,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->977<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->330<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->986<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->335<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->384<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->388<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

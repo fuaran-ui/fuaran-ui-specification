@@ -1,0 +1,1 @@
+{"data":[{"product":"a","sales":1},{"product":"b","sales":1},{"product":"c","sales":1},{"product":"d","sales":1},{"product":"e","sales":1}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-tree-equal","kind":{"$type":"Chart","kind":"Treemap","source":{"$type":"Query","name":"rows"},"xField":"product","yFields":["sales"]}}}

@@ -1,0 +1,1 @@
+{"caption":"Energy","columns":["from","to","amount"],"rowCount":9,"rows":[["Coal","Power","25"],["Gas","Power","40"],["Gas","Heat","60"],["Wind","Power","30"],["Power","Homes","45"],["Power","Industry","38"],["Power","Losses","12"],["Heat","Homes","42"],["Heat","Industry","18"]]}

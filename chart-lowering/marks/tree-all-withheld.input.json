@@ -1,0 +1,1 @@
+{"data":[{"off":true,"product":"one","sales":3}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-tree-all-withheld","kind":{"$type":"Chart","kind":"Treemap","source":{"$type":"Query","name":"rows"},"withheldField":"off","xField":"product","yFields":["sales"]}}}

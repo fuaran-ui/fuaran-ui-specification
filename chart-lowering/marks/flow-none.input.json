@@ -1,0 +1,1 @@
+{"data":[],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-flow-none","kind":{"$type":"Chart","kind":"Sankey","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["to","amount"]}}}

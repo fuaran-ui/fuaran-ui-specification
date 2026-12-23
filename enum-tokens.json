@@ -308,6 +308,22 @@
         {
           "case": "Histogram",
           "token": "Histogram"
+        },
+        {
+          "case": "BoxPlot",
+          "token": "BoxPlot"
+        },
+        {
+          "case": "RangeBar",
+          "token": "RangeBar"
+        },
+        {
+          "case": "Treemap",
+          "token": "Treemap"
+        },
+        {
+          "case": "Sankey",
+          "token": "Sankey"
         }
       ]
     },

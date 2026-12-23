@@ -1,0 +1,1 @@
+{"data":[{"beyond":3,"team":"a"},{"beyond":8,"team":"a"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-box-outliers-alone","kind":{"$type":"Chart","kind":"BoxPlot","outlierField":"beyond","source":{"$type":"Query","name":"rows"},"xField":"team","yFields":["low","q1","mid","q3","high"]}}}

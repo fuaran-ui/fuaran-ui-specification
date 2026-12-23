@@ -1,0 +1,1 @@
+{"data":[{"amount":100000,"from":"A","to":"Z"},{"amount":1,"from":"B","to":"Z"},{"amount":0.001,"from":"C","to":"Z"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-flow-tiny","kind":{"$type":"Chart","kind":"Sankey","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["to","amount"]}}}

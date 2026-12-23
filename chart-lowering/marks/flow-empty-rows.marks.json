@@ -1,0 +1,1 @@
+[{"box":[28,64,42,372],"lines":[["out","4"]],"mark":"from|A","state":"released","title":"A"},{"box":[42,64,598,372],"lines":[["amount","4"]],"mark":"amount|A|B","ribbon":[64,64,308],"state":"released","title":"A to B"},{"box":[598,64,612,372],"lines":[["in","4"]],"mark":"from|B","state":"released","title":"B"}]

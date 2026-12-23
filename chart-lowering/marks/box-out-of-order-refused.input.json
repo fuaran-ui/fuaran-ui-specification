@@ -1,0 +1,1 @@
+{"data":[{"high":14,"low":2,"mid":3,"q1":4,"q3":9,"team":"North"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-box-out-of-order-refused","kind":{"$type":"Chart","kind":"BoxPlot","outlierField":"beyond","source":{"$type":"Query","name":"rows"},"xField":"team","yFields":["low","q1","mid","q3","high"]}}}

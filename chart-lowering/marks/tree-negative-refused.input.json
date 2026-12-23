@@ -1,0 +1,1 @@
+{"data":[{"product":"one","range":"A","sales":3},{"product":"two","range":"A","sales":-1.5}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-tree-negative-refused","kind":{"$type":"Chart","groupField":"range","kind":"Treemap","source":{"$type":"Query","name":"rows"},"xField":"product","yFields":["sales"]}}}

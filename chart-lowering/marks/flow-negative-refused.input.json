@@ -1,0 +1,1 @@
+{"data":[{"amount":-1,"from":"A","to":"B"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-flow-negative-refused","kind":{"$type":"Chart","kind":"Sankey","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["to","amount"]}}}

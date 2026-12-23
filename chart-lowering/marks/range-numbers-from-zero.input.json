@@ -1,0 +1,1 @@
+{"data":[{"from":20,"task":"a","to":45},{"from":31,"task":"b","to":38}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-range-numbers-from-zero","kind":{"$type":"Chart","kind":"RangeBar","source":{"$type":"Query","name":"rows"},"xField":"task","yFields":["from","to"],"yScale":{"$type":"IncludeZero"}}}}

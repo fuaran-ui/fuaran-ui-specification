@@ -1,0 +1,1 @@
+{"data":[{"amount":4,"from":"A","to":"B"},{"amount":0,"from":"A","to":"C"},{"amount":3,"from":"A"},{"from":"B","to":"D"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-flow-empty-rows","kind":{"$type":"Chart","kind":"Sankey","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["to","amount"]}}}

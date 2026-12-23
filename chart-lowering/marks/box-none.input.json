@@ -1,0 +1,1 @@
+{"data":[],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-box-none","kind":{"$type":"Chart","kind":"BoxPlot","outlierField":"beyond","source":{"$type":"Query","name":"rows"},"xField":"team","yFields":["low","q1","mid","q3","high"]}}}

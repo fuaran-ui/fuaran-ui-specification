@@ -1,0 +1,1 @@
+{"data":[{"high":104,"low":101,"mid":102.5,"q1":102,"q3":103,"team":"a"},{"beyond":99,"team":"a"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-box-fit","kind":{"$type":"Chart","kind":"BoxPlot","outlierField":"beyond","source":{"$type":"Query","name":"rows"},"xField":"team","yFields":["low","q1","mid","q3","high"],"yScale":{"$type":"FitData"}}}}

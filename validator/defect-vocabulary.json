@@ -153,6 +153,7 @@
     { "code": "FUARAN214", "severity": "Error", "cases": ["ChartDonutShape"], "messageShape": "donut chart '<nodeId>' <problem> (Phase 3127)" },
     { "code": "FUARAN215", "severity": "Error", "cases": ["ChartStateKeys"], "messageShape": "chart '<nodeId>' <problem> (Phase 3128)" },
     { "code": "FUARAN216", "severity": "Error", "cases": ["DrawingHandleScaleInvalid"], "messageShape": "drawing '<nodeId>' handles[0] ('<handleId>') <axis>Scale cannot be turned back into a value: <detail> (Phase 3129)" },
-    { "code": "FUARAN217", "severity": "Error", "cases": ["ChartHandleInvalid"], "messageShape": "chart '<nodeId>' <problem> (Phase 3129)" }
+    { "code": "FUARAN217", "severity": "Error", "cases": ["ChartHandleInvalid"], "messageShape": "chart '<nodeId>' <problem> (Phase 3129)" },
+    { "code": "FUARAN218", "severity": "Error", "cases": ["ChartMarkShape"], "messageShape": "chart '<nodeId>' <problem> (Phase 3130)" }
   ]
 }

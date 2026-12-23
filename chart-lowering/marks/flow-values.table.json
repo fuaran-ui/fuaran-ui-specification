@@ -1,0 +1,1 @@
+{"caption":"Flow diagram data","columns":["from","to","amount"],"rowCount":9,"rows":[["Coal","Power","25.0"],["Gas","Power","40.0"],["Gas","Heat","60.0"],["Wind","Power","30.0"],["Power","Homes","45.0"],["Power","Industry","38.0"],["Power","Losses","12.0"],["Heat","Homes","42.0"],["Heat","Industry","18.0"]]}

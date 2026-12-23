@@ -1,0 +1,1 @@
+{"data":[{"from":"soon","task":"Build","to":"2026-03-09"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-range-not-a-date-refused","kind":{"$type":"Chart","kind":"RangeBar","orientation":"Horizontal","source":{"$type":"Query","name":"rows"},"title":"Plan","xField":"task","yFields":["from","to"],"yScale":{"$type":"Temporal"}}}}

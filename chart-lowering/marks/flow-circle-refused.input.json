@@ -1,0 +1,1 @@
+{"data":[{"amount":1,"from":"Start","to":"B"},{"amount":1,"from":"C","to":"A"},{"amount":1,"from":"B","to":"C"},{"amount":1,"from":"A","to":"B"}],"node":{"accessibility":{"liveRegion":"polite","role":"region"},"id":"chart-flow-circle-refused","kind":{"$type":"Chart","kind":"Sankey","source":{"$type":"Query","name":"rows"},"xField":"from","yFields":["to","amount"]}}}
