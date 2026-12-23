@@ -570,7 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
-| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `pathField?`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2266,6 +2266,7 @@ read-compat):
 | `followEnd` | `bool` | `false` | `ScrollAreaSpec` |  |
 | `format` | `CellFormat` | `None` | `ColumnErased`, `LabelValueRowSpec`, `MetricComparison`, `MetricSpec` |  |
 | `groups` | `SelectOptionGroup[]` | `[]` | `SelectSpec` |  |
+| `handles` | `ChartHandle[]` | `[]` | `ChartSpec` |  |
 | `handles` | `DrawingHandle[]` | `[]` | `DrawingSpec` |  |
 | `highlightLines` | `int[]` | `[]` | `CodeBlockSpec` |  |
 | `holes` | `HoleDecl[]` | `[]` | `FragmentDeclSpec` |  |
@@ -2309,6 +2310,7 @@ read-compat):
 | `weight` | `StyleWeight` | `Standard` | `SemanticStyle` |  |
 | `width` | `ColumnWidth` | `Auto` | `ColumnErased` |  |
 | `wrap` | `bool` | `false` | `BoxLayout.Flex` |  |
+| `zoned` | `bool` | `false` | `DrawingScaleKind.Instant` |  |
 <!-- /fuaran:spec-omit-defaults -->
 
 **`CellFormat.DateTime` ruling (Phase 1810 — the open question carried from requirement
@@ -5735,6 +5737,49 @@ Fixtures: `nodes/drawing-manipulation.json` (full drag + pan + zoom + reset with
 - `step` (optional finite strictly-positive number) — keyboard arrow-nudge increment in `viewBox` units (default `max(viewBox.width, viewBox.height) / 100`).
 - `hitRadius` (optional finite strictly-positive number) — pointer hit-target radius in `viewBox` units (default `max(viewBox.width, viewBox.height) * 0.04`, expanded to at least 24×24 CSS px on interactive renderers).
 
+- `xScale`, `yScale` (optional `DrawingScale`, Phase 3129) — what a place along that axis means; see below.
+
+#### A handle on a scale (Phase 3129)
+
+Without a scale an axis's state is a place in `viewBox` units. **With one it is a VALUE, and `x` / `y`, the axis's bounds and
+`step` are values too**, in the scale's own terms; only `viewBox`, `hitRadius` and the scale's two places stay in `viewBox`
+units. A `DrawingScale` is `{kind, placeFrom, placeTo, valueFrom, valueTo}`: `valueFrom` stands at `placeFrom`, `valueTo` at
+`placeTo`, and every value between them where its kind says.
+
+```json
+{"id":"level","label":"Level","x":5,"y":40,"yBounds":{"max":100,"min":0},"yScale":{"kind":{"$type":"Linear"},"placeFrom":70,"placeTo":10,"valueFrom":0,"valueTo":100},"yStateKey":"level"}
+```
+
+| `kind` | A place is linear in | A value is | State holds |
+|---|---|---|---|
+| `Linear` | the value | a number | a number |
+| `Log10` | its logarithm to base ten | a number above zero | a number |
+| `SymLog` (`linearThreshold`) | §3.6.48's symmetric logarithm | a number | a number |
+| `Day` | the day | days since 1970-01-01 | `YYYY-MM-DD` |
+| `Instant` (`zoned`, omitted at `false`) | the instant | milliseconds since 1970-01-01 UTC | `YYYY-MM-DDTHH:MM`, in UTC, then `:SS` and `.mmm` only where they are not zero, then `Z` where `zoned` |
+
+1. **What is read.** A number on the first three, text naming a day or an instant (§3.6.48) on the last two. Anything else,
+   and a number a logarithm has no place for, is as if nothing were held. A value outside the axis's bounds is shown at the
+   nearer one. State is not rewritten for either.
+2. **The bounds** default to the scale's two values, in order, and never reach past them.
+3. **With a `step`** the values a handle takes are the lower bound and whole steps from it, the last being the greatest not
+   above the upper bound; each is written with no more decimals than the bound and the step have between them.
+4. **Without one** a value is rounded to the greatest power of ten (a whole day; the greatest clock step of §3.6.48 or
+   whole day) that is not above what one `viewBox` unit covers where the value stands. A value past an end is that end,
+   exactly.
+5. **An arrow** moves one `step`, `Shift` ten, `Ctrl` a tenth but never less than one; without a `step`, a hundredth of the
+   distance between the two places, ten or a tenth of that, and always at least one value of rule 4. `ArrowRight` and
+   `ArrowUp` go to the greater value. Where the handle has one bound axis and it has a scale, all four arrows move it.
+   `Home` returns to the baseline, as without a scale; `End` is not bound.
+6. **To assistive technology** `aria-valuemin`, `-valuemax` and `-valuenow` are values, `aria-valuetext` the value in words,
+   and `aria-orientation` which way the axis runs, for a handle of one axis.
+
+A scale is shape-checked at decode: its kind is one of the five, its numbers are finite. A scale no value can be read back
+from is `FUARAN216` before emission: one place or one value for both ends, a `Log10` that reaches zero, a `linearThreshold`
+not above zero. A renderer given one treats the handle as having no scale. `chart-lowering/handle-scales/scales.json` holds
+the arithmetic of rules 3 to 5: for each scale, `places` (a place and what is then held) and `nudges` (what is held, whether
+up, the multiple, and what is held next).
+
 #### Decode refusals (all five hosts)
 
 Every conformant decoder refuses the following payloads with `WRONG_TYPE`:
@@ -5751,7 +5796,7 @@ Every conformant decoder refuses the following payloads with `WRONG_TYPE`:
 
 Interactive renderers paint handles inside an aligned `<g class="fuaran-drawing-handles">` SVG overlay strictly above shapes, enforce strict handle-over-surface hit precedence (`stopPropagation()` + pointer capture on the handle; last-in-list wins on overlap), invert pointer coordinates 1:1 under `xMidYMid meet`, expose `role="slider"` + `tabindex="0"` in `Tab` order with arrow/`Shift` (10×)/`Ctrl` (0.1×)/`Home` nudging, and dispatch strictly via `Action.SetState` / `Action.Chain`. Static/SSR hosts render byte-identical inline SVG with zero fake `tabindex="0"`, zero inert `role="slider"`, and zero `data-*` state-key disclosure.
 
-Fixtures: `nodes/drawing-handles.json` (two 2D handles with bounds, step, hitRadius, literal and bound labels), `nodes/drawing-handles-1d.json` (horizontal and vertical 1D handles), `nodes/drawing-manipulation-and-handles.json` (combined surface manipulation and draggable handle), and 14 refusals `reject/reject-3077-drawing-handles-*.json`.
+Fixtures: `nodes/drawing-handles.json` (two 2D handles with bounds, step, hitRadius, literal and bound labels), `nodes/drawing-handles-1d.json` (horizontal and vertical 1D handles), `nodes/drawing-manipulation-and-handles.json` (combined surface manipulation and draggable handle), `nodes/drawing-handles-scaled.json` (a handle on each kind of scale), and 14 refusals `reject/reject-3077-drawing-handles-*.json`.
 
 ### 3.6.42 `Chart.dataLabels: "Ends"` — the rooms a data label is measured against (Phase 3194)
 
@@ -6430,6 +6475,80 @@ to the last but one is held as, the one object under the key `w`.
 | `number-scatter`, `bins` | A plane, with several rows at one stop; a histogram's bins as stops |
 | `two-axes`, `names-at-the-ends` | An axis all of whose series are muted; names at the ends giving way to the legend |
 | `horizontal`, `panels`, `slices` | No stops, and no window; no readout at all |
+
+### 3.6.50 Values a reader drags on a chart — `handles` (Phase 3129)
+
+One optional member of the one `Chart` kind, a list, omitted when empty, so every earlier document is byte-unchanged and
+draws what it drew.
+
+```json
+{"handles":[{"label":"Target","moves":{"$type":"ReferenceLine","max":60,"min":0,"value":25},"stateKey":"target","step":5}]}
+```
+
+A `ChartHandle` is `label` (a `TextSource`: its accessible name, and the label of the line it draws), `stateKey`, an optional
+`step`, and `moves`, a closed union:
+
+| `moves` | Members | What is moved | It rests at |
+|---|---|---|---|
+| `ReferenceLine` | `min`, `max`, `value` | a line at a value of the left axis | `value` |
+| `ReferenceLineX` | `min`, `max`, `value` | a line at a value of a numeric x axis (`Scatter`, `Histogram`) | `value` |
+| `EventMarker` | `min`, `max`, `at` | a marker on a `Temporal` or an `Instant` axis, the three as ISO 8601 text | `at` |
+| `Point` | `min`, `max`, `series`, `x` | the value of column `series` on the row whose `xField` cell is `x`: a bar's cap, a line's point, a scatter's | that row's value |
+
+**What is held in state.** ONE scalar under `stateKey`, in the axis's terms and never a pixel: a number; on a `Temporal` axis
+the day, `YYYY-MM-DD`; on an `Instant` one the time as §3.6.41 writes it, with `Z` where the handle's `at` has a zone. A
+`Slider`, a `Number`, a `Date` or a `DateTime` control on the key therefore shows and moves the same value, and a `Transform`
+parameter filters by it. A value that is absent, null, of another kind, or that the axis cannot place RESTS the handle. A
+value beyond an end is drawn at that end, and state keeps it until the reader moves the handle. `step` is in the axis's
+units: whole days on a `Temporal` axis, seconds on an `Instant` one.
+
+**The combination rules (pre-emit, `validator/defect-vocabulary.json`).** `FUARAN217` (`ChartHandleInvalid`) names the handle
+by its place and says why it cannot be dragged: any handle on a `Pie`, a `Donut`, a `Heatmap` or a facet grid; a
+`ReferenceLineX` where the x axis is not numeric, an `EventMarker` where it is not of time; a `Point` on a `Histogram`, of a
+series the chart does not have, of one that is stacked or normalized, or of a value an earlier handle moves; `min` not below
+`max`, or a line resting outside them; an end at or below zero on a `Log10` axis; an empty label; a key that is empty, under
+`host.`, the chart's own `viewportStateKey` or `brushStateKey`, or an earlier handle's; and a `step` not above zero, or of
+part of a day on a `Temporal` axis. A host given one of these draws the chart without that handle, and without its line.
+
+**The lowering (normative for every host that lowers a chart).**
+
+1. **A line is an annotation.** Each of the first three draws exactly what the `annotations` member of its name draws, at the
+   value held or else at rest, with the handle's label, after the chart's own annotations and in the handles' order.
+2. **The axes reach the ends.** An axis's extent takes in, beside the chart's data as the rows hold it, both ends of every
+   handle on it, then rounds as it does. It takes in no held value, so it is the same wherever a handle is. A handle on a muted
+   series, on an x no row has, or on a row that is withheld or holds no value for it, adds nothing.
+3. **A moved value stands in for the row's**, wherever the row's is read after the rows are ordered: the mark, its tip, its
+   data label, the readout, the summary, the data table and the exported row. The order of a chart with a `sortBy`, and
+   every extent, are the resting values'. A moved value has no interval, and its mark carries no fact id: both were said of
+   the value it is not.
+4. **`Drawing.handles`** (§3.6.41) lists each handle that is drawn, in order: `id` `handle-<place in the chart's list>`, the
+   handle's label, `hitRadius` 12, its key, bounds and `step` (an `Instant` step in milliseconds), and the resting value, on
+   the one axis it moves along, with that axis's scale over the plot. The other coordinate is where it stands: a horizontal
+   line's at the plot's right end, a vertical one's at the plot's top, a point's at the middle of its bar or on its x. The
+   scale's two values are the axis's own ends, or the window's. A resting value outside the handle's ends is given as the
+   nearer.
+5. **What is not drawn has no handle**: outside a window (§3.6.49), on a muted series, and what rule 2 says adds nothing.
+   Nothing in the drawing says so.
+
+**Static output holds none of this.** The marks and the lines are drawn; there is no slider, no tab stop and no state key.
+
+**The browser.** A host with a client moves a chart's handles by the control it moves a drawing's by, over markup and over a
+canvas alike, writing at each move and putting back what was held when Escape is pressed during a drag. A handle comes before
+the crosshair, the zoom and the selection it lies on (§3.6.49).
+
+**Vectors.** `chart-lowering/handles/`, each case two files. `<name>.input.json` is `{data, holds, node}`, a hold being
+`{name, state}`, state an object of what each key holds. `<name>.expected.json` maps each hold's name to its `drawing`, its
+`table` (§3.6.45), and its `handles`: for each one drawn, its `id`, the point it stands `at`, what it `holds` in state's
+spelling, and that value in `words`. The first hold is `rest`, with nothing in state; a host that lowers no state certifies
+that drawing.
+
+| Cases | Pin |
+|---|---|
+| `threshold`, `log`, `symlog` | A line on each value scale, and a value past an end |
+| `day-marker`, `instant-marker` | A marker by the day and by the quarter hour, and one inside and outside a window |
+| `bar-cap`, `forecast` | A moved value: sorted rows that keep their order, an interval, a fact, a data label, and the right axis |
+| `horizontal`, `scatter`, `bins` | The horizontal frame, and lines across a numeric x axis |
+| `not-drawn` | A withheld row, a missing value and an unknown series |
 
 ## 4. Closure-bearing slots → `"<closure>"`
 
@@ -7146,7 +7265,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->375<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->384<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -7663,6 +7782,21 @@ holds, or a sentence that it draws the whole axis.
 | `fuaran-py` | codec members **adopted**; a static host, it draws the whole axis whatever state holds |
 | `fuaran-rs` | codec members **adopted**; a static host, it draws the whole axis whatever state holds |
 | `fuaran-go` | codec members **adopted**; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
+**Handle adoption (`Chart.handles`, `DrawingHandle.xScale` and `yScale`, Phase 3129, §3.6.50 and §3.6.41).** A codec bar, a
+lowering bar and a client bar. Every codec host owes the members, `FUARAN216` and `FUARAN217`. A host that lowers a chart
+in-host owes the `chart-lowering/handles/` subfamily, over the state it is given or at rest. A host whose client moves handles
+owes the `chart-lowering/handle-scales/` vectors.
+
+| Host | Handle adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the members, both validator codes, the lowering over state, the client and the server; generates the goldens. The AG adapter declines a chart that declares any |
+| `fuaran-ts` | **adopted** — the codec members, both validator codes, the lowering over state, byte-identical on every `handles` golden, the client and the server, and the scales |
+| `fuaran-py` | **adopted** — the codec members, both validator codes and the lowering; a static host, it draws the chart at rest whatever state holds |
+| `fuaran-rs` | **adopted** — the codec members, both validator codes, and the lowering of every chart whose kinds and members it lowers; a static host, it draws the chart at rest |
+| `fuaran-go` | **adopted** — the codec members and both validator codes; lowering `n/a` (REQUIRE-PRE-LOWERED) |
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
@@ -8209,10 +8343,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->965<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->327<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->977<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->330<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->375<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->384<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
