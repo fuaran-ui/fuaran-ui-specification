@@ -283,7 +283,7 @@
         "emit": "dotnet run --project tests/Fuaran.Core.Compute.Tests -- --emit-laws <corpus dir>"
       },
       "source": {
-        "commit": "e74a4755e97b75ad5eebbe4d679a2bb5eca4d66a"
+        "commit": "22ad07eec8f1de95b321117cd8bb6b7b255891c9"
       }
     },
     "laws/decimal": {
@@ -301,7 +301,7 @@
         "emit": "dotnet run --project src/Fuaran.UI.Tests -- --emit-derivation-trace <corpus dir>"
       },
       "source": {
-        "commit": "1dd8465c284bb2be667fc57c7b1f5753936da9a7"
+        "commit": "f9b7a6b2c733459ab81bfdac560f8861f3e33679"
       }
     },
     "laws/fieldLaws": {
