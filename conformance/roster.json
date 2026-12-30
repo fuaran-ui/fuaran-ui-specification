@@ -28,7 +28,7 @@
       "rootEnv": "FUARAN_PY_ROOT",
       "role": "codec",
       "capabilityManifest": "conformance/host-capability-manifest.json",
-      "snapshot": "python conformance/sync_corpus.py --check",
+      "snapshot": "python conformance/sync_corpus.py --check-payload",
       "leg": ["pwsh -NoProfile -File run.ps1 -SkipLint -SkipFormat -SkipTypecheck"]
     },
     {

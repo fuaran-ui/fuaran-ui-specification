@@ -8351,9 +8351,11 @@ verdict is **green** only when every check passed and every selected leg ran and
 checkout is absent is **unresolved**, which is red. `--legs <host,…>` narrows the run for development
 and the verdict is then **partial**, which is never green. A leg bound to one platform (the Swift
 projection) is reported by name as `n/a` elsewhere. `--dry-run` prints the plan. New families and new
-hosts are rows in the corpus repository's data, never edits to the command. The snapshots record the
-corpus COMMIT they copy, so once the corpus change-set is committed the `resync` stage runs once more;
-it then rewrites only each snapshot's sentinel, and the hosts commit that with their side of the change.
+hosts are rows in the corpus repository's data, never edits to the command. Each
+snapshot also records a corpus COMMIT. That record says where the files came from; the snapshot check
+compares the files and never the record, so a corpus commit that touches no bundled file asks nothing of
+a host. A sync leaves the record alone when no bundled file changed, and a host's release brings it up to
+date with its sync script's `--stamp`.
 
 `--perturb <fixture>` is the runner's **altered-fixture probe**: it copies the corpus, inserts one
 non-canonical byte into that fixture's expected payload and, for a node, renames its kind tag, runs the
