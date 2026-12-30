@@ -1828,7 +1828,7 @@ the two refusals.
 
 ### 3.4 `TreeOp` discriminators (top-level `$type`)
 
-For `decodeOp`, the document's own `$type` is the op kind: `EditNode`, `UpdateProp`, `ReplaceBinding`, `UpdateStyle`, `PatchStyle`, `UpdateState`, `UpdateAccessibility`, `UpdateTooltip`, `InsertChild`, `RemoveNode`, `MoveNode`, `ReorderChildren`, `ReplaceRoot`, `Batch`. See `ops/*.json` for each shape. `ReplaceRoot` carries `"node": <Node>` – the whole new tree; it is the only op that legally changes the root node id (a whole-app swap, vs. a `Batch` of remove/insert). `Batch` carries `"ops": [ <TreeOp>, … ]` (recursive).
+For `decodeOp`, the document's own `$type` is the op kind: `EditNode`, `UpdateProp`, `ReplaceBinding`, `UpdateStyle`, `PatchStyle`, `UpdateState`, `UpdateAccessibility`, `UpdateTooltip`, `AppendText`, `InsertChild`, `RemoveNode`, `MoveNode`, `ReorderChildren`, `ReplaceRoot`, `Batch`. See `ops/*.json` for each shape. `ReplaceRoot` carries `"node": <Node>` – the whole new tree; it is the only op that legally changes the root node id (a whole-app swap, vs. a `Batch` of remove/insert). `Batch` carries `"ops": [ <TreeOp>, … ]` (recursive).
 
 
 **Membership and order are separate ops (0.4.0).** `InsertChild` and `MoveNode` change which children
@@ -2043,6 +2043,26 @@ A record setting no member (`"accessibility":{}`) is stored as the ABSENT slot, 
 **Which op a producer emits.** A tree diff that observes a trait change on a matched node emits the trait's op, the
 accessibility op first, after any `EditNode`, field edit, state or style edit of that node. An absent accessibility
 and an empty record are the same trait, so a diff between them emits nothing. See `diff/goldens.json`.
+
+#### `AppendText` – streamed text delta (Phase 2537)
+
+Appends a string delta to the literal text of a `Text` or `Markdown` node so a growing streamed response travels as an
+op stream rather than whole-node replacements.
+
+```jsonc
+{"$type":"AppendText","delta":" world","target":"reply-1"}
+```
+
+**Members, in the pinned order:** `$type`, `delta`, `target`. Both `delta` and `target` are REQUIRED JSON strings; an
+empty `delta` (`""`) is legal on the wire and a no-op on a valid target. See `ops/op-appendtext*.json` and
+`reject/reject-op-appendtext-*.json`.
+
+**Apply semantics.** Locates `target` in the tree (`NodeNotFound` when absent). When the target's kind is `Text` or
+`Markdown` and its `text` slot is a `Literal`, concatenates `delta` onto the end of the literal string, preserving
+every other field (including `Markdown.citations` and the node envelope). Applying `AppendText` to any other `NodeKind`,
+or to a `Text` / `Markdown` node whose `text` is non-literal (`Bound`, `I18n`, `Formatted`), is refused with
+`KindMismatch`. Two `AppendText` ops on the same node are non-commutative and therefore dependent in the concurrency
+footprint (`kind` slot); an `AppendText` commutes with style, state, accessibility and tooltip edits of the same node.
 
 #### `UpdateProp.path` grammar – nested addressing (Phase 364)
 
@@ -7473,7 +7493,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->392<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->395<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8583,10 +8603,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->991<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=total -->997<!-- /fuaran:count --> fixtures in all —
 <!-- fuaran:count kind=node-round-trip -->336<!-- /fuaran:count --> `node-round-trip`,
-<!-- fuaran:count kind=op-round-trip -->42<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->392<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
+<!-- fuaran:count kind=reject -->395<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
@@ -13216,6 +13236,7 @@ Tagged objects, discriminator `kind`, members in the order shown when written:
 | `SetAttr` | `nodeId`, `name`, `value` | Set the attribute on the node's body, or on the addressed field itself. |
 | `RemoveAttr` | `nodeId`, `name` | Remove the attribute from the node's body, or from the field itself. |
 | `SetText` | `nodeId`, `text` | Replace the text content of the node's body, or of the field itself. Text, never markup. |
+| `AppendText` | `nodeId`, `delta` | Append `delta` to the text content of the node's body, or of the field itself (creating a text node when empty; empty `delta` is a no-op). Text, never markup. |
 | `ReplaceFragment` | `nodeId`, `html` | Replace the addressed element with the fragment's first element. |
 | `InsertFragment` | `parentId`, `position`, `html` | Insert the fragment before the parent's node child at `position`, or after its last node child when `position` is at or past the count. |
 | `RemoveNode` | `nodeId` | Remove the addressed element. |
@@ -13240,8 +13261,10 @@ The arms, each a vector:
   `UpdateTooltip`, `ReplaceBinding`) re-renders the node: `ReplaceFragment`. `ReplaceRoot` re-renders the new root
   into the root the page holds, whatever the new root's id.
 - The granular arm writes no fragment: an `UpdateProp` of a prop the producer maps to the body lowers to `SetText`,
-  or `SetAttr` / `RemoveAttr` for each attribute it moves; a text-only `EditNode` of a `Heading` or `Badge` lowers
-  to `SetText`; an `UpdateState` that leaves a stateless node stateless lowers to nothing.
+  or `SetAttr` / `RemoveAttr` for each attribute it moves; a text-only `EditNode` of a `Heading`, `Text` or `Badge`
+  lowers to `SetText`; an `AppendText` on a literal `Text` node lowers to `AppendText` (`AppendText` on `Markdown`
+  keeps the `ReplaceFragment` floor because `Markdown` renders parsed HTML); an `UpdateState` that leaves a stateless
+  node stateless lowers to nothing.
 - `Batch` lowers to its inner ops in order; an op the apply engine refuses lowers to nothing; of two adjacent
   `ReplaceFragment`s of one node, only the second ships.
 

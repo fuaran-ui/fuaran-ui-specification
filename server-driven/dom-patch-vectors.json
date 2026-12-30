@@ -963,6 +963,126 @@
           "$type": "Box",
           "children": [
             {
+              "id": "t",
+              "kind": {
+                "$type": "Text",
+                "text": "hello"
+              }
+            }
+          ],
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"t\"><span>hello world</span></div></div>",
+        "before": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"t\"><span>hello</span></div></div>"
+      },
+      "name": "AppendText on Text lowers to AppendText",
+      "ops": [
+        {
+          "$type": "AppendText",
+          "delta": " world",
+          "target": "t"
+        }
+      ],
+      "patches": [
+        {
+          "delta": " world",
+          "kind": "AppendText",
+          "nodeId": "t"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "dash",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "t",
+              "kind": {
+                "$type": "Text",
+                "text": ""
+              }
+            }
+          ],
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"t\"><span>hi &lt;there&gt;</span></div></div>",
+        "before": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"t\"><span></span></div></div>"
+      },
+      "name": "AppendText on empty Text creates body text",
+      "ops": [
+        {
+          "$type": "AppendText",
+          "delta": "hi <there>",
+          "target": "t"
+        }
+      ],
+      "patches": [
+        {
+          "delta": "hi <there>",
+          "kind": "AppendText",
+          "nodeId": "t"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "dash",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Markdown",
+                "text": "hello "
+              }
+            }
+          ],
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"></div></div>",
+        "before": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello </p></div></div>"
+      },
+      "name": "AppendText on Markdown re-renders the node",
+      "ops": [
+        {
+          "$type": "AppendText",
+          "delta": "**world**",
+          "target": "m"
+        }
+      ],
+      "patches": [
+        {
+          "html": "<div data-fuaran-node-id=\"m\"></div>",
+          "kind": "ReplaceFragment",
+          "nodeId": "m"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "dash",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
               "id": "rev",
               "kind": {
                 "$type": "Metric",

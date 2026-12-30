@@ -32,6 +32,11 @@
             "text": "line one\nline two\ttabbed\fform feed é ✓"
           },
           {
+            "delta": " world\n✓",
+            "kind": "AppendText",
+            "nodeId": "n2"
+          },
+          {
             "html": "<div data-fuaran-node-id=\"n3\"><p class=\"x\">&amp;</p></div>",
             "kind": "ReplaceFragment",
             "nodeId": "n3"
@@ -64,9 +69,9 @@
         ],
         "seq": 7
       },
-      "json": "{\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}",
+      "json": "{\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"AppendText\",\"nodeId\":\"n2\",\"delta\":\" world\\n✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}",
       "name": "every DomPatch kind, with the strings the writer escapes",
-      "sse": "id: 7\nevent: patch\ndata: {\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}\n\n"
+      "sse": "id: 7\nevent: patch\ndata: {\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"AppendText\",\"nodeId\":\"n2\",\"delta\":\" world\\n✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}\n\n"
     },
     {
       "frame": {
