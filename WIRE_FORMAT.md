@@ -571,7 +571,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
 | `Toggle` | _Input_ | `affordance?`, `appearance?=Switch`, `disabled?`, `label`, `onChange?`, `value` |  |
-| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `groupField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `regions?=[]`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
+| `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `columnField?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `funnelBase?`, `groupField?`, `handles?=[]`, `inertia?`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `moverThreshold?`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `regions?=[]`, `rowField?`, `scale?`, `series?`, `series2?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `stages?`, `steps?`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
@@ -2172,7 +2172,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `CaptureSource`: `"Camera"` / `"Microphone"`
 - `ChannelDirection`: `"OutOnly"` / `"TwoWay"`
 - `ChartDataLabels`: `"Off"` / `"Ends"`
-- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"` / `"BoxPlot"` / `"RangeBar"` / `"Treemap"` / `"Sankey"` / `"Choropleth"`
+- `ChartKind`: `"Line"` / `"Bar"` / `"Area"` / `"Pie"` / `"Scatter"` / `"Heatmap"` / `"Donut"` / `"Histogram"` / `"BoxPlot"` / `"RangeBar"` / `"Treemap"` / `"Sankey"` / `"Choropleth"` / `"Fan"` / `"NestedFunnel"` / `"Dumbbell"` / `"Waterfall"` / `"Slope"` / `"CorrespondenceMap"`
 - `ChartLegendPosition`: `"Top"` / `"Right"` / `"Bottom"` / `"None"` / `"EndsWithSeries"`
 - `ChartSeriesAxis`: `"Primary"` / `"Secondary"`
 - `ChartSeriesKind`: `"Bar"` / `"Line"` / `"Area"`
@@ -2189,6 +2189,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `Emphasis`: `"Quiet"` / `"Normal"` / `"Loud"`
 - `FileReadEncoding` (inside `Action.ReadFileBody.encoding`): `"Text"` / `"Base64"` / `"DataUrl"`
 - `FontVoice`: `"Default"` / `"Display"` / `"Structural"`
+- `FunnelBase`: `"Reach"` / `"Conversion"`
 - `HashStrictness` (inside `Custom.contentHash.strictness`): `"StrictReplay"` / `"AdvisoryWarning"` / `"Enforced"`
 - `HostEffect`: `"Pure"` / `"ReadsHost"` / `"WritesHost"`
 - `IconSize`: `"Small"` / `"Medium"` / `"Large"`
@@ -2218,6 +2219,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `ToneVariant`: `"Default"` / `"Subdued"` / `"Brand"` / `"Success"` / `"Warning"` / `"Critical"` / `"Info"`
 - `TrackKind`: `"Subtitles"` / `"Captions"` / `"Descriptions"` / `"Chapters"`
 - `TrendPolarity`: `"HigherIsBetter"` / `"LowerIsBetter"`
+- `WaterfallStepKind`: `"Start"` / `"Delta"` / `"Subtotal"` / `"Total"`
 <!-- /fuaran:spec-enums -->
 
 One bare-string slot is deliberately **absent** from that list, because it is not a closed
@@ -6791,6 +6793,23 @@ canvas is chosen as for any drawing, a path counting one for every five of its p
 | `map-holes`, `map-tall`, `map-small-regions`, `map-names-crowded` | Holes, winding, the fit, thin borders, and names that do not fit |
 | `map-*-refused` | One for each refusal but the two that need a map past a bound |
 
+### 3.6.53 Six statistical and comparison chart kinds — `Fan`, `NestedFunnel`, `Dumbbell`, `Waterfall`, `Slope`, `CorrespondenceMap` (Phase 2656)
+
+Six `ChartKind` tokens, two supporting enums (`FunnelBase`, `WaterfallStepKind`), one supporting record (`WaterfallStep`), and eight optional `Chart` members (`series2`, `stages`, `funnelBase`, `steps`, `moverThreshold`, `rowField`, `columnField`, `inertia`). Every new member is optional and omitted when absent, so every pre-2656 `Chart` document is byte-unchanged. The decision and its six charter walks are D106.
+
+| `ChartKind` | Required & optional kind-specific members | Domain invariant (`FUARAN218` / `MarkShape`) and Phase 790 cap |
+|---|---|---|
+| `Fan` | `yFields = [primary]` (clockwise right half), required `series2` (anticlockwise mirrored left half), optional `centreLabel`, `sortBy` | Unique category per row, all wedge shares `>= 0`; area-true outer radius `sqrt(r0^2 + (v / vMax)(R^2 - r0^2))` outside central disc `r0 = 0.36 R`. `MaxFanWedges = 64` |
+| `NestedFunnel` | `yFields = [primary]`, optional `stages` (`>= 2` distinct non-empty stage keys), optional `funnelBase` (`"Reach"` \| `"Conversion"`, default `"Reach"`), optional `series2` (dashed reference outline) | Unique stage per row, at least 2 stages, monotonic subset ladder `0 <= s_{i+1} <= s_i` on every series; bottom-tangent area-proportional discs under `"Reach"`, concentric annular conversion sweeps under `"Conversion"`. `MaxFunnelStages = 16` |
+| `Dumbbell` | `yFields = [first]`, required `series2`, optional `orientation` (`"Vertical"` \| `"Horizontal"`), `interval`, `sortBy`, `yScale` (`FitData` default) | Unique category per row; paired endpoint dots joined by a gap bar and optional interval whiskers. `MaxPairedEntities = 200` |
+| `Waterfall` | `yFields = [value]`, optional `steps` (`[{ "key": string, "kind": "Start" \| "Delta" \| "Subtotal" \| "Total" }]`; unlisted keys default to `"Delta"`) | Unique step keys, `"Start"` allowed only at index 0, exact additive reconciliation `\|running - v\| <= 1e-6 * max(1, \|running\|, \|v\|)` at `"Subtotal"` and `"Total"` whenever no contributing step is withheld. `MaxWaterfallSteps = 64` |
+| `Slope` | `yFields = [period1]`, required `series2` (`period2`), optional `moverThreshold` (`>= 0`, finite), `interval`, `sortBy`, `yScale` (`FitData` default) | Unique entity per row; two vertical period spines on one shared value scale, movers highlighted above muted within-threshold lines with collision-gated endpoint labels. `MaxPairedEntities = 200` |
+| `CorrespondenceMap` | `xField` (numeric Dimension 1), `yFields = [dim2]` (numeric Dimension 2), required `rowField` and `columnField`, optional `inertia` (`[dim1Share, dim2Share]`, `0 < s <= 1`, `s1 + s2 <= 1`), optional `pathField` (closed fidelity ring) | No row may populate both `rowField` and `columnField`; symmetric equal-unit aspect scaling (`1` unit on Dimension 1 equals `1` unit on Dimension 2 in screen space) with dashed origin crosshairs at `(0, 0)`. `MaxCorrespondencePoints = 500` |
+
+**Combination rules (pre-emit, `validator/defect-vocabulary.json`).** `FUARAN172` (`ChartChannelKindUnsupported`) refuses each of the eight members on every `ChartKind` outside its declared readers above, and widens `interval` (`+ Dumbbell, Slope`), `pathField` (`+ CorrespondenceMap`), `sortBy` (`+ Fan, Dumbbell, Slope`), `orientation: "Horizontal"` (`+ Dumbbell`), `yScale` (`+ Dumbbell, Slope`), and `centreLabel` (`+ Fan`). `FUARAN218` (`ChartMarkShape`) enforces the per-kind `yFields` count, required kind-specific members, and static-row invariants in the exact words of the lowering's `MarkShape` refusal. `FUARAN087` enforces numeric `xField` on `CorrespondenceMap` and numeric `series2` on grounded schemas.
+
+**Vectors.** `chart-lowering/promoted/`, in the four files of `series/` and `forms/` (`.input.json`, `.expected.json`, `.diagnostics.json`, `.table.json`), covering canonical cases, sorted cases (`Fan`, `Dumbbell`, `Slope`), `Reach` vs `Conversion` + reference series (`NestedFunnel`), `Start`/`Delta`/`Subtotal`/`Total` + unreconciled refusal (`Waterfall`), mover threshold + interval (`Slope`), inertia + fidelity ring (`CorrespondenceMap`), withheld-row redaction across all six kinds, and Phase 790 cap refusal.
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -7507,7 +7526,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->403<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->407<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8072,6 +8091,18 @@ in-host owes `chart-lowering/marks/map*`. One with a client owes the reader, ins
 | `fuaran-swift` | inherited — a render projection over the Rust core |
 | `fuaran-kt` | inherited — as above |
 
+**Promoted statistical and comparison chart adoption (`Fan`, `NestedFunnel`, `Dumbbell`, `Waterfall`, `Slope`, `CorrespondenceMap`, `FunnelBase`, `WaterfallStepKind`, `WaterfallStep`, and the eight optional `Chart` members, Phase 2656, §3.6.53).** A codec bar, a validator bar and a lowering bar; `Drawing` gains no member. Every codec host in the roster owes the enum tokens, `WaterfallStep`, the eight optional `Chart` members, and `FUARAN218` across `validate/manifest.json`. Hosts that adopt the `chart-lowering/promoted/` subfamily reproduce its drawings, layout diagnostics and data-table models byte-for-byte.
+
+| Host | Promoted-chart adoption |
+|---|---|
+| `fuaran` (F#) | **adopted** — the reference: the six kinds, the eight members, `FUARAN172` and `FUARAN218`, the lowering (`chart-lowering/promoted/`), the client and the server; generates the goldens. The AG adapter declines all six |
+| `fuaran-ts` | **adopted** — the codec, `FUARAN172` and `FUARAN218`, the lowering, byte-identical on every `promoted` golden, the client and the server |
+| `fuaran-py` | **codec and validator adopted; lowering pending** — round-trips all tokens and members, certifies `FUARAN218` on `validate/manifest.json`, and renders the declared SSR chart placeholder until in-host lowering is adopted |
+| `fuaran-rs` | **codec and validator adopted; lowering pending** — round-trips all tokens and members, certifies `FUARAN218` on `validate/manifest.json`, and returns `ChartLowering::NotLowered` (SSR chart placeholder) until in-host lowering is adopted |
+| `fuaran-go` | **adopted** — the codec and `FUARAN218`; lowering `n/a` (REQUIRE-PRE-LOWERED) |
+| `fuaran-swift` | inherited — a render projection over the Rust core |
+| `fuaran-kt` | inherited — as above |
+
 **Data-table adoption (a lowered chart's data-table alternative and the `chartTable` accessibility rules, Phase
 2776, Phase 2804).** A lowering bar and a render bar; the wire did not move. A host that lowers a chart in-host owes
 the table model, pinned by the `chart-lowering/table-model/` subfamily (a byte copy of an existing input beside
@@ -8617,10 +8648,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->1011<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->341<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->1021<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->347<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->403<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->407<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->104<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

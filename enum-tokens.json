@@ -328,6 +328,30 @@
         {
           "case": "Choropleth",
           "token": "Choropleth"
+        },
+        {
+          "case": "Fan",
+          "token": "Fan"
+        },
+        {
+          "case": "NestedFunnel",
+          "token": "NestedFunnel"
+        },
+        {
+          "case": "Dumbbell",
+          "token": "Dumbbell"
+        },
+        {
+          "case": "Waterfall",
+          "token": "Waterfall"
+        },
+        {
+          "case": "Slope",
+          "token": "Slope"
+        },
+        {
+          "case": "CorrespondenceMap",
+          "token": "CorrespondenceMap"
         }
       ]
     },
@@ -596,6 +620,20 @@
         {
           "case": "Structural",
           "token": "Structural"
+        }
+      ]
+    },
+    {
+      "name": "FunnelBase",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Reach",
+          "token": "Reach"
+        },
+        {
+          "case": "Conversion",
+          "token": "Conversion"
         }
       ]
     },
@@ -1100,6 +1138,28 @@
         {
           "case": "LowerIsBetter",
           "token": "LowerIsBetter"
+        }
+      ]
+    },
+    {
+      "name": "WaterfallStepKind",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Start",
+          "token": "Start"
+        },
+        {
+          "case": "Delta",
+          "token": "Delta"
+        },
+        {
+          "case": "Subtotal",
+          "token": "Subtotal"
+        },
+        {
+          "case": "Total",
+          "token": "Total"
         }
       ]
     }
