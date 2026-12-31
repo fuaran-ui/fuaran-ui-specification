@@ -926,7 +926,9 @@ form, so a host implements one decoder and one renderer branch instead of two pr
 {"$type":"DataGrid","columns":[],"source":{"$type":"Static","value":[]},
  "staticRows":{"citations"?:[<TableCitation>,…],
                "defaultSort"?:{"column":<int ≥ 0>,"direction":"asc"|"desc"},
-               "headers":[<TextSource>,…],"rows":[[<TextSource>,…],…],
+               "headers":[<TextSource>,…],
+               "rowAction"?:[{"action":<Action>,"label":<TextSource>},…],
+               "rows":[[<TextSource>,…],…],
                "sortable"?:<bool>}}
 ```
 
@@ -1004,6 +1006,14 @@ is the anchor for that, and `nodes/table-sortable-1.json` is the canonical corne
   relation between two sibling values, which a per-object codec does not judge — the same reasoning
   that leaves a ragged `rows[i]` to the renderer above. A host that cannot resolve the declared
   column MUST fall back to the authored order rather than guessing at one.
+
+##### Per-row action buttons — `rowAction` (Phase 2549, D105)
+
+`staticRows` carries an optional `rowAction` array of `RowAction` objects (`{"action": <Action>, "label": <TextSource>}`), omitted when absent so every static table without row actions encodes and renders byte-identically to pre-2549 (`nodes/table-1.json`). `nodes/table-row-action.json` is the canonical corner with `rowAction` present.
+
+- **Length alignment.** When `rowAction` is present, its length MUST equal `rows.length` — one action entry per row. A length mismatch is `WRONG_TYPE` at `$…staticRows.rowAction` (`reject/reject-table-row-action-length-mismatch.json`).
+- **Required fields.** Within each `RowAction`, both `action` (`Action`) and `label` (`TextSource`) are REQUIRED; omitting either is `MISSING_FIELD` at `$…staticRows.rowAction[i].action` / `.label` (`reject/reject-table-row-action-missing-action.json`, `reject/reject-table-row-action-missing-label.json`).
+- **HTML projection (all five hosts).** When `rowAction` is present, `<thead><tr>` appends one trailing `<th class="fuaran-table-header"></th>`, and each `<tbody><tr>` appends one trailing `<td class="fuaran-table-cell"><button class="fuaran-grid-cell-button" type="button">…</button></td>` holding the resolved `label` text (and `data-fuaran-commit="<fieldId>"` when `action` is `CommitLocal`). Client renderers dispatch `action` through the runtime's `CanDispatch` gate on click and stop propagation so activating the button never triggers a selectable row's `GridRowSelect` handler. Unlike `onRowClick` (a host-only closure that selects or acts on a whole row), `rowAction` is a wire-serialisable `Action` rendered as an explicit trailing button cell.
 
 #### `DataGrid` behaviour declarations — the state-key rule (Phase 860 charter)
 
@@ -7497,7 +7507,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->399<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->403<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8607,10 +8617,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->1006<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->340<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->1011<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->341<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->399<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->403<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->104<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
