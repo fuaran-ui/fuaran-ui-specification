@@ -543,7 +543,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `SummaryList` | _Layout_ | `children`, `heading?` |  |
 | `Tabs` | _Layout_ | `activeIndex?=Static{value=0}`, `activeTag?`, `children`, `onSelect?`, `onSelectTag?`, `orientation?=Horizontal`, `tabHeaders?`, `tabTags?` |  |
 | `Badge` | _Display_ | `label` |  |
-| `Callout` | _Display_ | `body`, `dismissable?=false`, `heading?`, `icon?` |  |
+| `Callout` | _Display_ | `body`, `dismissable?=false`, `heading?`, `icon?`, `onDismiss?` |  |
 | `CodeBlock` | _Display_ | `code`, `copyable?=true`, `highlightLines?=[]`, `language`, `lineNumbers?=false` | The parity-checked render is a deterministic `<pre><code>`; for an F* or F# `language` the reference renderers also emit a deterministic highlighting tier (class-only `tok-*` spans, optional for other hosts — see `render-fidelity.json`); any richer highlighting is a client-only post-hydration enhancement, outside the cross-host byte-diff. |
 | `Divider` | _Display_ | `label?`, `orientation?=Horizontal` |  |
 | `Drawing` | _Display_ | `description?`, `handles?=[]`, `manipulation?`, `shapes`, `style`, `title?`, `viewBox` |  |
@@ -570,6 +570,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
+| `Toggle` | _Input_ | `affordance?`, `appearance?=Switch`, `disabled?`, `label`, `onChange?`, `value` |  |
 | `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `groupField?`, `handles?=[]`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `regions?=[]`, `scale?`, `series?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
 | `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
@@ -2203,6 +2204,7 @@ Each is a **closed** vocabulary: the list below is exhaustive, and an unrecognis
 - `TextFormat`: `"email"` / `"url"` / `"tel"` / `"password"`
 - `TimeGrain` (inside `Binding.Now.grain`, §3.3.1 — a strict SUBSET of `RelativeTimeUnit`, because a calendar instant has no truncation to a week, a month or a year that every host agrees on): `"Second"` / `"Minute"` / `"Hour"` / `"Day"`
 - `TimeStyle` (inside `Format.DateTime.timeStyle` (Phase 1810) — alone, a time of day; with `dateStyle`, a date-time): `"Short"` / `"Medium"` / `"Long"` / `"Full"`
+- `ToggleAppearance`: `"Switch"` / `"Checkbox"`
 - `ToneVariant`: `"Default"` / `"Subdued"` / `"Brand"` / `"Success"` / `"Warning"` / `"Critical"` / `"Info"`
 - `TrackKind`: `"Subtitles"` / `"Captions"` / `"Descriptions"` / `"Chapters"`
 - `TrendPolarity`: `"HigherIsBetter"` / `"LowerIsBetter"`
@@ -2260,6 +2262,7 @@ read-compat):
 | `allowFreeText` | `bool` | `true` | `FormFieldKind.Tokens` |  |
 | `allowHalf` | `bool` | `false` | `FormFieldKind.Rating` |  |
 | `appearance` | `Appearance` | `Auto` | `SemanticStyle` |  |
+| `appearance` | `ToggleAppearance` | `Switch` | `ToggleSpec` |  |
 | `aspectRatio` | `ImageAspect` | `Natural` | `EmbedSpec`, `ImageSpec` |  |
 | `autoplay` | `bool` | `false` | `MediaKind.Video` |  |
 | `breakBefore` | `bool` | `false` | `BoxSpec` |  |
@@ -7089,6 +7092,7 @@ longer exist; `NodeKind` is flat, and its 44 rows are below._
 | `NodeKind.Form` | survivable | – |
 | `NodeKind.Filters` | survivable | – |
 | `NodeKind.Button` | survivable | – |
+| `NodeKind.Toggle` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot |
 | `NodeKind.FileUpload` | partial | – |
 | `NodeKind.Select` | partial | omit the handler – the renderer's write-back default writes the change to the control's writable Binding.State / Binding.Filter value slot |
 | `NodeKind.DataGrid` | partial | use Column.Field + CellFormat instead of a closure Value; RowKeyField instead of RowKey; the click write-back default for OnRowClick. The **row feed on `source` is survivable** since Phase 665 (§5) – the remaining erasure in this kind is its closure slots, not its data |
@@ -7493,7 +7497,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->395<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->399<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8603,11 +8607,11 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->997<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->336<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->1006<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->340<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->395<!-- /fuaran:count --> `reject`,
-<!-- fuaran:count kind=lenient-accept -->103<!-- /fuaran:count --> `lenient-accept`,
+<!-- fuaran:count kind=reject -->399<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=lenient-accept -->104<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
 <!-- fuaran:count kind=elicitation-round-trip -->7<!-- /fuaran:count --> `elicitation-round-trip`,

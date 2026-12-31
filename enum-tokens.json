@@ -1020,6 +1020,20 @@
       ]
     },
     {
+      "name": "ToggleAppearance",
+      "mapped": false,
+      "cases": [
+        {
+          "case": "Switch",
+          "token": "Switch"
+        },
+        {
+          "case": "Checkbox",
+          "token": "Checkbox"
+        }
+      ]
+    },
+    {
       "name": "ToneVariant",
       "mapped": false,
       "cases": [
