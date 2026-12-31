@@ -13280,11 +13280,15 @@ Tagged objects, discriminator `kind`, members in the order shown when written:
 |---|---|---|
 | `SetAttr` | `nodeId`, `name`, `value` | Set the attribute on the node's body, or on the addressed field itself. |
 | `RemoveAttr` | `nodeId`, `name` | Remove the attribute from the node's body, or from the field itself. |
+| `SetWrapperAttr` | `nodeId`, `name`, `value` | Set the attribute on the addressed element itself (the node's wrapper, never its body). |
+| `RemoveWrapperAttr` | `nodeId`, `name` | Remove the attribute from the addressed element itself (the node's wrapper, never its body). |
 | `SetText` | `nodeId`, `text` | Replace the text content of the node's body, or of the field itself. Text, never markup. |
 | `AppendText` | `nodeId`, `delta` | Append `delta` to the text content of the node's body, or of the field itself (creating a text node when empty; empty `delta` is a no-op). Text, never markup. |
+| `SetSlotText` | `nodeId`, `slot`, `text` | Replace the text content of the named structural slot inside the node's body (`slot` = `"heading"`: the body's leading `<header>` or `<summary>` element when it carries no `data-fuaran-node-id`). Text, never markup. |
 | `ReplaceFragment` | `nodeId`, `html` | Replace the addressed element with the fragment's first element. |
 | `InsertFragment` | `parentId`, `position`, `html` | Insert the fragment before the parent's node child at `position`, or after its last node child when `position` is at or past the count. |
 | `RemoveNode` | `nodeId` | Remove the addressed element. |
+| `RemoveRange` | `parentId`, `start`, `count` | Remove `count` contiguous node children of `parentId` starting at `start` (clamped to the available child count; `count <= 0` or `start` at or past the count is a no-op). |
 | `ReorderChildren` | `parentId`, `orderedIds` | Move each listed child to the end of its parent, in order. The elements move; none is re-created. |
 | `MoveNode` | `nodeId`, `newParentId`, `position` | Move the addressed element under the new parent, as `InsertFragment` places a fragment. The element moves; it is not re-created. |
 
@@ -13300,18 +13304,24 @@ A producer lowers an op **script** — the ops one turn applies to the tree, in 
 tree as it stands after that op (the reading under which every patch addresses what the DOM holds at that point).
 The arms, each a vector:
 
-- `RemoveNode`, `ReorderChildren` lower directly; `MoveNode` and `InsertChild` lower to `MoveNode` /
-  `InsertFragment` at the index the child landed at (the ops append, so the append position).
+- `RemoveNode`, `ReorderChildren` lower directly, except that two or more consecutive `RemoveNode` ops removing
+  contiguous children of a 1-to-1 container (`Box`, `SummaryList`, `Disclosure`, `ScrollArea` whose children declare no
+  conditional `visible`) coalesce into one `RemoveRange(parentId, start, count)`; `MoveNode` and `InsertChild` lower to
+  `MoveNode` / `InsertFragment` at the index the child landed at (the ops append, so the append position).
 - A content op (`EditNode`, `UpdateProp`, `UpdateStyle`, `PatchStyle`, `UpdateState`, `UpdateAccessibility`,
-  `UpdateTooltip`, `ReplaceBinding`) re-renders the node: `ReplaceFragment`. `ReplaceRoot` re-renders the new root
-  into the root the page holds, whatever the new root's id.
+  `UpdateTooltip`, `ReplaceBinding`) re-renders the node (`ReplaceFragment`) unless a granular arm below claims it.
+  `ReplaceRoot` re-renders the new root into the root the page holds, whatever the new root's id.
 - The granular arm writes no fragment: an `UpdateProp` of a prop the producer maps to the body lowers to `SetText`,
-  or `SetAttr` / `RemoveAttr` for each attribute it moves; a text-only `EditNode` of a `Heading`, `Text` or `Badge`
+  or `SetAttr` / `RemoveAttr` for each attribute it moves; an `UpdateProp` of `Heading` with a literal text on a
+  `Disclosure`, or on a `Box` or `SummaryList` that already held a heading, lowers to `SetSlotText` (`slot = "heading"`,
+  while `None <-> Some` transitions keep `ReplaceFragment`); a text-only `EditNode` of a `Heading`, `Text` or `Badge`
   lowers to `SetText`; an `AppendText` on a literal `Text` node lowers to `AppendText` (`AppendText` on `Markdown`
-  keeps the `ReplaceFragment` floor because `Markdown` renders parsed HTML); an `UpdateState` that leaves a stateless
-  node stateless lowers to nothing.
-- `Batch` lowers to its inner ops in order; an op the apply engine refuses lowers to nothing; of two adjacent
-  `ReplaceFragment`s of one node, only the second ships.
+  keeps the `ReplaceFragment` floor because `Markdown` renders parsed HTML); `UpdateStyle` and `PatchStyle` on a node
+  carrying no hydration island boundary, no host-bound tooltip, and no unmapped body style change lower to
+  `SetWrapperAttr` / `RemoveWrapperAttr` for wrapper `class` and `dir` (plus `SetAttr` on body `class` for mapped
+  style-bearing bodies); an `UpdateState` that leaves a stateless node stateless lowers to nothing.
+- `Batch` lowers to its inner ops in order; an op the apply engine refuses lowers to nothing; any single-node patch on
+  a node followed immediately by a `ReplaceFragment` of that same node is superseded by the `ReplaceFragment`.
 
 The prop map is the producer's: the family pins the reference's.
 

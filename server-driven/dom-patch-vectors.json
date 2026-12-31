@@ -787,10 +787,10 @@
         }
       },
       "dom": {
-        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello</p></div><div data-fuaran-node-id=\"n\"></div></div>",
+        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello</p></div><div data-fuaran-node-id=\"n\" class=\"fuaran-kind-markdown fuaran-node fuaran-tone-success fuaran-weight-spacious fuaran-emphasis-loud\"><p>world</p></div></div>",
         "before": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello</p></div><div data-fuaran-node-id=\"n\"><p>world</p></div></div>"
       },
-      "name": "UpdateStyle re-renders the node",
+      "name": "UpdateStyle on a wrapper-styled node lowers to SetWrapperAttr",
       "ops": [
         {
           "$type": "UpdateStyle",
@@ -804,9 +804,10 @@
       ],
       "patches": [
         {
-          "html": "<div data-fuaran-node-id=\"n\"></div>",
-          "kind": "ReplaceFragment",
-          "nodeId": "n"
+          "kind": "SetWrapperAttr",
+          "name": "class",
+          "nodeId": "n",
+          "value": "fuaran-kind-markdown fuaran-node fuaran-tone-success fuaran-weight-spacious fuaran-emphasis-loud"
         }
       ]
     },
@@ -838,10 +839,10 @@
         }
       },
       "dom": {
-        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello</p></div><div data-fuaran-node-id=\"n\"></div></div>",
+        "after": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello</p></div><div data-fuaran-node-id=\"n\" class=\"fuaran-kind-markdown fuaran-node fuaran-tone-success fuaran-weight-standard fuaran-emphasis-normal\"><p>world</p></div></div>",
         "before": "<div data-fuaran-node-id=\"dash\"><div data-fuaran-node-id=\"m\"><p>hello</p></div><div data-fuaran-node-id=\"n\"><p>world</p></div></div>"
       },
-      "name": "PatchStyle re-renders the node",
+      "name": "PatchStyle on a wrapper-styled node lowers to SetWrapperAttr",
       "ops": [
         {
           "$type": "PatchStyle",
@@ -853,9 +854,10 @@
       ],
       "patches": [
         {
-          "html": "<div data-fuaran-node-id=\"n\"></div>",
-          "kind": "ReplaceFragment",
-          "nodeId": "n"
+          "kind": "SetWrapperAttr",
+          "name": "class",
+          "nodeId": "n",
+          "value": "fuaran-kind-markdown fuaran-node fuaran-tone-success fuaran-weight-standard fuaran-emphasis-normal"
         }
       ]
     },
@@ -1956,9 +1958,12 @@
           "value": 3
         },
         {
-          "$type": "UpdateStyle",
-          "style": {
-            "tone": "Success"
+          "$type": "UpdateAccessibility",
+          "accessibility": {
+            "label": {
+              "$type": "Static",
+              "value": "Title"
+            }
           },
           "target": "h"
         }
@@ -1968,6 +1973,384 @@
           "html": "<div data-fuaran-node-id=\"h\"></div>",
           "kind": "ReplaceFragment",
           "nodeId": "h"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "h",
+        "kind": {
+          "$type": "Heading",
+          "level": 2,
+          "text": "old"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"h\"></div>",
+        "before": "<div data-fuaran-node-id=\"h\"><h2>old</h2><span class=\"fuaran-tooltip-hint\">More</span></div>"
+      },
+      "name": "a granular patch followed by a re-render of the same node ships only the re-render",
+      "ops": [
+        {
+          "$type": "PatchStyle",
+          "style": {
+            "tone": "Success"
+          },
+          "target": "h"
+        },
+        {
+          "$type": "UpdateAccessibility",
+          "accessibility": {
+            "label": {
+              "$type": "Static",
+              "value": "Title"
+            }
+          },
+          "target": "h"
+        }
+      ],
+      "patches": [
+        {
+          "html": "<div data-fuaran-node-id=\"h\"></div>",
+          "kind": "ReplaceFragment",
+          "nodeId": "h"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "c",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Markdown",
+                "text": "hello"
+              }
+            }
+          ],
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        },
+        "style": {
+          "direction": "rtl"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"c\" class=\"fuaran-kind-dashboard fuaran-node fuaran-tone-default fuaran-weight-standard fuaran-emphasis-normal\"><section class=\"fuaran-box\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></section></div>",
+        "before": "<div data-fuaran-node-id=\"c\" class=\"fuaran-kind-dashboard fuaran-node fuaran-tone-default fuaran-weight-standard fuaran-emphasis-normal fuaran-dir-rtl\" dir=\"rtl\"><section class=\"fuaran-box\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></section></div>"
+      },
+      "name": "clearing a declared wrapper direction emits RemoveWrapperAttr on dir",
+      "ops": [
+        {
+          "$type": "PatchStyle",
+          "style": {
+            "direction": "auto"
+          },
+          "target": "c"
+        }
+      ],
+      "patches": [
+        {
+          "kind": "SetWrapperAttr",
+          "name": "class",
+          "nodeId": "c",
+          "value": "fuaran-kind-dashboard fuaran-node fuaran-tone-default fuaran-weight-standard fuaran-emphasis-normal"
+        },
+        {
+          "kind": "RemoveWrapperAttr",
+          "name": "dir",
+          "nodeId": "c"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "n",
+        "kind": {
+          "$type": "Callout",
+          "body": "Watch out"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"n\"></div>",
+        "before": "<div data-fuaran-node-id=\"n\"><aside class=\"fuaran-callout\"><p>Watch out</p></aside></div>"
+      },
+      "name": "PatchStyle on an unmapped body-styled node keeps the ReplaceFragment floor",
+      "ops": [
+        {
+          "$type": "PatchStyle",
+          "style": {
+            "tone": "Warning"
+          },
+          "target": "n"
+        }
+      ],
+      "patches": [
+        {
+          "html": "<div data-fuaran-node-id=\"n\"></div>",
+          "kind": "ReplaceFragment",
+          "nodeId": "n"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "c",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Markdown",
+                "text": "hello"
+              }
+            }
+          ],
+          "heading": "Before",
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"c\"><section class=\"fuaran-box\"><header class=\"fuaran-card-heading\">Renamed</header><div class=\"fuaran-card-body\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></div></section><span class=\"fuaran-tooltip-hint\">More</span></div>",
+        "before": "<div data-fuaran-node-id=\"c\"><section class=\"fuaran-box\"><header class=\"fuaran-card-heading\">Before</header><div class=\"fuaran-card-body\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></div></section><span class=\"fuaran-tooltip-hint\">More</span></div>"
+      },
+      "name": "UpdateProp on an already-headed Box heading lowers to SetSlotText",
+      "ops": [
+        {
+          "$type": "UpdateProp",
+          "path": "Heading",
+          "target": "c",
+          "value": "Renamed"
+        }
+      ],
+      "patches": [
+        {
+          "kind": "SetSlotText",
+          "nodeId": "c",
+          "slot": "heading",
+          "text": "Renamed"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "c",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Markdown",
+                "text": "hello"
+              }
+            }
+          ],
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"c\"></div>",
+        "before": "<div data-fuaran-node-id=\"c\"><section class=\"fuaran-box\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></section></div>"
+      },
+      "name": "adding a heading to an unheaded Box restructures the body and keeps ReplaceFragment",
+      "ops": [
+        {
+          "$type": "UpdateProp",
+          "path": "Heading",
+          "target": "c",
+          "value": "Added"
+        }
+      ],
+      "patches": [
+        {
+          "html": "<div data-fuaran-node-id=\"c\"></div>",
+          "kind": "ReplaceFragment",
+          "nodeId": "c"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "d",
+        "kind": {
+          "$type": "Disclosure",
+          "children": [
+            {
+              "id": "m",
+              "kind": {
+                "$type": "Markdown",
+                "text": "hello"
+              }
+            }
+          ],
+          "defaultOpen": true,
+          "heading": "Details",
+          "open": {
+            "$type": "Static",
+            "value": true
+          }
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"d\"><details class=\"fuaran-disclosure\" open=\"\"><summary class=\"fuaran-disclosure-summary\">Details (2)</summary><div class=\"fuaran-disclosure-body\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></div></details></div>",
+        "before": "<div data-fuaran-node-id=\"d\"><details class=\"fuaran-disclosure\" open=\"\"><summary class=\"fuaran-disclosure-summary\">Details</summary><div class=\"fuaran-disclosure-body\"><div data-fuaran-node-id=\"m\"><p>hello</p></div></div></details></div>"
+      },
+      "name": "UpdateProp on a Disclosure heading lowers to SetSlotText on summary",
+      "ops": [
+        {
+          "$type": "UpdateProp",
+          "path": "Heading",
+          "target": "d",
+          "value": "Details (2)"
+        }
+      ],
+      "patches": [
+        {
+          "kind": "SetSlotText",
+          "nodeId": "d",
+          "slot": "heading",
+          "text": "Details (2)"
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "dash",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "a",
+              "kind": {
+                "$type": "Text",
+                "text": "a"
+              }
+            },
+            {
+              "id": "b",
+              "kind": {
+                "$type": "Text",
+                "text": "b"
+              }
+            },
+            {
+              "id": "c",
+              "kind": {
+                "$type": "Text",
+                "text": "c"
+              }
+            },
+            {
+              "id": "d",
+              "kind": {
+                "$type": "Text",
+                "text": "d"
+              }
+            }
+          ],
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"dash\"><section class=\"fuaran-box\"><div data-fuaran-node-id=\"a\"><span>a</span></div><div data-fuaran-node-id=\"d\"><span>d</span></div></section></div>",
+        "before": "<div data-fuaran-node-id=\"dash\"><section class=\"fuaran-box\"><div data-fuaran-node-id=\"a\"><span>a</span></div><div data-fuaran-node-id=\"b\"><span>b</span></div><div data-fuaran-node-id=\"c\"><span>c</span></div><div data-fuaran-node-id=\"d\"><span>d</span></div></section></div>"
+      },
+      "name": "consecutive contiguous RemoveNode ops on a Box coalesce to RemoveRange",
+      "ops": [
+        {
+          "$type": "RemoveNode",
+          "target": "b"
+        },
+        {
+          "$type": "RemoveNode",
+          "target": "c"
+        }
+      ],
+      "patches": [
+        {
+          "count": 2,
+          "kind": "RemoveRange",
+          "parentId": "dash",
+          "start": 1
+        }
+      ]
+    },
+    {
+      "before": {
+        "id": "c",
+        "kind": {
+          "$type": "Box",
+          "children": [
+            {
+              "id": "a",
+              "kind": {
+                "$type": "Text",
+                "text": "a"
+              }
+            },
+            {
+              "id": "b",
+              "kind": {
+                "$type": "Text",
+                "text": "b"
+              }
+            },
+            {
+              "id": "d",
+              "kind": {
+                "$type": "Text",
+                "text": "d"
+              }
+            }
+          ],
+          "heading": "Sites",
+          "layout": {
+            "$type": "Auto"
+          },
+          "role": "Section"
+        }
+      },
+      "dom": {
+        "after": "<div data-fuaran-node-id=\"c\"><section class=\"fuaran-box\"><header class=\"fuaran-card-heading\">Sites</header><div class=\"fuaran-card-body\"></div></section><span class=\"fuaran-tooltip-hint\">More</span></div>",
+        "before": "<div data-fuaran-node-id=\"c\"><section class=\"fuaran-box\"><header class=\"fuaran-card-heading\">Sites</header><div class=\"fuaran-card-body\"><div data-fuaran-node-id=\"a\"><span>a</span></div><div data-fuaran-node-id=\"b\"><span>b</span></div><div data-fuaran-node-id=\"d\"><span>d</span></div></div></section><span class=\"fuaran-tooltip-hint\">More</span></div>"
+      },
+      "name": "clearing all children in reverse order coalesces to RemoveRange without erasing heading or tooltip",
+      "ops": [
+        {
+          "$type": "RemoveNode",
+          "target": "d"
+        },
+        {
+          "$type": "RemoveNode",
+          "target": "b"
+        },
+        {
+          "$type": "RemoveNode",
+          "target": "a"
+        }
+      ],
+      "patches": [
+        {
+          "count": 3,
+          "kind": "RemoveRange",
+          "parentId": "c",
+          "start": 0
         }
       ]
     }

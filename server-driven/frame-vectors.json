@@ -27,6 +27,17 @@
             "nodeId": "n1"
           },
           {
+            "kind": "SetWrapperAttr",
+            "name": "dir",
+            "nodeId": "n1",
+            "value": "rtl"
+          },
+          {
+            "kind": "RemoveWrapperAttr",
+            "name": "dir",
+            "nodeId": "n1"
+          },
+          {
             "kind": "SetText",
             "nodeId": "n2",
             "text": "line one\nline two\ttabbed\fform feed é ✓"
@@ -35,6 +46,12 @@
             "delta": " world\n✓",
             "kind": "AppendText",
             "nodeId": "n2"
+          },
+          {
+            "kind": "SetSlotText",
+            "nodeId": "n3",
+            "slot": "heading",
+            "text": "Sites \"A\"\n✓"
           },
           {
             "html": "<div data-fuaran-node-id=\"n3\"><p class=\"x\">&amp;</p></div>",
@@ -50,6 +67,12 @@
           {
             "kind": "RemoveNode",
             "nodeId": "n6"
+          },
+          {
+            "count": 3,
+            "kind": "RemoveRange",
+            "parentId": "n4",
+            "start": 1
           },
           {
             "kind": "ReorderChildren",
@@ -69,9 +92,9 @@
         ],
         "seq": 7
       },
-      "json": "{\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"AppendText\",\"nodeId\":\"n2\",\"delta\":\" world\\n✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}",
+      "json": "{\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetWrapperAttr\",\"nodeId\":\"n1\",\"name\":\"dir\",\"value\":\"rtl\"},{\"kind\":\"RemoveWrapperAttr\",\"nodeId\":\"n1\",\"name\":\"dir\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"AppendText\",\"nodeId\":\"n2\",\"delta\":\" world\\n✓\"},{\"kind\":\"SetSlotText\",\"nodeId\":\"n3\",\"slot\":\"heading\",\"text\":\"Sites \\\"A\\\"\\n✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"RemoveRange\",\"parentId\":\"n4\",\"start\":1,\"count\":3},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}",
       "name": "every DomPatch kind, with the strings the writer escapes",
-      "sse": "id: 7\nevent: patch\ndata: {\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"AppendText\",\"nodeId\":\"n2\",\"delta\":\" world\\n✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}\n\n"
+      "sse": "id: 7\nevent: patch\ndata: {\"seq\":7,\"patches\":[{\"kind\":\"SetAttr\",\"nodeId\":\"n1\",\"name\":\"title\",\"value\":\"a \\\"quoted\\\" \\\\ value\"},{\"kind\":\"RemoveAttr\",\"nodeId\":\"n1\",\"name\":\"title\"},{\"kind\":\"SetWrapperAttr\",\"nodeId\":\"n1\",\"name\":\"dir\",\"value\":\"rtl\"},{\"kind\":\"RemoveWrapperAttr\",\"nodeId\":\"n1\",\"name\":\"dir\"},{\"kind\":\"SetText\",\"nodeId\":\"n2\",\"text\":\"line one\\nline two\\ttabbed\\u000cform feed é ✓\"},{\"kind\":\"AppendText\",\"nodeId\":\"n2\",\"delta\":\" world\\n✓\"},{\"kind\":\"SetSlotText\",\"nodeId\":\"n3\",\"slot\":\"heading\",\"text\":\"Sites \\\"A\\\"\\n✓\"},{\"kind\":\"ReplaceFragment\",\"nodeId\":\"n3\",\"html\":\"<div data-fuaran-node-id=\\\"n3\\\"><p class=\\\"x\\\">&amp;</p></div>\"},{\"kind\":\"InsertFragment\",\"parentId\":\"n4\",\"position\":2,\"html\":\"<div data-fuaran-node-id=\\\"n5\\\"></div>\"},{\"kind\":\"RemoveNode\",\"nodeId\":\"n6\"},{\"kind\":\"RemoveRange\",\"parentId\":\"n4\",\"start\":1,\"count\":3},{\"kind\":\"ReorderChildren\",\"parentId\":\"n4\",\"orderedIds\":[\"n7\",\"n5\",\"n8\"]},{\"kind\":\"MoveNode\",\"nodeId\":\"n9\",\"newParentId\":\"n4\",\"position\":0}],\"effects\":[]}\n\n"
     },
     {
       "frame": {
