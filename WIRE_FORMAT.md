@@ -9066,6 +9066,155 @@ policy would fail the `denyNonLocal` ones.
 named policies updates the renderer in **every** conformant host and the corpus in the same
 change-set, per §11.
 
+### 14.2 Streaming-tail stabilisation for incomplete Markdown (normative for rendering hosts, Phase 3349)
+
+When a `DisplayKind.Markdown` node receives in-flight text deltas via `TreeOp.AppendText` (§3.4),
+re-rendering raw incomplete Markdown on every chunk produces visible delimiter flicker (`**bold`,
+`` `code ``, `[label](https://...`) and block-height jumps (`###`, `- `, ```` ```info ````).
+Mutating the wire `TextSource` would corrupt op-stream hashes and replay determinism, so
+stabilisation is strictly **render-time**, **pure**, **opt-in**, and **never carried on the wire**.
+
+Every rendering host (`.NET`/Fable `Fuaran.UI.Renderer.Core`, TypeScript `@fuaran-ui/renderer` and
+`@fuaran-ui/renderer-server`, and Python `fuaran_ui.renderer`) MUST expose a pure, regex-free,
+linear single-pass function `stabiliseStreamingTail(markdown, streamOpen)` (Python:
+`stabilise_streaming_tail(markdown, stream_open)`) satisfying the normative rules below, and an
+opt-in render policy (defaulting to **Off**, leaving `toHtml`, `toHtmlWithEgress`, `toHtmlCited`,
+and every non-streaming render byte-identical to §14 / §14.1).
+
+#### 14.2.1 Settled identity law
+
+- When `streamOpen = false`, `stabiliseStreamingTail(s, false) = s` **verbatim** (byte-for-byte
+  identity, zero mutation, zero line-ending rewriting).
+- When `s = ""`, `stabiliseStreamingTail("", true) = ""`.
+
+#### 14.2.2 Single-pass block boundary and open-fence rules
+
+When `streamOpen = true`, walk `s` once from start to end by line (`\n`-delimited; a single `\r`
+immediately preceding `\n` is ignored for line-content classification). Maintain `activeBlockStart`
+(initially `0`), `inFence` (initially `false`), `fenceChar` (`` ` `` or `~`), and `fenceLen`
+(`>= 3`). Leading indentation counts spaces as `1` and tabs as `4` (matching §14's `leadingIndent`).
+
+1. **Inside an open fenced code block (`inFence = true`):**
+   - A line with `indent < 4` whose trimmed content consists solely of `>= fenceLen` copies of
+     `fenceChar` closes the fence (`inFence = false`). If followed by `\n`, `activeBlockStart`
+     advances to the next line; if it is the final line (no `\n`), `activeBlockStart = s.Length`.
+   - At EOF while still `inFence = true`:
+     - If the final line has no trailing `\n`, `indent < 4`, and its trimmed content consists solely
+       of `1 .. fenceLen - 1` copies of `fenceChar` (a **partial closing fence**), replace that
+       final line with `repeat(fenceChar, fenceLen)`.
+     - Otherwise, append `repeat(fenceChar, fenceLen)` if `s` already ends with `\n`, or
+       `"\n" + repeat(fenceChar, fenceLen)` otherwise.
+     - Inline stabilisation (§14.2.4) MUST NOT run inside an open fenced code block.
+
+2. **Outside a fenced code block (`inFence = false`):**
+   - A **blank line** (spaces/tabs only) closes any preceding block; if followed by `\n`,
+     `activeBlockStart` advances to the next line.
+   - A line with `indent < 4` whose leading-trimmed content begins with `runLen >= 3` copies of
+     `` ` `` or `~` (and for backtick fences, whose remainder after the opening run contains no
+     backtick):
+     - If followed by `\n`: opens a fenced code block (`inFence = true`, `fenceChar`, `fenceLen`,
+       `activeBlockStart = lineStart`).
+     - If it is the **final incomplete line** (no trailing `\n`): it is a **partial fence opener**
+       and is held back by §14.2.3.
+   - A complete ATX heading line (1–6 `#` followed by space/tab or EOL, matching §14) or a complete
+     thematic break line (`>= 3` matching `-`, `*`, or `_` with optional spaces/tabs) that is
+     followed by `\n` closes its block and advances `activeBlockStart` to the next line.
+
+Preceding closed blocks (`s[0 .. activeBlockStart)`) are **never mutated**.
+
+#### 14.2.3 Hold-back of ambiguous trailing block openers
+
+When `inFence = false`, the final line did not just close a fenced code block, and `s` does not end
+with `\n`, inspect the final incomplete line `lastLine = s[lastLineStart .. s.Length)`. If
+`leadingIndent(lastLine) < 4`, let `t` be `lastLine` with leading and trailing spaces/tabs stripped.
+Hold back `lastLine` when `t` matches any of:
+
+1. **Lone ATX heading opener:** 1 to 6 `#` characters and nothing else (recall trailing spaces/tabs
+   were stripped from `t`, so `#`, `## `, `######   ` all match; `# H` and `#######` do not).
+2. **Lone unordered list / thematic / bold opener:** `t` is `-`, `--`, `*`, `**`, or `+`.
+3. **Lone ordered list opener:** 1 to 9 ASCII digits followed by `.` or `)` and nothing else (e.g.
+   `1.`, `1. `, `12)`).
+4. **Lone blockquote opener:** `t` is `>`.
+5. **Partial fence opener:** `t` is `` ` ``, `` `` ``, `~`, or `~~`; OR `t` begins with `>= 3`
+   backticks (with no backtick in the remainder) or `>= 3` tildes (before its newline).
+
+When held back, remove `lastLine` and its immediately preceding line break (`\r\n` or `\n` if
+`lastLineStart > 0`), yielding `effective`. If `lastLineStart = 0`, return `""`. If
+`activeBlockStart > effective.Length`, return `effective` directly; otherwise continue to §14.2.4
+on `tail = effective[activeBlockStart .. effective.Length)`.
+
+#### 14.2.4 Single-pass inline stabilisation on the active trailing block
+
+If `tail` is empty or its first line has `leadingIndent >= 4` (an indented code block), return
+`effective` unchanged. Otherwise scan `tail` once from `0` to `tail.Length - 1` using the cross-host
+ASCII punctuation and whitespace classes of §14 (`isAsciiPunct`, `isUnicodeWhitespace`):
+
+1. **Backslash escapes (outside code spans):** `\` followed by an ASCII punctuation character skips
+   both characters. A lone trailing `\` at EOF is remembered so it cannot escape synthetic closing
+   delimiters.
+2. **Inline code spans (highest precedence):** on a maximal run of `runLen` backticks:
+   - If not in a code span (`openCodeTicks = 0`): record `openCodeTicks = runLen`, `codeSpanStart`,
+     and `codeSpanContentStart = i + runLen`. Inside a code span, `*`, `_`, `~`, `[`, `]`, `(`, `)`,
+     and `\` are literal and do NOT modify the emphasis or bracket stacks.
+   - If already in a code span (`openCodeTicks > 0`): close the code span (`openCodeTicks = 0`) iff
+     `runLen = openCodeTicks`.
+3. **Inline links and images (`[text](url` and `![alt](url`) with safety floor preserved:**
+   - Push `[` (or `![` as `isImage = true`) onto a bracket stack.
+   - On `]`, pop the topmost bracket entry `b`. If immediately followed by `(`, scan forward from
+     the `(` tracking backslash-escaped ASCII punctuation and balanced `(` / `)` (`parenDepth`,
+     initially `1`).
+     - If `parenDepth` returns to `0`: the link/image is complete; discard any unclosed emphasis
+       delimiters pushed at or after `b.openPos` and continue after the closing `)`.
+     - If EOF is reached with `parenDepth > 0`: the inline destination is **incomplete**. Stop
+       scanning and rewrite the incomplete link/image so no partial URL can trigger a premature
+       fetch, produce a false egress refusal on a partial host, or smuggle a partial unsafe scheme
+       (e.g. `[x](jav`, `[x](javascript:alert(1`):
+       - For an incomplete **link** (`isImage = false`): omit `[` and `](partialDest`, keeping the
+         visible label `tail[b.labelStart .. closeBracketPos)` and any open emphasis runs before or
+         inside the label.
+       - For an incomplete **image** (`isImage = true`): omit the entire `![alt](partialDest` from
+         `b.openPos` onward and discard any emphasis delimiters pushed at or after `b.openPos`.
+4. **Emphasis, strong, and strikethrough runs (`*`, `_`, `~`):**
+   - Classify each maximal run using §14's exact CommonMark flanking rules (`leftFlank`,
+     `rightFlank`, `canOpen`, `canClose`; intraword `_` such as `snake_case` has
+     `canOpen = canClose = false`).
+   - Only `~~` (`runLen = 2`) opens/closes strikethrough; a trailing single `~` at EOF with
+     `rightFlank = true` while an open `~~` is on the stack is treated as the first half of its
+     closing `~~` (reducing its remaining count from `2` to `1`).
+   - Closing runs match top-down against open runs of the same character (respecting CommonMark's
+     multiple-of-3 rule for `*`/`_` when `opener.canClose || closer.canOpen`), discarding any
+     unclosed delimiters nested strictly inside the closed span.
+   - A remaining unclosed run right at EOF (`runEnd = tail.Length`) with `canClose = false`,
+     `(beforeWs || beforePunct)`, and `rem <= 3` (`*`/`_`) or `rem <= 2` (`~`) is a **trailing bare
+     opener** and is held back rather than rendered as raw punctuation.
+5. **Synthesising closers at EOF:**
+   - First, if `openCodeTicks > 0`:
+     - If `codeSpanContentStart = cutEnd` (zero content after opening backticks), hold back the
+       trailing bare opening backtick run (`cutEnd = codeSpanStart`).
+     - Otherwise append `repeat('`', openCodeTicks)` (preceded by a single space `' '` if the last
+       character before closing is itself `` ` ``, so the closing backtick run length matches
+       `openCodeTicks` exactly).
+   - Next, if the emphasis stack is non-empty:
+     - If no code span was just closed, hold back a trailing lone `\` at `cutEnd - 1` (if any) and
+       split off any trailing ASCII whitespace (`' '`, `'\t'`, `'\r'`, `'\n'`) so synthetic closing
+       delimiters are inserted immediately after the last non-whitespace character (guaranteeing
+       CommonMark right-flanking closure across spaces such as `**bold ` -> `**bold** `).
+     - Pop the emphasis stack in LIFO order and emit `repeat(entry.char, entry.count)` for each
+       open entry, followed by any preserved trailing whitespace.
+
+#### 14.2.5 Opt-in render-policy wiring and conformance
+
+- Rendering hosts expose an opt-in streaming policy (default: **Off**) allowing a host to name
+  either a set of active streaming `Markdown` node ids (updated from in-flight `TreeOp.AppendText`
+  ops until stream close) or all `Markdown` nodes in a render pass.
+- When a node is streaming-open, the renderer applies `stabiliseStreamingTail(resolvedText, true)`
+  immediately before `toHtmlCited` / `toHtmlWithEgress`, so `Sanitize` and `EgressPolicy` (§14.1,
+  §19) still govern every rendered destination without exception.
+- Conformance vectors live in the self-enumerated family
+  [`wire-format-fixtures/markdown-streaming/manifest.json`](./markdown-streaming/manifest.json).
+  Every rendering host MUST reproduce both `stabilised` and `html` byte-for-byte for every prefix
+  step and settled step in the manifest.
+
 ---
 
 ## 15. Wire versioning + forward/backward compatibility (Phase 319)

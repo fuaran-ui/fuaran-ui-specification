@@ -344,6 +344,11 @@
       "spec": "30.3",
       "authored": "hand-authored from the section 30 table and never emitted by any host encoder"
     },
+    "markdown-streaming": {
+      "spec": "14.2",
+      "tier": "ui",
+      "authored": "prefix-stream parity vectors authored directly from WIRE_FORMAT.md 14.2 (Phase 3349): each case pins the exact stabilised intermediate Markdown string and rendered HTML under permissive, denyNonLocal, and declaredExample egress policies across streaming prefixes and settled streamOpen = false identity"
+    },
     "merge-conformance": {
       "spec": "27.8.2",
       "tier": "ui",
