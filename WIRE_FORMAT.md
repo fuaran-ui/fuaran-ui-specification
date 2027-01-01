@@ -13185,7 +13185,7 @@ exactly the fields named here; every other member of a `presentation` or `pipeli
 |---|---|
 | `presentation` | `tableId` (non-empty string), `metrics` (one or more non-empty strings, none twice), `subjectLevel` (optional, non-empty string) |
 | `pipeline` | `tableId`, `metrics` (as above), `pipeline` (a `Transform` step array, §3, that the reference evaluator reads) |
-| `projection` | Phase 3014 — a value the language tier derives from another request's rows, which no host is asked for. Its payload is **closed** (an undeclared member is `UndeclaredMember`): `kind`, `source`, `node`, and the columns its kind reads (§32.10). It reads no table, so it adds nothing to `reads` |
+| `projection` | Phase 3014, Phase 3368 — a value the language tier derives from another request's rows, which no host is asked for. Its payload is **closed** (an undeclared member is `UndeclaredMember`): `kind`, `source`, and either `node` and the columns its kind reads (`sum`, `distinct`, `difference`) or `steps` and `output` (`pipeline`, §32.10). It reads no table, so it adds nothing to `reads`; a `pipeline` projection contributes its steps' verbs to `verbs` (§32.4) |
 
 A request of any other kind is carried, named in the demanded document's `requestKinds`, and never read. A
 declared kind's field that is absent or ill-formed refuses the document at the field's path (`MissingField`,
@@ -13200,7 +13200,8 @@ refuses the document when they disagree:
 
 - **`DanglingRequestKey`** — a `Query` read by a node names a key the sidecar does not hold. The host could
   not resolve it, and the read-set could not describe it.
-- **`UnnamedRequest`** — the sidecar holds a key no `Query` names. It is reach the page claims and never uses.
+- **`UnnamedRequest`** — the sidecar holds a key neither a `Query` in the tree nor the `source` of a
+  `projection` request named by a `Query` in the tree reads. It is reach the page claims and never uses.
 
 Every disagreement is reported, the dangling keys in tree order then the unnamed requests in key order. A
 shape fault is reported first and alone, as Core's decode refusal: the code (`InvalidJson`, `MissingField`,
@@ -13219,7 +13220,8 @@ The demanded document is a pure, total function of a valid page document, so any
 
 - **`reads`** — one entry per table a declared request reads, sorted by table; its `metrics` are every metric
   a request on that table declares, and its `levels` every `subjectLevel`.
-- **`verbs`** — the `$type` of every step of every `pipeline` request, as the reference codec writes it.
+- **`verbs`** — the `$type` of every step of every `pipeline` request and every `pipeline` projection (§32.10),
+  as the reference codec writes it.
 - **`kinds`** — the wire kind (§3.2) of every node the tree holds at any position: children, arms, the state
   alternatives, the fallback and slot arguments.
 - **`capabilities`** — in the tree's canonical encoding, every tag of every object whose `$type` is `Mount`
@@ -13307,13 +13309,16 @@ one family, `page-document`, emitted by the reference host. Its vectors:
   `{refusal: "Unbound", defects}`, each defect `{defect, key, nodeId?}` in order.
 - **`rules`** — `input` decodes; the page rules and then the projection rules give exactly `expectedDefects`: a
   page rule's `{code, nodeId, slot}` in walk order, then a projection rule's `{code, key, nodeId, source}`
-  (FUARAN181) or `{code, key, nodeId, field}` (FUARAN182, FUARAN183) by projection key (§32.10).
+  (FUARAN181), `{code, key, nodeId, field}` (FUARAN182, FUARAN183), `{code, key, source}` (FUARAN220),
+  `{code, key, verb}` (FUARAN221) or `{code, key, maxSteps, steps}` (FUARAN222) by projection key (§32.10).
 - **`validate`** — `input` decodes, and the whole page-document validator mode, the ordinary walk included,
   finds nothing in it (§32.6).
 - **`project`** — with each of `sources` (its `rows`, and the `columns` order the source states) stored as that
   request's resolved result, the projections of `document` are `expected`: by key, `{key, value}` — a number
-  for `sum`, an array of rows for `distinct` and `difference` — or `{key, refused}`, whose text is the
-  reference's wording; a host compares the key, the value and the fact of the refusal (§32.10).
+  for `sum`, an array of rows for `distinct` and `difference`, and for `pipeline` an array of rows (`table`),
+  a number (`number`) or a string (`text`) — `{key}` with `value` omitted when a `number` or `text` `pipeline`
+  projection answers empty (§2 structural absence), or `{key, refused}`, whose text is the reference's wording;
+  a host compares the key, the value (or its absence) and the fact of the refusal (§32.10).
 - **`drift`** — verifying `document` against a read-set signed over `signedDemanded` is refused as drift with
   the canonical `excess` and `shortfall` given.
 - **`applyAccept`** — applying `ops` (wire ops, §4) to `document` through the page-aware apply (§32.9) gives
@@ -13329,9 +13334,9 @@ it renders a stored page, and from then on covers this family whole. The project
 newest member: a host that renders a stored page covers it with the rest, and until each host has adopted it
 the column below says so.
 
-| Host | `page-document` | `projection` (§32.10, Phase 3014) |
+| Host | `page-document` | `projection` (§32.10, Phases 3014, 3368) |
 |---|---|---|
-| `fuaran-dotnet` (reference) | covered — emits the family; `Fuaran.UI.PageDocument`, `DemandedPage` and `SignedPage` are the resident codec, derivation and verifier, and `PreEmitValidate.validatePage` the page rules | covered — `PageDocument.ruleDefects` the projection rules, `PageDocument.project` and `PageDocument.reResolve` the computation |
+| `fuaran-dotnet` (reference) | covered — emits the family; `Fuaran.UI.PageDocument`, `DemandedPage` and `SignedPage` are the resident codec, derivation and verifier, and `PreEmitValidate.validatePage` the page rules | covered — `PageDocument.ruleDefects` the projection rules (FUARAN181–183, FUARAN220–222), `PageDocument.project` and `PageDocument.reResolve` the computation (with `BindingResolver.pagePipelineEvaluator`) |
 | `fuaran-ts` | not applicable — renders no stored page | pending (Phase 3015) |
 | `fuaran-py` | not applicable — renders no stored page | pending (Phase 3015) |
 | `fuaran-go` | not applicable — renders no stored page | pending (Phase 3015) |
@@ -13362,15 +13367,16 @@ Tree ops cannot change the sidecar, so a node that names a request cannot be rem
 `remove-node-leaves-request-unnamed` vector. A change that removes a node and its request is one act of the layers
 fold (§36), whose every prefix is held to the same rules.
 
-### 32.10 Projections (Phase 3014)
+### 32.10 Projections (Phase 3014, Phase 3368)
 
-A chart card states values of the rows it draws — a headline total, a legend, a change table — and a page that
-stores the card must state them too, or a host would have to compute them in code the page does not carry. A
-**projection** is such a value, carried as a request of the declared kind `projection` (§32.2): a stored node
-reads it with a `Query` on its key like any other source, so the binding rule (§32.3), the page rules (§32.6),
-the demanded document (§32.4, which names the kind in `requestKinds`) and the signature (§32.5, through
-`requestsHash`) hold over it unchanged. No host is asked for it: the language tier computes it wherever its
-source's rows resolve, and a page without a projection is byte for byte what it was.
+A chart card states values of the rows it draws — a headline total and its change, a legend, a change table, a
+dated label — and a page that stores the card must state them too, or a host would have to compute them in code
+the page does not carry. A **projection** is such a value, carried as a request of the declared kind
+`projection` (§32.2): a stored node reads it with a `Query` on its key like any other source, so the binding
+rule (§32.3), the page rules (§32.6), the demanded document (§32.4, which names the kind in `requestKinds` and
+any `pipeline` projection's step verbs in `verbs`) and the signature (§32.5, through `requestsHash` and
+`demanded`) hold over it unchanged. No host is asked for it: the language tier computes it wherever its source's
+rows resolve, and a page without a projection is byte for byte what it was.
 
 ```json
 "headline-total": { "kind": "projection",
@@ -13378,34 +13384,91 @@ source's rows resolve, and a page without a projection is byte for byte what it 
 "change": { "kind": "projection",
   "payload": { "kind": "difference", "source": "comparison", "node": "store-comparison",
                "from": { "series": 0 }, "to": { "series": 1 }, "relative": true } }
+"headline-label": { "kind": "projection",
+  "payload": { "kind": "pipeline", "output": "text", "source": "trend",
+               "steps": [ { "$type": "filter", "pred": { "$type": "not", "expr": { "$type": "isNull", "expr": { "$type": "col", "name": "x" } } } },
+                          { "$type": "groupBy", "aggs": [ { "fn": "max", "name": "day", "of": "x" } ], "keys": [] },
+                          { "$type": "derive", "expr": { "$type": "apply", "args": [ { "$type": "lit", "cell": { "$type": "Str", "value": "All sites, " } }, { "$type": "col", "name": "day" } ], "fn": "concat" }, "name": "label" },
+                          { "$type": "project", "columns": [ [ "label", "label" ] ] } ] } }
 ```
 
 | Member | Rule |
 |---|---|
-| `kind` | `sum`, `distinct` or `difference`; another is `UnknownTag` at `kind`. |
+| `kind` | `sum`, `distinct`, `difference` (Phase 3014) or `pipeline` (Phase 3368); another is `UnknownTag` at `kind`. |
 | `source` | The key of the request whose rows it reads (non-empty). |
-| `node` | The id of the `Chart` that draws `source`'s rows (non-empty). The chart grounds every column the projection names. |
+| `node` | `sum`, `distinct` and `difference`: the id of the `Chart` that draws `source`'s rows (non-empty). The chart grounds every column those three kinds name. Not declared on `pipeline` (`UndeclaredMember`): a `pipeline` projection is read through no chart. |
 | `of` | `sum` and `distinct`: one column. |
 | `from`, `to` | `difference`: two columns. |
 | `relative` | `difference`, optional: `true` divides the change by `from`. Omitted when false; an explicit `false` is `OutOfRange`. |
+| `steps` | `pipeline`: a non-empty array of `Transform` steps (§3), decoded by the reference `DataFrame` codec (64-bit integer literals, casts and schemas refused under the UI wire's `WireInt64` rule; an empty array is `OutOfRange` at `steps`). |
+| `output` | `pipeline`: `"table"`, `"number"` or `"text"`; another string is `UnknownTag` at `output`, another JSON kind `WrongKind` at `output`. |
 
-A **column** is an object with exactly one of `field` (a non-empty string: the chart's `xField` or one of its
-`yFields`) and `series` (an integer ≥ 0: the chart's series at that position, in the order it draws them —
-its `yFields`, or, when they are empty, the series it reads from its rows, §3.6.29). Neither or both is
-`OutOfRange` at the column; a negative `series` is `OutOfRange` at `series`. `series` is how a projection names a
-series its source names by its data — a comparison's two dated columns. A projection carries no `dependsOn`
-(`OutOfRange` at the request's `dependsOn`): it re-resolves with its source.
+A **column** (`sum`, `distinct`, `difference`) is an object with exactly one of `field` (a non-empty string: the
+chart's `xField` or one of its `yFields`) and `series` (an integer ≥ 0: the chart's series at that position, in
+the order it draws them — its `yFields`, or, when they are empty, the series it reads from its rows, §3.6.29).
+Neither or both is `OutOfRange` at the column; a negative `series` is `OutOfRange` at `series`. `series` is how
+a chart-grounded projection names a series its source names by its data — a comparison's two dated columns. A
+projection carries no `dependsOn` (`OutOfRange` at the request's `dependsOn`): it re-resolves with its source.
+
+**The fixed input table of a `pipeline` projection.** Whatever `source` calls its series — static metric names,
+delivery dates, or site names — `source`'s resolved rows and optional stated column order (`columns`) are
+offered to `steps` as a table of four columns in this order:
+
+| Column | Type | Value |
+|---|---|---|
+| `x` | `string` | The category or time value of the source row as canonical text (`Null` when absent or when the source carries no category/time column). |
+| `series` | `string` | The series column's name (`Null` only when a single-column source carries a non-numeric axis alone). |
+| `position` | `int` | The 0-based position of `series` in the source's series order (`Null` only when `series` is `Null`). |
+| `value` | `float` | The numeric value at `(row, series)`, or `Null` when that cell is empty or absent on the row. |
+
+How `(x, series)` are read from `(rows, columns)`:
+
+1. **Stated column order with two or more columns (`first :: rest`).** When `rows` is non-empty and every
+   non-empty cell of `first` is numeric (and at least one is non-empty), the source carries no category or time
+   column (`x` is `Null`) and all of `first :: rest` are series at `position = 0, 1, …` in `columns` order;
+   otherwise `first` is the category or time column (`x`) and `rest` are the series at `position = 0, 1, …` in
+   `columns` order.
+2. **Stated column order with one column (`[only]`).** When every non-empty cell of `only` is a number (or
+   `rows` is empty), `x` is `Null` and `only` is series `0`; when `only` holds non-numeric cells, `only` is `x`
+   and one row per source row is emitted with `series`, `position` and `value` all `Null`.
+3. **No stated column order (`columns` empty).** Over the distinct keys of `rows` in Ordinal order, a column
+   holding at least one non-empty non-numeric cell and zero numeric cells is a pure non-numeric column. If
+   there is one such column, it is `x` and the remaining columns in Ordinal order are series `0, 1, …`; if
+   there are none, `x` is `Null` and all columns in Ordinal order are series `0, 1, …`; if there are two or
+   more, the projection is refused naming the columns.
+
+For each source row (in source order) and each series `(position, series)` (in series order), one input row is
+emitted. An empty source (`rows` empty) yields a 0-row table with the four-column schema above so every step
+type-checks against `(x, series, position, value)`. Any non-empty cell in a series column that is neither a
+number nor decimal text refuses the projection naming the column and 0-based source row index.
+
+**Admitted `Transform` verbs and deterministic run bounds.** A `pipeline` projection runs over its single
+`source` alone and carries no inline data. Eleven single-source relational step `$type`s are admitted:
+`define`, `derive`, `distinct`, `filter`, `groupBy`, `limit`, `pivot`, `project`, `sort`, `unpivot` and
+`window`. Multi-table or inline-data verbs (`join`, `union`, `intersect`, `except`, `predict`) and
+statistical, resampling or chart-downsampling verbs (`fit`, `kmeans`, `bootstrap`, `lttb`, `envelopeBin`) are
+refused. Every run is held to the language's deterministic pipeline budget (`MaxSteps = 64`,
+`MaxRows = 50 000` unpivoted input rows, `MaxRowSteps = 500 000` computed in 64-bit integer arithmetic) before
+the evaluator is called, and evaluates in the empty parameter environment with no external `Ref` resolver.
 
 **The projection rules** (validator, raised beside the page rules wherever they are — signing, verifying, the
 layers fold — by projection key; codes and message shapes in the validator vocabulary):
 
-- **FUARAN181 — a projection's source is its chart's.** `node` is a `Chart` whose `source` is a `Query` on
-  `source`, and `source` is a request of a kind other than `projection`. Else nothing further is asked of it.
-- **FUARAN182 — a column the source declares.** A `field` is the chart's `xField` or one of its `yFields`; a
-  `series` is below the number of `yFields`, when the chart states any. A position over series read from rows
-  is checked when they resolve.
-- **FUARAN183 — a number is read off a series.** A `sum`'s column, and both columns of a `difference`, are not
-  the chart's `xField` (its category or time axis). A `distinct` over it is the legend's reading, and admitted.
+- **FUARAN181 — a chart-grounded projection's source is its chart's** (`sum`, `distinct`, `difference`). `node`
+  is a `Chart` whose `source` is a `Query` on `source`, and `source` is a request of a kind other than
+  `projection`. Else nothing further is asked of it.
+- **FUARAN182 — a column the source declares** (`sum`, `distinct`, `difference`). A `field` is the chart's
+  `xField` or one of its `yFields`; a `series` is below the number of `yFields`, when the chart states any. A
+  position over series read from rows is checked when they resolve.
+- **FUARAN183 — a number is read off a series** (`sum`, `distinct`, `difference`). A `sum`'s column, and both
+  columns of a `difference`, are not the chart's `xField` (its category or time axis). A `distinct` over it is
+  the legend's reading, and admitted.
+- **FUARAN220 — a `pipeline` projection reads a non-projection request** (`pipeline`). `source` is a key of the
+  sidecar whose request kind is not `projection`.
+- **FUARAN221 — a `pipeline` projection runs only admitted steps** (`pipeline`). Each step in `steps`, in step
+  order, has a `$type` in the eleven admitted verbs above.
+- **FUARAN222 — a `pipeline` projection stays within the step bound** (`pipeline`). `steps` holds at most
+  `MaxSteps = 64` steps.
 
 **The computation**, over the rows the source resolved to and the column order the source states:
 
@@ -13415,11 +13478,24 @@ layers fold — by projection key; codes and message shapes in the validator voc
 - **`difference`** — one row per source row holding a number in both columns, in source order: the chart's
   `xField`, the two columns, and the projection's own key holding `to − from` (with `relative`, that divided by
   `from`, and absent where `from` is 0). A row missing either number is left out.
+- **`pipeline`** — the fixed input table evaluated through `steps`, then read under `output`:
+  - **`"table"`** — an array of rows (`Row list`), one entry per non-`Null` cell of each result row; a 0-row
+    result table is `[]`.
+  - **`"number"`** — 1 row × 1 column holding an `int`, `float` or in-range `decimal` cell answers that number
+    as a `float` (read by `Metric` `value`, `trend` and `comparisons[i].value`, `LabelValueRow` `value` and
+    `Format`); 0 rows or 1 row × 1 column holding `Null` answers empty (`Cell.Null`, stored in `QueryResults` so
+    any prior value is replaced, read by scalar slots as `NotResolved` absence, and written in `project` vectors
+    as `{key}` with `value` omitted); any other row/column count or non-numeric cell refuses the projection.
+  - **`"text"`** — 1 row × 1 column holding a `string`, `date` or `timestamp` cell answers that string (read by
+    `TextSource.Bound` slots; numbers format via an explicit `cast` to `"string"` in `steps`); 0 rows or 1 row ×
+    1 column holding `Null` answers empty (`Cell.Null`, `NotResolved` → `""` in text slots, written in `project`
+    vectors as `{key}` with `value` omitted); any other row/column count or non-text cell refuses the projection.
 
-A non-number where a number is read, a `series` past the series the rows hold, and a source the host refused
-each refuse the projection, by its key, naming the cause; the refusal is stored where the value would be, so a
-slot never reads a stale value. When a parameter changes, the requests that depend on it are asked again (§32.1)
-and every projection over one of them is computed again from the fresh rows, after them, in key order.
+A non-number where a number is read, a `series` past the series the rows hold, a `pipeline` breach of the
+budget, an evaluator error, a wrong-shaped or wrong-typed `pipeline` output, and a source the host refused each
+refuse the projection, by its key, naming the cause; the refusal is stored where the value would be, so a slot
+never reads a stale value. When a parameter changes, the requests that depend on it are asked again (§32.1) and
+every projection over one of them is computed again from the fresh rows, after them, in key order.
 
 ## 33. The DomPatch frame (normative, Phase 2528)
 

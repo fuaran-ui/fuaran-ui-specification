@@ -155,6 +155,9 @@
     { "code": "FUARAN216", "severity": "Error", "cases": ["DrawingHandleScaleInvalid"], "messageShape": "drawing '<nodeId>' handles[0] ('<handleId>') <axis>Scale cannot be turned back into a value: <detail> (Phase 3129)" },
     { "code": "FUARAN217", "severity": "Error", "cases": ["ChartHandleInvalid"], "messageShape": "chart '<nodeId>' <problem> (Phase 3129)" },
     { "code": "FUARAN218", "severity": "Error", "cases": ["ChartMarkShape"], "messageShape": "chart '<nodeId>' <problem> (Phase 3130)" },
-    { "code": "FUARAN219", "severity": "Error", "cases": ["RowButtonPredicate"], "messageShape": "grid '<nodeId>' column '<columnLabel>' <problem> (Phase 3363)" }
+    { "code": "FUARAN219", "severity": "Error", "cases": ["RowButtonPredicate"], "messageShape": "grid '<nodeId>' column '<columnLabel>' <problem> (Phase 3363)" },
+    { "code": "FUARAN220", "severity": "Error", "cases": ["ProjectionPipelineSourceInvalid"], "messageShape": "pipeline projection '<projection>' reads '<source>', which is not a non-projection request in the page's sidecar — a pipeline projection derives from the rows of one request in the sidecar and cannot read another projection; name a declared or host request key in requests (Phase 3368)" },
+    { "code": "FUARAN221", "severity": "Error", "cases": ["ProjectionPipelineVerbDisallowed"], "messageShape": "pipeline projection '<projection>' runs step '<verb>', which is outside the admitted single-source relational set (define, derive, distinct, filter, groupBy, limit, pivot, project, sort, unpivot, window) — a projection reads only its single source and carries no inline tables or statistical kernels; rewrite the step with the admitted verbs or move the query to a pipeline request (Phase 3368)" },
+    { "code": "FUARAN222", "severity": "Error", "cases": ["ProjectionPipelineBoundExceeded"], "messageShape": "pipeline projection '<projection>' declares 0 steps, over the limit of 0 (WIRE_FORMAT §32.10) — shorten the pipeline to at most 0 steps (Phase 3368)" }
   ]
 }
