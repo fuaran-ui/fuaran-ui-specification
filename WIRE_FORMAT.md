@@ -13185,12 +13185,30 @@ exactly the fields named here; every other member of a `presentation` or `pipeli
 |---|---|
 | `presentation` | `tableId` (non-empty string), `metrics` (one or more non-empty strings, none twice), `subjectLevel` (optional, non-empty string) |
 | `pipeline` | `tableId`, `metrics` (as above), `pipeline` (a `Transform` step array, §3, that the reference evaluator reads) |
-| `projection` | Phase 3014, Phase 3368 — a value the language tier derives from another request's rows, which no host is asked for. Its payload is **closed** (an undeclared member is `UndeclaredMember`): `kind`, `source`, and either `node` and the columns its kind reads (`sum`, `distinct`, `difference`) or `steps` and `output` (`pipeline`, §32.10). It reads no table, so it adds nothing to `reads`; a `pipeline` projection contributes its steps' verbs to `verbs` (§32.4) |
+| `projection` | Phase 3014, Phase 3368, Phase 3369 — a value the language tier derives from another request's resolved answer, which no host is asked for. Its payload is **closed** (an undeclared member is `UndeclaredMember`): `kind`, `source`, and either `node` and the columns its kind reads (`sum`, `distinct`, `difference`), `steps` and `output` (`pipeline`), `output` (`notes`), or optional `negate` (`complete`, §32.10). It reads no table, so it adds nothing to `reads`; a `pipeline` projection contributes its steps' verbs to `verbs` (§32.4) |
 
 A request of any other kind is carried, named in the demanded document's `requestKinds`, and never read. A
 declared kind's field that is absent or ill-formed refuses the document at the field's path (`MissingField`,
 `WrongKind`, `OutOfRange`). `metrics` is required and enumerated for both kinds: a request that read "every
 metric of the table" would have a read-set nobody could state.
+
+**What a host's answer to a request may carry beside its rows (Phase 3369).** When a host resolves a
+non-projection request, its answer carries the rows (and optional stated column order `columns`) together with
+an optional disclosure account of what the data left out or marked:
+
+- **`complete`** (`bool`, default `true`) — `true` when nothing under the request was withheld or missing;
+  `false` when one or more figures were withheld or missing.
+- **`marks`** (`ChartAnnotation[]`, §3, default `[]`) — dynamic chart marks (such as an `EventMarker` or
+  `RangeBand` naming a day or span not drawn) for any `Chart` bound to that request. A `Chart` whose `source`
+  is a `Query` on that request draws `marks` appended in order after any authored `Chart.annotations` (with no
+  change to `Chart`'s wire form, and unchanged output when `marks` is empty).
+- **`notes`** (`string[]`, default `[]`) — disclosure notes stating what was left out and why, verbatim from
+  the host's answer. The page adds no note or mark of its own.
+
+When a request is re-resolved on a parameter change (§32.1), its fresh answer (or refusal) replaces its rows,
+`complete`, `marks` and `notes` atomically so none outlives the answer it came with; a refusal clears any
+prior `marks`, `notes` and incomplete flag for that request. An answer carrying `complete = true`,
+`marks = []` and `notes = []` behaves and renders identically to an answer carrying rows alone.
 
 ### 32.3 The binding rule (decode)
 
@@ -13310,15 +13328,20 @@ one family, `page-document`, emitted by the reference host. Its vectors:
 - **`rules`** — `input` decodes; the page rules and then the projection rules give exactly `expectedDefects`: a
   page rule's `{code, nodeId, slot}` in walk order, then a projection rule's `{code, key, nodeId, source}`
   (FUARAN181), `{code, key, nodeId, field}` (FUARAN182, FUARAN183), `{code, key, source}` (FUARAN220),
-  `{code, key, verb}` (FUARAN221) or `{code, key, maxSteps, steps}` (FUARAN222) by projection key (§32.10).
+  `{code, key, verb}` (FUARAN221), `{code, key, maxSteps, steps}` (FUARAN222) or `{code, key, kind, source}`
+  (FUARAN225) by projection key (§32.10).
 - **`validate`** — `input` decodes, and the whole page-document validator mode, the ordinary walk included,
   finds nothing in it (§32.6).
-- **`project`** — with each of `sources` (its `rows`, and the `columns` order the source states) stored as that
-  request's resolved result, the projections of `document` are `expected`: by key, `{key, value}` — a number
-  for `sum`, an array of rows for `distinct` and `difference`, and for `pipeline` an array of rows (`table`),
-  a number (`number`) or a string (`text`) — `{key}` with `value` omitted when a `number` or `text` `pipeline`
-  projection answers empty (§2 structural absence), or `{key, refused}`, whose text is the reference's wording;
-  a host compares the key, the value (or its absence) and the fact of the refusal (§32.10).
+- **`project`** — with each of `sources` (its `rows`, the `columns` order the source states, and — omitted when
+  default — `complete: false`, non-empty `marks` as canonical `ChartAnnotation` values, and non-empty `notes`
+  as strings) stored as that request's resolved result and disclosure account, the projections of `document`
+  are `expected`: by key, `{key, value}` — a number for `sum`, an array of rows for `distinct` and
+  `difference`, for `pipeline` an array of rows (`table`), a number (`number`) or a string (`text`), for
+  `notes` an array of `{"note": "<text>"}` rows (`table`), a string (`text`) or a boolean (`boolean`), and for
+  `complete` a boolean — `{key}` with `value` omitted when a `sum` or `number` `pipeline` runs over an
+  incomplete source (`complete: false`), when a `number` or `text` `pipeline` answers empty, or when a `text`
+  `notes` projection runs over empty `notes` (§2 structural absence), or `{key, refused}`, whose text is the
+  reference's wording; a host compares the key, the value (or its absence) and the fact of the refusal (§32.10).
 - **`drift`** — verifying `document` against a read-set signed over `signedDemanded` is refused as drift with
   the canonical `excess` and `shortfall` given.
 - **`applyAccept`** — applying `ops` (wire ops, §4) to `document` through the page-aware apply (§32.9) gives
@@ -13334,9 +13357,9 @@ it renders a stored page, and from then on covers this family whole. The project
 newest member: a host that renders a stored page covers it with the rest, and until each host has adopted it
 the column below says so.
 
-| Host | `page-document` | `projection` (§32.10, Phases 3014, 3368) |
+| Host | `page-document` | `projection` & answer account (§32.2, §32.10, Phases 3014, 3368, 3369) |
 |---|---|---|
-| `fuaran-dotnet` (reference) | covered — emits the family; `Fuaran.UI.PageDocument`, `DemandedPage` and `SignedPage` are the resident codec, derivation and verifier, and `PreEmitValidate.validatePage` the page rules | covered — `PageDocument.ruleDefects` the projection rules (FUARAN181–183, FUARAN220–222), `PageDocument.project` and `PageDocument.reResolve` the computation (with `BindingResolver.pagePipelineEvaluator`) |
+| `fuaran-dotnet` (reference) | covered — emits the family; `Fuaran.UI.PageDocument`, `DemandedPage` and `SignedPage` are the resident codec, derivation and verifier, and `PreEmitValidate.validatePage` the page rules | covered — `PageDocument.ruleDefects` the projection rules (FUARAN181–183, FUARAN220–222, FUARAN225), `PageDocument.project`, `PageDocument.reResolve` and `PageDocument.reResolveAsync` the computation and answer account (`SourceAccount`, `BindingResolver.pagePipelineEvaluator`, `BindingResolver.withSourceMarks`) |
 | `fuaran-ts` | not applicable — renders no stored page | pending (Phase 3015) |
 | `fuaran-py` | not applicable — renders no stored page | pending (Phase 3015) |
 | `fuaran-go` | not applicable — renders no stored page | pending (Phase 3015) |
@@ -13367,16 +13390,17 @@ Tree ops cannot change the sidecar, so a node that names a request cannot be rem
 `remove-node-leaves-request-unnamed` vector. A change that removes a node and its request is one act of the layers
 fold (§36), whose every prefix is held to the same rules.
 
-### 32.10 Projections (Phase 3014, Phase 3368)
+### 32.10 Projections and answer disclosure (Phase 3014, Phase 3368, Phase 3369)
 
 A chart card states values of the rows it draws — a headline total and its change, a legend, a change table, a
-dated label — and a page that stores the card must state them too, or a host would have to compute them in code
-the page does not carry. A **projection** is such a value, carried as a request of the declared kind
-`projection` (§32.2): a stored node reads it with a `Query` on its key like any other source, so the binding
-rule (§32.3), the page rules (§32.6), the demanded document (§32.4, which names the kind in `requestKinds` and
-any `pipeline` projection's step verbs in `verbs`) and the signature (§32.5, through `requestsHash` and
-`demanded`) hold over it unchanged. No host is asked for it: the language tier computes it wherever its source's
-rows resolve, and a page without a projection is byte for byte what it was.
+dated label — together with what its data left out (disclosure notes and whether the answer was complete), and
+a page that stores the card must state them too, or a host would have to compute them in code the page does not
+carry. A **projection** is such a value, carried as a request of the declared kind `projection` (§32.2): a
+stored node reads it with a `Query` on its key like any other source, so the binding rule (§32.3), the page
+rules (§32.6), the demanded document (§32.4, which names the kind in `requestKinds` and any `pipeline`
+projection's step verbs in `verbs`) and the signature (§32.5, through `requestsHash` and `demanded`) hold over
+it unchanged. No host is asked for it: the language tier computes it wherever its source's answer resolves, and
+a page without a projection is byte for byte what it was.
 
 ```json
 "headline-total": { "kind": "projection",
@@ -13390,18 +13414,25 @@ rows resolve, and a page without a projection is byte for byte what it was.
                           { "$type": "groupBy", "aggs": [ { "fn": "max", "name": "day", "of": "x" } ], "keys": [] },
                           { "$type": "derive", "expr": { "$type": "apply", "args": [ { "$type": "lit", "cell": { "$type": "Str", "value": "All sites, " } }, { "$type": "col", "name": "day" } ], "fn": "concat" }, "name": "label" },
                           { "$type": "project", "columns": [ [ "label", "label" ] ] } ] } }
+"is-complete": { "kind": "projection",
+  "payload": { "kind": "complete", "source": "breakdown" } }
+"has-notes": { "kind": "projection",
+  "payload": { "kind": "notes", "output": "boolean", "source": "breakdown" } }
+"disclosure-notes": { "kind": "projection",
+  "payload": { "kind": "notes", "output": "text", "source": "breakdown" } }
 ```
 
 | Member | Rule |
 |---|---|
-| `kind` | `sum`, `distinct`, `difference` (Phase 3014) or `pipeline` (Phase 3368); another is `UnknownTag` at `kind`. |
-| `source` | The key of the request whose rows it reads (non-empty). |
-| `node` | `sum`, `distinct` and `difference`: the id of the `Chart` that draws `source`'s rows (non-empty). The chart grounds every column those three kinds name. Not declared on `pipeline` (`UndeclaredMember`): a `pipeline` projection is read through no chart. |
+| `kind` | `sum`, `distinct`, `difference` (Phase 3014), `pipeline` (Phase 3368), `notes` or `complete` (Phase 3369); another is `UnknownTag` at `kind`. |
+| `source` | The key of the request whose resolved answer it reads (non-empty). |
+| `node` | `sum`, `distinct` and `difference`: the id of the `Chart` that draws `source`'s rows (non-empty). The chart grounds every column those three kinds name. Not declared on `pipeline`, `notes` or `complete` (`UndeclaredMember`): those three kinds are read through no chart. |
 | `of` | `sum` and `distinct`: one column. |
 | `from`, `to` | `difference`: two columns. |
 | `relative` | `difference`, optional: `true` divides the change by `from`. Omitted when false; an explicit `false` is `OutOfRange`. |
 | `steps` | `pipeline`: a non-empty array of `Transform` steps (§3), decoded by the reference `DataFrame` codec (64-bit integer literals, casts and schemas refused under the UI wire's `WireInt64` rule; an empty array is `OutOfRange` at `steps`). |
-| `output` | `pipeline`: `"table"`, `"number"` or `"text"`; another string is `UnknownTag` at `output`, another JSON kind `WrongKind` at `output`. |
+| `output` | `pipeline`: `"table"`, `"number"` or `"text"`; `notes`: `"table"`, `"text"` or `"boolean"`. Another string is `UnknownTag` at `output`, another JSON kind `WrongKind` at `output`. |
+| `negate` | `complete`, optional: `true` answers `true` when `source` is incomplete (`complete = false`) and `false` when complete. Omitted when false; an explicit `false` is `OutOfRange` at `negate`. |
 
 A **column** (`sum`, `distinct`, `difference`) is an object with exactly one of `field` (a non-empty string: the
 chart's `xField` or one of its `yFields`) and `series` (an integer ≥ 0: the chart's series at that position, in
@@ -13469,10 +13500,18 @@ layers fold — by projection key; codes and message shapes in the validator voc
   order, has a `$type` in the eleven admitted verbs above.
 - **FUARAN222 — a `pipeline` projection stays within the step bound** (`pipeline`). `steps` holds at most
   `MaxSteps = 64` steps.
+- **FUARAN225 — an answer-account projection reads a non-projection request** (`notes`, `complete`). `source`
+  is a key of the sidecar whose request kind is not `projection`.
 
-**The computation**, over the rows the source resolved to and the column order the source states:
+**The computation**, over the rows, stated column order and disclosure account (`complete`, `notes`) the source
+resolved to (with `marks` drawn directly by any `Chart` whose `source` is a `Query` on that request, §32.2):
 
-- **`sum`** — the total of the column's numbers, empty cells skipped (an empty column totals 0).
+- **`sum`** — when `source` is complete (`complete = true`), the total of the column's numbers, empty cells
+  skipped (an empty column totals 0). When `source` is incomplete (`complete = false`), the column and its
+  present numeric cells are still checked (so a non-number or out-of-range `series` still refuses), and `sum`
+  then answers empty (`Cell.Null`, stored in `QueryResults` so any prior total is replaced, read by scalar
+  slots as `NotResolved` absence, and written in `project` vectors as `{key}` with `value` omitted): a figure
+  over an incomplete answer is never stated as a complete total.
 - **`distinct`** — rows of one member, the column: each value once, in the order the rows first hold it; empty
   cells skipped.
 - **`difference`** — one row per source row holding a number in both columns, in source order: the chart's
@@ -13481,21 +13520,37 @@ layers fold — by projection key; codes and message shapes in the validator voc
 - **`pipeline`** — the fixed input table evaluated through `steps`, then read under `output`:
   - **`"table"`** — an array of rows (`Row list`), one entry per non-`Null` cell of each result row; a 0-row
     result table is `[]`.
-  - **`"number"`** — 1 row × 1 column holding an `int`, `float` or in-range `decimal` cell answers that number
-    as a `float` (read by `Metric` `value`, `trend` and `comparisons[i].value`, `LabelValueRow` `value` and
-    `Format`); 0 rows or 1 row × 1 column holding `Null` answers empty (`Cell.Null`, stored in `QueryResults` so
-    any prior value is replaced, read by scalar slots as `NotResolved` absence, and written in `project` vectors
-    as `{key}` with `value` omitted); any other row/column count or non-numeric cell refuses the projection.
+  - **`"number"`** — when `source` is complete (`complete = true`), 1 row × 1 column holding an `int`, `float`
+    or in-range `decimal` cell answers that number as a `float` (read by `Metric` `value`, `trend` and
+    `comparisons[i].value`, `LabelValueRow` `value` and `Format`); 0 rows, 1 row × 1 column holding `Null`, or
+    any valid evaluation over an incomplete `source` (`complete = false`) answers empty (`Cell.Null`, stored in
+    `QueryResults` so any prior value is replaced, read by scalar slots as `NotResolved` absence, and written
+    in `project` vectors as `{key}` with `value` omitted); any other row/column count or non-numeric cell
+    refuses the projection. Thus a scalar figure derived from an incomplete answer is never stated as a
+    complete figure and is structurally distinguishable from one over a complete answer.
   - **`"text"`** — 1 row × 1 column holding a `string`, `date` or `timestamp` cell answers that string (read by
     `TextSource.Bound` slots; numbers format via an explicit `cast` to `"string"` in `steps`); 0 rows or 1 row ×
     1 column holding `Null` answers empty (`Cell.Null`, `NotResolved` → `""` in text slots, written in `project`
     vectors as `{key}` with `value` omitted); any other row/column count or non-text cell refuses the projection.
+- **`notes`** — reads `source`'s `notes` verbatim (adding no text of its own), without requiring `source`'s
+  value to read as rows if only the account is consulted after confirming `source` was not refused:
+  - **`"table"`** — one row `{"note": "<string>"}` per note in `notes`, in order (`[]` when `notes` is empty),
+    read by row-sequence slots such as `DataGrid`.
+  - **`"text"`** — `notes` joined with `"\n"` in order when non-empty, or empty (`Cell.Null`, `NotResolved` →
+    `""` in `TextSource.Bound` slots such as `Callout`, `Text` and `Markdown`, written in `project` vectors as
+    `{key}` with `value` omitted) when `notes` is empty.
+  - **`"boolean"`** — `true` when `notes` holds at least one entry, `false` when `notes` is empty (read by
+    `Node.visible` to show a notes container, callout or table only when notes exist).
+- **`complete`** — answers `source`'s `complete` boolean (`not complete` when `negate: true`), read by
+  `Node.visible` to show a node only when nothing was left out (or, with `negate: true`, only when something
+  was left out).
 
 A non-number where a number is read, a `series` past the series the rows hold, a `pipeline` breach of the
 budget, an evaluator error, a wrong-shaped or wrong-typed `pipeline` output, and a source the host refused each
 refuse the projection, by its key, naming the cause; the refusal is stored where the value would be, so a slot
-never reads a stale value. When a parameter changes, the requests that depend on it are asked again (§32.1) and
-every projection over one of them is computed again from the fresh rows, after them, in key order.
+never reads a stale value. When a parameter changes, the requests that depend on it are asked again (§32.1),
+replacing each asked request's rows, `complete`, `marks` and `notes` atomically (or clearing them on refusal),
+and every projection over one of them is computed again from the fresh answer, after them, in key order.
 
 ## 33. The DomPatch frame (normative, Phase 2528)
 
