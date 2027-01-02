@@ -538,7 +538,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Disclosure` | _Layout_ | `children`, `defaultOpen`, `heading`, `onToggle?`, `open` |  |
 | `Modal` | _Layout_ | `anchor?`, `children`, `dismissable?=true`, `heading?`, `modality?=Modal`, `onDismiss?`, `open` |  |
 | `ScrollArea` | _Layout_ | `children`, `followEnd?=false`, `maxHeight?`, `maxWidth?`, `orientation` |  |
-| `SplitPanel` | _Layout_ | `children`, `weight` |  |
+| `SplitPanel` | _Layout_ | `children`, `collapsedStateKey?`, `maxWeight?`, `minWeight?`, `weight`, `weightStateKey?` |  |
 | `Stepper` | _Layout_ | `activeStep?=Static{value=0}`, `children`, `onSelect?` |  |
 | `SummaryList` | _Layout_ | `children`, `heading?` |  |
 | `Tabs` | _Layout_ | `activeIndex?=Static{value=0}`, `activeTag?`, `children`, `onSelect?`, `onSelectTag?`, `orientation?=Horizontal`, `tabHeaders?`, `tabTags?` |  |
@@ -6898,6 +6898,40 @@ Six `ChartKind` tokens, two supporting enums (`FunnelBase`, `WaterfallStepKind`)
    - **SSR (`.NET`, TypeScript, Python, Go, Rust):** deterministic zero-JS `<details class="fuaran-button-menu">` disclosure (`<summary>` trigger + `<div class="fuaran-button-menu-list" role="menu">` with `<button class="fuaran-button-menu-item…" type="button" role="menuitem" data-menu-index="<i>">` items), sharing the identical `fuaran-*` class set with zero inline `style` attributes under `CspMode.Strict`.
    - **Vectors:** `nodes/button-split-menu-1.json`, `reject/reject-button-menu-empty-without-onclick.json`, `reject/reject-button-menu-blank-label.json`, `reject/reject-button-menu-blank-icon.json`, `reject/reject-button-menu-over-cap.json`, and `apply/update-prop-reach-apply.json`.
 
+### 3.6.55 Interactive resizable and collapsible `SplitPanel` (`weightStateKey`, `collapsedStateKey`, `minWeight`, `maxWeight`) (Phase 3342, D119)
+
+`SplitPanel` gains four optional fields omitted on the wire when absent: `weightStateKey`, `collapsedStateKey`, `minWeight`, and `maxWeight`. A static `SplitPanel` (neither `weightStateKey` nor `collapsedStateKey` present) encodes and renders 100% byte-identically to pre-3342.
+
+```json
+{"$type":"SplitPanel","children":[<Node>,…],"collapsedStateKey":"…"?,"maxWeight":0.8?,"minWeight":0.2?,"weight":0.35,"weightStateKey":"…"?}
+```
+
+1. **Field rules and two-layer refusal (`FUARAN228`).** Keys appear in canonical Ordinal order:
+   - `weightStateKey` (optional string, omitted when absent): `State` key holding the live first-pane weight fraction. Empty/whitespace-only strings and keys starting with the host-reserved `host.` prefix are refused (`WRONG_TYPE` at `$.kind.weightStateKey`; pre-emit `FUARAN228`).
+   - `collapsedStateKey` (optional string, omitted when absent): `State` key holding a boolean indicating whether the first pane is collapsed. Empty/whitespace-only strings and keys starting with the host-reserved `host.` prefix are refused (`WRONG_TYPE` at `$.kind.collapsedStateKey`; pre-emit `FUARAN228`).
+   - `minWeight` / `maxWeight` (optional finite numbers, omitted when absent): clamping bounds for interactive pane weight. Default effective bounds are `effectiveMin = 0.05` and `effectiveMax = 0.95`. Both values must be finite and satisfy `0.05 <= effectiveMin <= effectiveMax <= 0.95`. Non-finite values or bounds outside `[0.05, 0.95]` are refused at `$.kind.minWeight` / `$.kind.maxWeight`, and `minWeight > maxWeight` is refused at `$.kind.maxWeight` (`WRONG_TYPE`; pre-emit `FUARAN228`). `UpdateProp` enforces the identical invariants when updating any of the four properties.
+
+2. **State resolution and deterministic WAI-ARIA `role="separator"` rendering.**
+   - **Static mode** (`weightStateKey` and `collapsedStateKey` both absent): renders `<div class="fuaran-layout-split-panel">` containing only the two panes (`fuaran-split-pane fuaran-split-pane-left` and `fuaran-split-pane fuaran-split-pane-right`) at `clamp(0.0, 1.0, weight)` — 100% byte-identical to pre-3342.
+   - **Interactive mode** (`weightStateKey` or `collapsedStateKey` present):
+     - Effective bounds: `effectiveMin = minWeight ?? 0.05`, `effectiveMax = maxWeight ?? 0.95`.
+     - Effective weight: if `weightStateKey` is set and `State[weightStateKey]` resolves to a finite number, use that number; otherwise use `weight`. Clamp to `[effectiveMin, effectiveMax]`.
+     - Effective collapsed: if `collapsedStateKey` is set and `State[collapsedStateKey]` resolves to a boolean, use that boolean; otherwise `false`.
+     - Rendered pane flex shares: when `collapsed` is `true`, left pane takes `0.0` and right pane takes `1.0`; otherwise left pane takes `effectiveWeight` and right pane takes `1.0 - effectiveWeight`. Hosts with Strict-CSP support route pane flex declarations through `Csp.Declarations.splitPane` so `CspMode.Strict` emits zero raw inline `style` attributes.
+     - Deterministic ARIA percentage integers: `pct(x) = floor(x * 100.0 + 0.5)` (half-up for `0.0 <= x <= 1.0`, locale-independent across all five hosts). `aria-valuemin = pct(effectiveMin)`, `aria-valuemax = pct(effectiveMax)`, and `aria-valuenow = 0` when collapsed or `pct(effectiveWeight)` when open.
+     - DOM structure (identical across CSR and SSR on all five hosts):
+       - Outer `<div class="fuaran-layout-split-panel fuaran-split-interactive">` (adding class `fuaran-split-collapsed` and `data-collapsed="true"` when collapsed).
+       - First pane `<div class="fuaran-split-pane fuaran-split-pane-left">` (adding class `fuaran-split-pane-collapsed` and `aria-hidden="true"` when collapsed).
+       - Divider `<div class="fuaran-split-divider" role="separator" aria-orientation="vertical" aria-valuemin="<pctMin>" aria-valuemax="<pctMax>" aria-valuenow="<pctNow>" aria-label="Resize panes" tabindex="0"></div>`.
+       - When `collapsedStateKey` is declared, a sibling collapse toggle `<button class="fuaran-split-collapse-toggle" type="button" aria-expanded="<true|false>" aria-label="<Collapse pane|Expand pane>"><▸|◂></button>` (`◂` U+25C2 when expanded, `▸` U+25B8 when collapsed).
+       - Second pane `<div class="fuaran-split-pane fuaran-split-pane-right">`.
+
+3. **Client interaction and default-deny state-write gate (`.NET`/Fable and TypeScript):**
+   - Pointer-capture dragging (`onPointerDown` / `onPointerMove` / `onPointerUp`) on `.fuaran-split-divider` computes the horizontal pointer ratio within the container bounding rect, clamps to `[effectiveMin, effectiveMax]`, and writes the finite float to `weightStateKey` (when declared).
+   - Keyboard keys on `role="separator"`: `ArrowLeft` / `ArrowDown` step `-0.05`, `ArrowRight` / `ArrowUp` step `+0.05`, `Home` sets `effectiveMin`, and `End` sets `effectiveMax` (clamped, when `weightStateKey` is declared); `Enter` / `Space` (or clicking `.fuaran-split-collapse-toggle`) writes `!collapsed` to `collapsedStateKey` (when declared).
+   - Every write dispatches `Action.SetState` through the host's default-deny `CanDispatch` gate and refuses any key with the reserved `host.` prefix.
+   - **Vectors:** `nodes/splitpanel-resizable-1.json`, `reject/reject-splitpanel-blank-weight-key.json`, `reject/reject-splitpanel-host-weight-key.json`, `reject/reject-splitpanel-host-collapsed-key.json`, `reject/reject-splitpanel-min-gt-max.json`, `reject/reject-splitpanel-bounds-out-of-range.json`, and `apply/update-prop-reach-apply.json`.
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -7614,7 +7648,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->423<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->428<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8736,10 +8770,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->1042<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->352<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->1048<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->353<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->423<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->428<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->104<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

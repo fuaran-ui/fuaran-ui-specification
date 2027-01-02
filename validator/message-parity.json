@@ -274,6 +274,19 @@
         ]
       ],
       "note": "Phase 3341 (D118) Button action-menu check: every message must identify the button, its action menu, and why the menu or onClick combination is invalid."
+    },
+    "FUARAN228": {
+      "mustConvey": [
+        [
+          "splitpanel",
+          "splitPanel",
+          "SplitPanel"
+        ],
+        [
+          "invalid"
+        ]
+      ],
+      "note": "Phase 3342 (D119) interactive SplitPanel field check: every message must identify the SplitPanel and why the declared field (weightStateKey, collapsedStateKey, minWeight, or maxWeight) is invalid."
     }
   }
 }
