@@ -572,7 +572,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Select` | _Input_ | `affordance?`, `disabled?`, `groups?=[]`, `label`, `multiple?=false`, `onChange?`, `onChangeMulti?`, `placeholder?`, `source`, `value?`, `values?` | `value` is required when `multiple` is not `true` and absent when it is — a multi-select carries its selection in `values` (§3.2, Phase 1962). The IDL cannot state that relation per field, so `value` reads optional here; the decoder enforces it, and drops a `value` on a multi-select as a §16 lenient accept. |
 | `Toggle` | _Input_ | `affordance?`, `appearance?=Switch`, `disabled?`, `label`, `onChange?`, `value` |  |
 | `Chart` | _Visualisation_ | `annotations?`, `binEndField?`, `brushStateKey?`, `centreLabel?`, `columnField?`, `curve?`, `dataLabels?`, `exportable?=false`, `facetField?`, `factField?`, `funnelBase?`, `groupField?`, `handles?=[]`, `inertia?`, `innerRadius?`, `interval?`, `kind`, `legendPosition?`, `markers?=false`, `moverThreshold?`, `normalized?=false`, `onPointClick?`, `orientation?=Vertical`, `outlierField?`, `pathField?`, `regions?=[]`, `rowField?`, `scale?`, `series?`, `series2?`, `showNavigator?=false`, `sizeField?`, `sortBy?`, `source`, `stacked?=false`, `stages?`, `steps?`, `subtitle?`, `title?`, `valueFormat?`, `viewportStateKey?`, `withheldField?`, `xField`, `xScale?`, `xTitle?`, `y2Format?`, `y2Scale?`, `y2Title?`, `yFields`, `yScale?`, `yTitle?` | `yFields` may be empty only over a `Query` source; the series are then every numeric column of the rows but `xField`, named by column, in the column order the source states and else Ordinal (§3.6.29, Phases 2568 and 2976). |
-| `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
+| `DataGrid` | _Visualisation_ | `columns`, `defaultSort?`, `editOpKey?`, `editStateKey?`, `editable?=false`, `expandedStateKey?`, `exportable?=false`, `keepRowsTogether?=false`, `onRowClick?`, `pageSize?`, `pageStateKey?`, `parentKeyField?`, `reorderable?=false`, `repeatHeader?=false`, `rowKey?`, `rowKeyField?`, `rowTotal?`, `sortStateKey?`, `source`, `staticRows?`, `transferInKey?`, `transferOutKey?`, `windowStateKey?` | The wire discriminator is `DataGrid`; the F# display tag is `Grid`. The former `Grid` collision with the CSS-grid container is resolved — that container is a `Box`. |
 | `Map` | _Visualisation_ | `centreLatitude`, `centreLongitude`, `onMarkerClick?`, `source`, `zoom` |  |
 | `Custom` | _Meta_ | `componentId`, `contentHash?`, `exposedNodeIds?`, `moduleId`, `props` | The host-registered escape hatch. `props` is opaque to the wire; the host renderer is a trust boundary. |
 | `ErrorBoundary` | _Meta_ | `child`, `fallback` |  |
@@ -1269,6 +1269,44 @@ window presents, is pinned by the self-enumerated [`grid-window/`](./grid-window
 (start, middle, end, past the total, under a sort over a filtered set, a malformed descriptor, within a
 page, and both host-sliced shapes), which every host with a grid renderer runs through its own window
 function.
+
+##### Hierarchical expandable treegrid — `parentKeyField` / `expandedStateKey` (Phase 3340, D117)
+
+A data-bound `DataGrid` over flat rows carrying a parent-key column renders a multi-column WAI-ARIA
+`role="treegrid"` hierarchy without introducing a new top-level `NodeKind` (`nodes/datagrid-treegrid-1.json`):
+
+- **`parentKeyField`** (`string`, optional) — the row property holding each row's parent key, matched
+  against `row[rowKeyField]` (both projected via `RowProjection`). Requires `rowKeyField` to be
+  present on the grid, MUST be a non-empty, non-whitespace string, and MUST NOT equal `rowKeyField`
+  (`WRONG_TYPE` at `$.kind.parentKeyField`; pre-emit `FUARAN226`). When omitted, flat `DataGrid`
+  encoding and HTML output are 100% byte-identical.
+- **`expandedStateKey`** (`string`, optional) — the State key holding the JSON array of currently
+  expanded row-key strings (the same slot shape as `Tree.expandedStateKey`, §3.6.12). MUST be a
+  non-empty, non-whitespace string and MUST NOT start with the reserved `host.` prefix
+  (`WRONG_TYPE` at `$.kind.expandedStateKey`; pre-emit `FUARAN226` / `FUARAN149`).
+- **Deterministic hierarchy & cycle breaking:** over the grid's sorted rows (`sortStateKey` over
+  `defaultSort`, else source order), each non-empty `k = row[rowKeyField]` maps to its first row
+  occurrence. A row is a top-level root (`aria-level="1"`) when `p = row[parentKeyField]` is empty or
+  absent, matches no row key in the resolved set, or lies on a parent cycle (`i ->+ i`, including
+  self-loops and multi-row cycles; every cycle member breaks its parent link to become a level-1 root
+  while non-cycle descendants remain attached beneath it). Sibling order within each parent preserves
+  the sorted/input order, and pre-order DFS flattens visible rows before pagination and windowing.
+- **Expanded state & static-expanded SSR floor:** when `expandedStateKey` is present AND exists in
+  `State`, string members of its JSON array form the open key set and descendants of collapsed parents
+  are omitted from the rendered row list; when `expandedStateKey` is omitted OR not yet present in
+  `State` (including unseeded SSR), ALL parent rows default to expanded.
+- **HTML & WAI-ARIA parity across all five hosts:** `<table class="fuaran-grid..." role="treegrid">`;
+  each rendered body row `<tr class="fuaran-grid-row..." role="row" aria-level="<1-based depth>">`
+  carries `aria-expanded="true"` or `aria-expanded="false"` iff the row has at least one child row
+  (leaf rows omit `aria-expanded`), plus `tabindex="0"` on expandable parent rows when
+  `expandedStateKey` is declared. The lead cell (`colIndex = 0`) carries
+  `class="fuaran-grid-cell fuaran-grid-cell-tree-lead"` (indented via logical `padding-inline-start`
+  in `fuaran-mechanics.css` with zero inline `style` attributes) and, when `expandedStateKey` is
+  declared, prepends `<button class="fuaran-grid-tree-toggle" type="button" aria-label="Collapse row">▾</button>`
+  (or `"Expand row"` with `▸` when collapsed) on parent rows and
+  `<span class="fuaran-grid-tree-spacer" aria-hidden="true"></span>` on leaf rows. Client renderers
+  toggle expansion on button click and expand/collapse via `ArrowRight`/`ArrowLeft` writing the
+  updated open key array to `expandedStateKey`.
 
 **Host adoption (the `grid-window/` family).** Recorded on the §11.0 convention:
 
@@ -7548,7 +7586,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->414<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->419<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8670,10 +8708,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->1031<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->350<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->1037<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->351<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->414<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->419<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->104<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,

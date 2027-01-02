@@ -246,6 +246,20 @@
         ]
       ],
       "note": "Phase 3159 single-<main> landmark check: every message must identify the Main landmark, why multiple/nested Mains violate the constraint, and the document/mount/landmark scope."
+    },
+    "FUARAN226": {
+      "mustConvey": [
+        [
+          "treegrid"
+        ],
+        [
+          "grid"
+        ],
+        [
+          "invalid"
+        ]
+      ],
+      "note": "Phase 3340 (D117) hierarchical DataGrid treegrid field check: every message must identify the grid, the treegrid contract, and why the declared field (parentKeyField or expandedStateKey) is invalid."
     }
   }
 }
