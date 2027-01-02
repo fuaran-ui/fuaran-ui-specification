@@ -565,7 +565,7 @@ The `kind.$type` is one of – and **only** one of – the following primitives 
 | `Text` | _Display_ | `text` | Running text with no parse: the parity-checked render is the resolved words, HTML-escaped, in one inline `<span>` (§3.6.38). The tag also names the text-input form field, read in a `Form`'s `fields[]` (§11.4). |
 | `Toast` | _Display_ | `dismissable?=true`, `message`, `open` |  |
 | `Tree` | _Display_ | `expandedStateKey?`, `items`, `onSelect?`, `selectionStateKey?` | Rows are `TreeItem` records, not `Node`s, and `children` is a list of the SAME record — the format's first self-referential shape. `items` is required; a leaf omits `children` entirely. Both reader-driven behaviours are named State keys and there is no `expandable` boolean: the key IS the affordance. The slot shapes are fixed — `expandedStateKey` holds an array of row ids, `selectionStateKey` a bare row id — see §3.6.12, which also carries the render obligations (the full ARIA tree pattern, the roving tabindex and the six key bindings), none of which the bytes can carry. Item nesting is bounded on its own axis, per §21.5. |
-| `Button` | _Input_ | `affordance?`, `disabled?`, `icon?`, `label`, `onClick` |  |
+| `Button` | _Input_ | `affordance?`, `disabled?`, `icon?`, `label`, `menu?=[]`, `onClick?` |  |
 | `FileUpload` | _Input_ | `accept`, `acceptPaste?=false`, `capture?`, `destination?`, `disabled?`, `dropTarget?=false`, `label`, `maxBytes?`, `maxFiles?`, `multiple?=false`, `onSelect?` |  |
 | `Filters` | _Input_ | `items` |  |
 | `Form` | _Input_ | `disabled?`, `fields`, `onSubmit`, `submitLabel` |  |
@@ -2348,6 +2348,7 @@ read-compat):
 | `default` | `ToneVariant` | `Default` | `CellKindErased.TonedPill` | The tone for a value the `map` does not mention. |
 | `default` | `bool` | `false` | `TrackEntry` |  |
 | `direction` | `TextDirection` | `auto` | `SemanticStyle` |  |
+| `disabled` | `bool` | `false` | `ButtonMenuItem` |  |
 | `dismissable` | `bool` | `false` | `CalloutSpec` |  |
 | `dismissable` | `bool` | `true` | `ModalSpec`, `ToastSpec` | Omit-when-TRUE: an overlay is dismissable unless said otherwise — `Toast` (0.2.0) and, since Phase 2300, `Modal` (every corpus modal carried `true`). The polarity is the FIELD's, not the type's: `Callout.dismissable` is the same name and the same type omitted at FALSE; §3.6 rule 1 names the overlay pair as a declared exception to the boolean `false` default. |
 | `download` | `bool` | `false` | `LinkSpec` |  |
@@ -2373,6 +2374,7 @@ read-compat):
 | `loading` | `ImageLoading` | `Eager` | `ImageSpec` |  |
 | `loop` | `bool` | `false` | `MediaSpec` |  |
 | `markers` | `bool` | `false` | `ChartSpec` |  |
+| `menu` | `ButtonMenuItem[]` | `[]` | `ButtonSpec` |  |
 | `method` | `CurveMethod` | `linear` | `FormFieldKind.Curve` |  |
 | `modality` | `ModalityKind` | `Modal` | `ModalSpec` |  |
 | `multiple` | `bool` | `false` | `FileUploadSpec`, `SelectSpec` |  |
@@ -2398,7 +2400,7 @@ read-compat):
 | `stacked` | `bool` | `false` | `ChartSpec` |  |
 | `surface` | `SurfaceRole` | `Auto` | `SemanticStyle` |  |
 | `target` | `NavigateTarget` | `Self` | `Action.Navigate` |  |
-| `tone` | `ToneVariant` | `Default` | `SemanticStyle` |  |
+| `tone` | `ToneVariant` | `Default` | `ButtonMenuItem`, `SemanticStyle` |  |
 | `tracks` | `TrackEntry[]` | `[]` | `MediaSpec` |  |
 | `trendPolarity` | `TrendPolarity` | `HigherIsBetter` | `MetricSpec` |  |
 | `variant` | `ImageVariant` | `Default` | `ImageSpec` |  |
@@ -6870,6 +6872,32 @@ Six `ChartKind` tokens, two supporting enums (`FunnelBase`, `WaterfallStepKind`)
 
 **Vectors.** `chart-lowering/promoted/`, in the four files of `series/` and `forms/` (`.input.json`, `.expected.json`, `.diagnostics.json`, `.table.json`), covering canonical cases, sorted cases (`Fan`, `Dumbbell`, `Slope`), `Reach` vs `Conversion` + reference series (`NestedFunnel`), `Start`/`Delta`/`Subtotal`/`Total` + unreconciled refusal (`Waterfall`), mover threshold + interval (`Slope`), inertia + fidelity ring (`CorrespondenceMap`), withheld-row redaction across all six kinds, and Phase 790 cap refusal.
 
+### 3.6.54 `Button.menu` — compact secondary action menu and split-button (Phase 3341, D118)
+
+`Button` gains an optional omit-when-empty bounded list `menu` of `ButtonMenuItem` records, and `onClick` becomes optional whenever `menu` is non-empty. A single-action button (`onClick` present, `menu` absent/empty) encodes and renders 100% byte-identically to pre-3341.
+
+```json
+{"$type":"Button","affordance":{…}?,"disabled":<Binding<bool>>?,"icon":"…"?,"label":<TextSource>,"menu":[{"action":<Action>,"disabled":true?,"icon":"…"?,"label":<TextSource>,"tone":"Critical"?},…]?,"onClick":<Action>?}
+```
+
+1. **`ButtonMenuItem` wire shape and field rules.** Keys appear in canonical Ordinal order:
+   - `action` (required `Action`): the action routed through the host's default-deny `CanDispatch` gate when the item is activated.
+   - `disabled` (boolean, omitted at `false`): marks the individual item unavailable (`disabled` + `aria-disabled="true"`, inert on client, `NodeUnavailable` in server-driven event validation).
+   - `icon` (optional string, omitted when absent): leading icon identifier; empty or whitespace-only strings are refused (`WRONG_TYPE` at `$.kind.menu[i].icon`; pre-emit `FUARAN227`).
+   - `label` (required `TextSource`): visible and accessible item label; empty or whitespace-only literal strings are refused (`WRONG_TYPE` at `$.kind.menu[i].label`; pre-emit `FUARAN227`).
+   - `tone` (`ToneVariant`, omitted at `"Default"`): semantic tone class (`fuaran-button-menu-item-<tone>` when non-`Default`).
+
+2. **Three `Button` action modes and two-layer refusal (`FUARAN227`).**
+   - **Single-action button** (`onClick` present, `menu` omitted): standard `<button class="fuaran-button fuaran-button-<variant>">`.
+   - **Split button** (`onClick` present, `menu` non-empty): primary action `<button>` paired inside `<div class="fuaran-button-split" role="group">` with a dedicated chevron menu trigger (`aria-label="More actions for <label>"`, or `"More actions"` when `<label>` resolves blank).
+   - **Pure action-menu button** (`onClick` omitted, `menu` non-empty): single menu trigger control opening the secondary action list.
+   - **Refusals:** supplying neither `onClick` nor a non-empty `menu` is refused (`MISSING_FIELD` at `$.kind` when both keys are absent; `WRONG_TYPE` at `$.kind.menu` when `onClick` is absent and `"menu": []` is supplied; pre-emit `FUARAN227`; and refused on `UpdateProp` targeting `Button.OnClick` or `Button.Menu`). Supplying more than `MaxButtonMenuItems = 32` items is refused with `LIMIT_EXCEEDED` at `$.kind.menu` (§21.1 / §21.13) and `FUARAN227` pre-emit.
+
+3. **Client WAI-ARIA interaction and deterministic `<details>` SSR floor.**
+   - **Client (`.NET`/Fable and TypeScript):** menu trigger `<button>` carries `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls`, controlling `<div class="fuaran-button-menu-list" role="menu">` (mounted with `hidden` while closed) with `<button type="button" role="menuitem" data-menu-index="<i>">` items, roving `ArrowDown` / `ArrowUp` / `Home` / `End` focus, `Enter` / `Space` dispatch through `CanDispatch` (suppressed when `Button.disabled` or `item.disabled` is `true`), `Escape` close returning focus to the trigger, and outside-pointer dismiss.
+   - **SSR (`.NET`, TypeScript, Python, Go, Rust):** deterministic zero-JS `<details class="fuaran-button-menu">` disclosure (`<summary>` trigger + `<div class="fuaran-button-menu-list" role="menu">` with `<button class="fuaran-button-menu-item…" type="button" role="menuitem" data-menu-index="<i>">` items), sharing the identical `fuaran-*` class set with zero inline `style` attributes under `CspMode.Strict`.
+   - **Vectors:** `nodes/button-split-menu-1.json`, `reject/reject-button-menu-empty-without-onclick.json`, `reject/reject-button-menu-blank-label.json`, `reject/reject-button-menu-blank-icon.json`, `reject/reject-button-menu-over-cap.json`, and `apply/update-prop-reach-apply.json`.
+
 ## 4. Closure-bearing slots → `"<closure>"`
 
 Every function-typed payload the encoder cannot observe renders as the sentinel string `"<closure>"`. The decoder reconstructs each as a **placeholder** that re-encodes to the same `"<closure>"` sentinel, keeping the round-trip byte-stable. The slots are:
@@ -7586,7 +7614,7 @@ Every wire-shape violation surfaces a **structured, recoverable** error (never a
 
 **A member `idl.json` declares required, with no default, is refused with `MISSING_FIELD` at its own path when absent (ruled 2026-12-03, Phase 2961).** `Disclosure.defaultOpen`, `Disclosure.open` and `Drawing.style` are such members (an empty `DrawStyle` is written `{}`), and a stored tree lacking one of them does not decode. A required member whose absence every host already reads alike as a value, such as a `Shape`'s `style` (the empty style) or a closure slot (its sentinel), is not changed by this rule.
 
-The <!-- fuaran:count kind=reject -->419<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
+The <!-- fuaran:count kind=reject -->423<!-- /fuaran:count --> reject fixtures in the corpus exercise every code **except `KIND_NOT_ADMITTED`**, which cannot appear in this family at all: a reject fixture asserts what the bytes are worth, and that code is raised by a declaration the bytes do not carry. Its cases live in [`decode-policy/`](decode-policy/) (§23), where each one names the policy alongside the document. Each manifest entry pins the `expectedErrorCode` and an `expectedPath` prefix. The prefix is taken at a **segment boundary** — `$.kind.items` is a prefix of `$.kind.items[0]` and of `$.kind.items.text`, never of `$.kind.itemsX` — and an array index is ALWAYS spelled `[i]`, so a dotted segment is always a member name or a map key as written, digits included (§29.3): `$.kind.columns[2].kind.map.404` names the map key `404`, and `$.kind.children.0` names a member `0`, never the first child. An index spelled `.0` is therefore a path to a member the document does not have, and a prefix comparison cannot see it below the prefix it was given; a fixture whose `expectedPath` runs to the defect is what pins the spelling. Node-side rejects additionally populate `ExpectedShape`; op-side rejects assert Code + Path only. A node-side entry may also carry `expectedDefects`, the full list of independent defects the document holds (§29): a host that reports defect lists asserts exactly that list, and the single-error assertion above holds for every host.
 
 ---
 
@@ -8708,10 +8736,10 @@ is a host that reads it.
 
 Fixture counts are **not restated in prose** — `manifest.json` is the authoritative enumeration, and
 the counts drift where the manifest cannot. The current tallies, projected from it:
-<!-- fuaran:count kind=total -->1037<!-- /fuaran:count --> fixtures in all —
-<!-- fuaran:count kind=node-round-trip -->351<!-- /fuaran:count --> `node-round-trip`,
+<!-- fuaran:count kind=total -->1042<!-- /fuaran:count --> fixtures in all —
+<!-- fuaran:count kind=node-round-trip -->352<!-- /fuaran:count --> `node-round-trip`,
 <!-- fuaran:count kind=op-round-trip -->45<!-- /fuaran:count --> `op-round-trip`,
-<!-- fuaran:count kind=reject -->419<!-- /fuaran:count --> `reject`,
+<!-- fuaran:count kind=reject -->423<!-- /fuaran:count --> `reject`,
 <!-- fuaran:count kind=lenient-accept -->104<!-- /fuaran:count --> `lenient-accept`,
 <!-- fuaran:count kind=envelope-round-trip -->5<!-- /fuaran:count --> `envelope-round-trip`,
 <!-- fuaran:count kind=envelope-reject -->3<!-- /fuaran:count --> `envelope-reject`,
@@ -10478,6 +10506,7 @@ typed error.
 | **max expr nodes** | **512** | `ColExpr` nodes in ONE expression — a `Binding.Expr`'s expression (§3.3.2), or an expression a `Binding.Transform` pipeline embeds — see §21.8. |
 | **max skeleton rows** | **10 000** | The value of ONE `Skeleton` node's `rows` slot (§3.2) — see §21.9, AND the cumulative rendered-row budget across all `Skeleton` nodes in a single tree render (§21.11). |
 | **max markdown depth** | **32** | Nesting depth of Markdown block containers (blockquotes / lists) and nested inline links/images during Markdown rendering — see §21.10. |
+| **max button menu items** | **32** | `ButtonMenuItem` elements in ONE `Button` node's `menu` slot (§3.2, §3.6.54) — see §21.13. |
 
 **Why node depth and JSON depth are two numbers and not one.** They are not derivable from each
 other in either direction. One tree level costs several JSON levels — a `Box` costs three (the node
@@ -10993,6 +11022,18 @@ walkers):
 Any host exposing `Theme.fromJson` (and every host's `ThemeManifest.ofJson` AST walker) MUST
 enforce `MaxJsonDepth = 256` on nesting and parse numeric literals under invariant (`.`) decimal
 culture regardless of the host process locale.
+
+---
+
+### 21.13 Max button menu items (normative)
+
+A `Button` node's secondary action list (`menu`, §3.6.54) is a compact overflow or split-button menu,
+not an unbounded data list (`Select` / `Combobox` / `DataGrid` serve data-bound option sets).
+**A conformant host MUST refuse a `Button` whose `menu` array exceeds `MaxButtonMenuItems = 32`
+elements, with `LIMIT_EXCEEDED` at `$.kind.menu`** (and `LimitExceeded` on an `UpdateProp` writing
+`Menu` past `32`), naming the ceiling and the observed item count per §21.2 rule 2. Pre-emit
+validators report the authoring-path breach under `FUARAN227`. Pinned by
+`reject/reject-button-menu-over-cap.json`.
 
 ## 22. Render-time safety floor (normative renderer obligation)
 

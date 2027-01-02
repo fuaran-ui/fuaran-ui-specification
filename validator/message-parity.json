@@ -260,6 +260,20 @@
         ]
       ],
       "note": "Phase 3340 (D117) hierarchical DataGrid treegrid field check: every message must identify the grid, the treegrid contract, and why the declared field (parentKeyField or expandedStateKey) is invalid."
+    },
+    "FUARAN227": {
+      "mustConvey": [
+        [
+          "button"
+        ],
+        [
+          "menu"
+        ],
+        [
+          "invalid"
+        ]
+      ],
+      "note": "Phase 3341 (D118) Button action-menu check: every message must identify the button, its action menu, and why the menu or onClick combination is invalid."
     }
   }
 }
